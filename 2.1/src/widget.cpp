@@ -4,6 +4,7 @@
 // Panel code; 2.01 had it the other way round.
 
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 #include "widget.h"
 #include "sound.h"
@@ -311,6 +312,8 @@ Mover::Mover(Sprite* s, int x_, int y_) : Widget(s, x_, y_)
     toX = x;
     duration = 0;
     toY = y;
+    fx = x;                 // FAN
+    fy = y;
 }
 
 // 0x4018f0
@@ -321,6 +324,8 @@ Mover::Mover(Sprite* s, int sp) : Widget(s)
     toX = x;
     duration = 0;
     toY = y;
+    fx = x;                 // FAN
+    fy = y;
 }
 
 // 0x401930
@@ -331,6 +336,8 @@ Mover::Mover(Sprite* s, int x_, int y_, int sp) : Widget(s, x_, y_)
     toX = x;
     duration = 0;
     toY = y;
+    fx = x;                 // FAN
+    fy = y;
 }
 
 // 0x401970
@@ -340,16 +347,29 @@ void Mover::MoveTo(int tx, int ty)
 }
 
 // 0x401990  a move under way is stopped where it has got to, and the new one starts there
+// FAN: the store calls this every frame for the garage and the hand, to follow the mouse.
+// 2.04 rounded the position down to a whole pixel at each call, which at its 20 frames a
+// second cost little (the hand moved 5 pixels a frame). At a frame per refresh the hand's
+// 0.8 pixel a frame rounded to nothing and the garage moved 1 or 2 pixels by turns. The
+// position is now kept to a fraction of a pixel, and a call with the same target leaves the
+// move running.
 void Mover::MoveTo(int tx, int ty, MoverDoneFn done)
 {
     onDone = done;
+    if (duration != 0 && tx == toX && ty == toY)
+        return;                                     // FAN: already on its way there
     if (duration != 0) {
         DWORD t = timeGetTime() - start;
         if (duration < t)
             t = duration;
-        x += (int)((toX - x) * t) / (int)duration;
-        y += (int)((toY - y) * t) / (int)duration;
+        fx += (toX - fx) * t / duration;
+        fy += (toY - fy) * t / duration;
+    } else {
+        fx = x;                                     // standing: start from where it is
+        fy = y;
     }
+    x = (int)floor(fx + 0.5);
+    y = (int)floor(fy + 0.5);
     toX = tx;
     toY = ty;
     if (speed < 1) {
@@ -357,11 +377,10 @@ void Mover::MoveTo(int tx, int ty, MoverDoneFn done)
         start = timeGetTime();
         return;
     }
-    int dx = x < tx ? tx - x : x - tx;
-    int dy = y < ty ? ty - y : y - ty;
+    double dx = fabs(tx - fx), dy = fabs(ty - fy);
     if (dy < dx)
         dy = dx;
-    duration = dy * 1000 / speed;
+    duration = (DWORD)(dy * 1000 / speed);
     start = timeGetTime();
 }
 
@@ -380,12 +399,20 @@ void Mover::Draw(IDirectDrawSurface* dst, BYTE flags)
             if (duration < t)
                 t = duration;
         }
-        int nx = (int)((toX - x) * t) / (int)duration + x;
-        int ny = (int)((toY - y) * t) / (int)duration + y;
+        // FAN: from the exact start (see MoveTo)
+        double sx = (duration == 1 && t == 1) ? x : fx, sy = (duration == 1 && t == 1) ? y : fy;
+        int nx = (int)floor(sx + (toX - sx) * t / duration + 0.5);
+        int ny = (int)floor(sy + (toY - sy) * t / duration + 0.5);
+        if (t >= duration) {
+            nx = toX;
+            ny = toY;
+        }
         sprite->DrawKeyed(dst, nx, ny);
         if (nx == toX && ny == toY) {
             x = nx;
             y = ny;
+            fx = nx;                                // FAN
+            fy = ny;
             MoverDoneFn fn = onDone;
             duration = 0;
             if (fn != NULL) {
@@ -1473,6 +1500,9 @@ void Dialog::RunModal(void)
         if (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
+        } else {
+            FanFramePump();     // FAN: evenly paced frames
+            FanIdleWait();      // FAN: sleep instead of spinning
         }
     }
     Destroy();
@@ -2202,8 +2232,10 @@ void Panel::Draw(IDirectDrawSurface* dst, BYTE flags)
         n = next;
     }
     if (state == 1) {
-        if (dirty && sprite != NULL)
+        if (dirty && sprite != NULL) {
             sprite->DrawTranslucent(dst, x, y);
+            FanPanelBlended(this, dst);     // FAN: the store's pictures solid on top
+        }
         dirty = 0;
         return;
     }
@@ -2360,7 +2392,7 @@ static_assert(offsetof(Text, textH) == 0x2d && offsetof(Text, font) == 0x39 && s
               "Text (2.04: no color2)");
 static_assert(offsetof(TextField, multiline) == 0x31 && offsetof(TextField, onEnter) == 0x36 &&
               sizeof(TextField) == 0x3a, "TextField (2.04: no color2)");
-static_assert(offsetof(Mover, duration) == 0x39 && sizeof(Mover) == 0x3d, "Mover");
+static_assert(offsetof(Mover, duration) == 0x39 && sizeof(Mover) == 0x3d + 16, "Mover (FAN: + fx, fy)");
 static_assert(offsetof(Button, font) == 0x3d && sizeof(Button) == 0x41, "Button");
 static_assert(sizeof(List) == 0x31 && sizeof(RectList) == 0x31 && sizeof(Slider) == 0x31, "lists");
 static_assert(offsetof(ScrollList, lineH) == 0x35 && sizeof(ScrollList) == 0x41, "ScrollList");

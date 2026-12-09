@@ -34,7 +34,8 @@ void NewGame(void)
     ResetNames();
     g_Turns.Reset();
     g_nHumans = 0;
-    g_nRadLimit = 300;
+    // FAN: 600, the setting's own default (as in 1.1b); 2.01-2.04 put it back to 300 here
+    g_nRadLimit = g_Fan.originalRules ? 300 : 600;
     g_nGravity = 10;
     g_Round.type = 0;
     g_Round.localSlot = 0;

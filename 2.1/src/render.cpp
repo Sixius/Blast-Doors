@@ -497,9 +497,12 @@ void DrawBlast(Shot* s)
 // 0x4164f0  the shell, one of 8 frames by its direction on the screen
 void DrawShotHead(Shot* s)
 {
-    POINT p, q;
+    POINT p, q, at;
     WorldToScreen(s->pos.x, s->pos.y, s->pos.z, &p);
     WorldToScreen(s->trail[0].x, s->trail[0].y, s->trail[0].z, &q);
+    Vec3 v;                                 // FAN: SmoothBattle, between steps
+    FanShotDrawPos(s, &v);
+    WorldToScreen(v.x, v.y, v.z, &at);
     int dx = p.x - q.x;
     BYTE depth = (BYTE)(CellAt(s->pos.x, s->pos.y).depth + 2);
     int dy = p.y - q.y;
@@ -527,7 +530,7 @@ void DrawShotHead(Shot* s)
         else
             frame = (k < 4) + 4;
     }
-    DrawShotImage(p.x, p.y, depth, frame);
+    DrawShotImage(at.x, at.y, depth, frame);   // FAN: was p
 }
 
 // 0x4166b0  a jumper or decoy in flight: its owner's tank, flickering
@@ -535,7 +538,9 @@ void DrawJumperShot(Shot* s)
 {
     POINT pt;
     int depth;
-    WorldToScreenDepth(s->pos.x, s->pos.y, s->pos.z, &pt, &depth);
+    Vec3 v;                                 // FAN: SmoothBattle, between steps
+    FanShotDrawPos(s, &v);
+    WorldToScreenDepth(v.x, v.y, v.z, &pt, &depth);
     DrawFlicker(pt.x, pt.y, depth);
     DrawTankBody(g_ddsdWorld, pt.x, pt.y, depth, s->owner);
 }

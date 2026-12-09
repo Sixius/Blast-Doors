@@ -21,15 +21,20 @@ bool    g_bInactive;            // 0x4a0f1c
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
     MSG msg;
+    FanInitProcess();       // FAN: DPI awareness
     g_hInstance = hInstance;
     if (!Startup())
         return 0;
     for (;;) {
         // the game runs from timer, MIDI and network messages; it only sleeps when minimised
-        do {
+        for (;;) {
             if (g_bInactive)
                 WaitMessage();
-        } while (!PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE));
+            FanFramePump();     // FAN: evenly paced frames
+            if (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE))
+                break;
+            FanIdleWait();      // FAN: sleep instead of spinning
+        }
         if (msg.message == WM_QUIT)
             break;
         TranslateMessage(&msg);
@@ -42,6 +47,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 // 0x439870
 LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+    // FAN: window scaling, full screen and hotkeys; mouse positions to 640x480
+    LRESULT fanResult;
+    if (FanWindowMessage(hWnd, msg, wParam, lParam, &fanResult))
+        return fanResult;
+    FanMapMouse(msg, &lParam);
     switch (msg) {
     case WM_ACTIVATE:
         if (LOWORD(wParam) != WA_INACTIVE && g_lpDDSPrimary != NULL) {
@@ -73,7 +83,7 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
             return 0;
         }
         if (wParam == VK_F1)
-            F1Pressed();
+            FanF1();            // FAN: the Help dialog (F1Pressed is empty)
         break;
 
     // posted by the DirectPlay threads
@@ -170,6 +180,9 @@ static void NoPage(Button*);                // 0x43c440
 static void MenuClick(Button*);             // 0x43c460
 static void FireClick(Button*);             // 0x43c470
 static void CoverClick(Button*);            // 0x43c4b0
+static bool FanAimKey(WPARAM vk);           // FAN
+static bool FanBattleKey(WPARAM vk);        // FAN
+static bool FanEnterFires(void);            // FAN
 static void AngleLess(Button*);             // 0x43c500
 static void AngleMore(Button*);             // 0x43c520
 static void TiltLess(Button*);              // 0x43c540
@@ -262,6 +275,10 @@ void ShowBattle(void)
     g_pBattle->Redraw(2);
     PresentScreen();
     FadeIn(800);
+    // FAN: a match starts a song if none is playing (MusicContinues=1); the next one follows
+    // when it ends (fan.cpp, WM_FAN_MUSICDONE)
+    if (g_Fan.musicNext && g_nMusicLevel > 0 && !g_bMusicPlaying)
+        PlayRandomMusic();
     SetTimer(g_hWnd, 1, 50, NULL);
     if (g_Turns.count == 0 || g_Turns.count < 0)
         SwitchBattlePlayer(g_pBattle, -1);
@@ -308,6 +325,7 @@ static bool LoadBattle(void)
         return false;
     CreateOffscreen(&s_lpDDSBackdrop, VIEW_W, VIEW_H);
     s_lpDDSBackdrop = LoadBitmapInto(s_pszBackdrop[g_Round.mapStyle], s_lpDDSBackdrop);
+    FanFilterArt(s_lpDDSBackdrop);      // FAN: ArtFilter
     CreateOffscreen(&s_lpDDSTerrain, VIEW_W, VIEW_H);
     CreateOffscreen(&s_lpDDSWorld, VIEW_W, VIEW_H);
     CreateOffscreen(&g_lpDDSPanel, 0x200, 0x7e);
@@ -326,8 +344,7 @@ LRESULT CALLBACK BattleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
     switch (msg) {
     case WM_SETCURSOR:
         // arrow over the toolbar and the panel, the scan cursor over a tank, else drag arrows
-        GetCursorPos(&pt);
-        ScreenToClient(hWnd, &pt);
+        FanCursorPos(&pt, false);      // FAN: game coordinates
         if (g_pBattle->Contains(pt.x, pt.y)) {
             SetCursor(g_hCurArrow);
             return 0;
@@ -350,7 +367,15 @@ LRESULT CALLBACK BattleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
             BattleFrame();
         return 0;
     case WM_CHAR:
+        if (wParam == '\r' && FanEnterFires()) {   // FAN: Enter with no taunt typed
+            BattleFrame();
+            return 0;
+        }
         QuipKey((char)wParam);
+        return 0;
+    case WM_KEYDOWN:                                // FAN
+        if (FanAimKey(wParam) || FanBattleKey(wParam))
+            BattleFrame();
         return 0;
     case WM_BD_QUITGAME:
         NetLeaveGame();
@@ -942,6 +967,134 @@ static void PowerLess10(Button*) { AddPower(-10); }        // 0x43c580
 static void PowerMore10(Button*) { AddPower(10); }         // 0x43c5d0
 static void PowerLess1(Button*)  { AddPower(-1); }         // 0x43c620
 static void PowerMore1(Button*)  { AddPower(1); }          // 0x43c670
+
+// FAN: aiming from the keyboard, as the aim page's arrow buttons do: Left/Right the bearing,
+// Up/Down the elevation, Page Up/Page Down the charge; with Shift ten at a time.
+// FAN: Enter is the FIRE button when no taunt is being typed: the first press opens the cover,
+// the second fires, as with the mouse. With a taunt typed, Enter sends it, as in 2.04 (and
+// checks it for a cheat code). An Enter with nothing typed sent an empty taunt in 2.04.
+static bool FanEnterFires(void)
+{
+    if (g_nFanDialogs > 0 || g_pBattle->HasModalChild())
+        return false;
+    Tank* t = GetTank(g_nLocalTank);
+    if (t != NULL && t->quipState == QUIP_TYPING && t->quip[0] != '\0')
+        return false;
+    if (!s_bCoverOpen) {
+        if (s_nCoverFrame == 0)             // not already opening
+            CoverClick(NULL);
+    } else {
+        PlayClick();
+        FireClick(NULL);
+    }
+    return true;
+}
+
+// FAN: the toolbar from the keyboard. Letters, digits and Space type a taunt (and the cheat
+// codes), so these are keys the typing ignores: Tab between the ARM and AIM pages, F4 closes
+// the page, F6 the scan page. Enter fires (FanEnterFires).
+static bool FanBattleKey(WPARAM vk)
+{
+    if (g_nFanDialogs > 0 || g_pBattle->HasModalChild())
+        return false;
+    switch (vk) {
+    case VK_TAB:
+        PlayClick();
+        SetPage(g_nPanelMode == 2 ? 3 : 2);
+        return true;
+    case VK_F4:
+        PlayClick();
+        SetPage(8);
+        return true;
+    case VK_F6:
+        PlayClick();
+        SetPage(1);
+        return true;
+    }
+    return false;
+}
+
+static bool FanAimKey(WPARAM vk)
+{
+    if (g_nFanDialogs > 0)
+        return false;
+    Tank* t = GetTank(g_nLocalTank);
+    if (t == NULL || t->aim == NULL || t->loadout == NULL)
+        return false;
+    int n = GetKeyState(VK_SHIFT) < 0 ? 10 : 1;
+    switch (vk) {
+    case VK_LEFT:  t->aim->AddAngle(-n); break;
+    case VK_RIGHT: t->aim->AddAngle(n);  break;
+    case VK_DOWN:  t->aim->AddTilt(-n);  break;
+    case VK_UP:    t->aim->AddTilt(n);   break;
+    case VK_NEXT:  AddPower(-n);         break;
+    case VK_PRIOR: AddPower(n);          break;
+    default:       return false;
+    }
+    g_nBattleDirty |= 0x100;
+    return true;
+}
+
+// FAN: the mouse wheel over the aim page's dials turns them: the bearing dial, the elevation
+// dial, and the charge gauge and its buttons on the right. A notch is one step, ten with
+// Shift; wheel up turns clockwise, raises and charges. (x, y): game coordinates, unflipped.
+// Elsewhere (the arm and supply lists) the general wheel code scrolls the list.
+// FAN: between the game's 50 ms ticks.
+// SmoothBattle=1, while shots fly or a shaken frame is due: the battle's own frame, as a
+// mouse move in a drag already ran it. The game steps by the clock (g_nFrame), so extra frames
+// only draw, the shells between their steps (FanShotDrawPos). A shaken frame is held for a
+// tick, as at 20 frames a second, instead of one refresh.
+// While the panel slides in or out (an 800 ms animation): a frame without stepping the game,
+// as BattleFrame does under a dialog.
+void FanDrawBanner(void);   // panels.cpp
+bool FanBattleInterFrame(void)
+{
+    static DWORD s_dwShakeHold;
+    if (g_pBattle == NULL || g_pScreen != g_pBattle)
+        return false;
+    if (!g_bNetGame && g_pBattle->HasModalChild())
+        return false;
+    DWORD now = FanBattleClock();
+    if ((int)(s_dwShakeHold - now) > 0)
+        return false;                           // keep the shaken frame up
+    if (g_Fan.smoothBattle && (g_nShots > 0 || g_bShakeScreen)) {
+        bool shake = g_bShakeScreen;
+        BattleFrame();
+        if (shake)
+            s_dwShakeHold = now + 50;
+        return true;
+    }
+    if (g_bShakeScreen || (s_pPanel->state != 2 && s_pPanel->state != 3))
+        return false;
+    g_nBattleDirty |= 0x4c;                     // the view under the panel, as BattleFrame
+    g_pBattle->Redraw(2);
+    FanDrawBanner();
+    PresentScreen();
+    return true;
+}
+
+bool FanBattleWheel(int x, int y, int notches)
+{
+    if (g_nPanelMode != 3 || s_pPanel->state != 1)
+        return false;
+    int px = x - s_pPanel->x, py = y - s_pPanel->y;
+    if (px < 0 || py < 0 || px >= 0x200 || py >= 0x7e)
+        return false;
+    Tank* t = GetTank(g_nLocalTank);
+    if (t == NULL || t->aim == NULL || t->loadout == NULL)
+        return false;
+    int n = notches * (GetKeyState(VK_SHIFT) < 0 ? 10 : 1);
+    if (InRect(s_pAngleDial, px, py))
+        t->aim->AddAngle(n);
+    else if (InRect(s_pTiltDial, px, py))
+        t->aim->AddTilt(n);
+    else if (px >= 0x168)
+        AddPower(n);
+    else
+        return false;
+    g_nBattleDirty |= 0x100;
+    return true;
+}
 
 // 0x43c6c0  one frame of the cover; when it is open the fire button goes on top
 static void MoveCover(void)

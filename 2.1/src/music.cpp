@@ -679,6 +679,8 @@ void CALLBACK MidiProc(HMIDIOUT hMidi, UINT uMsg, DWORD_PTR dwInstance, DWORD_PT
                 uCallbackStatus = STATUS_CALLBACKDEAD;
                 SetEvent(hBufferReturnEvent);
                 g_bMusicPlaying = false;
+                // FAN: tell the window, which starts another song (MusicContinues=1)
+                PostMessageA(g_hWnd, WM_FAN_MUSICDONE, 0, 0);
             }
             return;
         }

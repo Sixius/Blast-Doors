@@ -46,9 +46,9 @@ static bool FindSection(const char* text, const char* name, int* start, int* end
 static bool GetKey(const char* key, char* out, const char* text, int len);
 static void WriteSave(HANDLE h);
 static void ReadSave(HANDLE h);
-#ifndef BD_ORIGINAL
 static bool SaveFits(HANDLE h);
-#endif
+static void FanWriteSave(HANDLE h);     // FAN
+static bool FanReadSave(HANDLE h);      // FAN
 static void WriteNetPlayers(HANDLE h);
 static void ReadNetPlayers(HANDLE h);
 static void DebugDumpShots(void);
@@ -79,7 +79,8 @@ void LoadSettings(void)
     g_nSoundLevel = 100;
     // QUIRK: +1 skips the quote around the exe path; an unquoted command line loses its
     // first character, and "BLAST.EXE" in capitals is not found (no settings then).
-    IniPath(cmd + 1, g_szIniPath);
+    // FAN: Blast.ini beside the exe, wherever it was started from (see FanExeFile)
+    FanExeFile("Blast.ini", g_szIniPath, MAX_PATH);
     char* text = LoadTextFile(g_szIniPath);
     if (text == NULL || *text == 0)
         return;     // QUIRK: an empty text is not freed
@@ -135,6 +136,7 @@ void SaveSettings(void)
     if (g_nVoiceLevel >= 0 && g_nVoiceLevel < 100) FilePrintf(h, "%s%d\r\n", s_pszVoiceLevel, g_nVoiceLevel);
     if (g_nMusicLevel >= 0 && g_nMusicLevel < 100) FilePrintf(h, "%s%d\r\n", s_pszMusicLevel, g_nMusicLevel);
     FileClose(h);
+    FanSaveSettings();      // FAN: the [FanPatch] section, after the file is rewritten
 }
 
 // 0x42fee0  the registration key: 20 characters, two groups of eight base-32 digits (at
@@ -261,7 +263,7 @@ bool SaveGame(void)
         if (h == INVALID_HANDLE_VALUE)
             return false;
     }
-    WriteSave(h);
+    FanWriteSave(h);        // FAN: the 2.1 format (WriteSave is the 2.04 one)
     FileClose(h);
     return true;
 }
@@ -281,14 +283,117 @@ bool LoadGame(void)
     HANDLE h = FileOpenRead(path);
     if (h == INVALID_HANDLE_VALUE)
         return false;
-#ifndef BD_ORIGINAL
-    if (!SaveFits(h)) {     // WIN11: a save of another version (such as the shipped
-        FileClose(h);       // Default.sav) is refused instead of crashing
+    // FAN: a 2.1 save holds everything; a 2.04 save loads as WIN11 made it (the bought stock
+    // and the designs are not in it); anything else (such as the shipped Default.sav, from
+    // 2.01) is refused with a message instead of crashing.
+    if (FanReadSave(h)) {
+        FileClose(h);
+        return true;
+    }
+    if (!SaveFits(h)) {
+        FileClose(h);
+        ShowMessageModal("That saved game is from\nanother version of\nBlast Doors and can't\nbe loaded.");
         return false;
     }
-#endif
     ReadSave(h);
     FileClose(h);
+    ShowMessageModal("A 2.04 saved game:\nthe tanks' stock and\ndesigns were not saved\nin it.");
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// FAN: the 2.1 save format. 2.04 saved the tanks byte for byte, heap pointers included, and
+// not what the pointers point to, so the bought stock was never saved and loading in a new
+// session crashed. 2.1 writes a header, then the 2.04 layout (so the numbers stay where they
+// were), then each tank's aim and loadout, then the eight designs.
+//   "BD21SAVE" (8), version (4) = 1, size of the rest (4)
+//   local tank (4), game settings (0x28), round (0x84)
+//   tanks: 0x94 bytes each (the pointers are written as 0)
+//   net players: 0x2e bytes each
+//   per tank: Aim (0x19), Loadout (0x188)
+//   designs 41-48: Weapon (0xdd) each
+static const char s_szSaveMagic[8] = { 'B', 'D', '2', '1', 'S', 'A', 'V', 'E' };
+enum { FAN_SAVE_VERSION = 1, FIRST_DESIGN = 41, NUM_DESIGNS = 8 };
+
+static DWORD FanSaveBodySize(int tanks)
+{
+    return 4 + 0x28 + 0x84 + tanks * (0x94 + sizeof(NetPlayer) + sizeof(Aim) + sizeof(Loadout))
+         + NUM_DESIGNS * sizeof(Weapon);
+}
+
+static void FanWriteSave(HANDLE h)
+{
+    DWORD version = FAN_SAVE_VERSION, size = FanSaveBodySize(g_nTanks);
+    FileWrite(h, s_szSaveMagic, 8);
+    FileWrite(h, &version, 4);
+    FileWrite(h, &size, 4);
+    FileWrite(h, &g_nLocalTank, 4);
+    FileWrite(h, &g_nTanks, 0x28);
+    FileWrite(h, &g_Round, 0x84);
+    for (int i = 0; i < g_nTanks; i++) {
+        BYTE copy[0x94];
+        memcpy(copy, GetTank(i), 0x94);
+        Tank* t = (Tank*)copy;
+        *(void**)copy = NULL;
+        t->aim = NULL;
+        t->loadout = NULL;
+        t->extra = NULL;
+        FileWrite(h, copy, 0x94);
+    }
+    WriteNetPlayers(h);
+    for (int i = 0; i < g_nTanks; i++) {
+        Tank* t = GetTank(i);
+        FileWrite(h, t->aim, sizeof(Aim));
+        FileWrite(h, t->loadout, sizeof(Loadout));
+    }
+    for (int i = 0; i < NUM_DESIGNS; i++)
+        FileWrite(h, g_pWeapon[FIRST_DESIGN + i], sizeof(Weapon));
+}
+
+// True if the file is a 2.1 save (and it was loaded); false leaves the file at its start.
+static bool FanReadSave(HANDLE h)
+{
+    char magic[8];
+    DWORD version = 0, size = 0;
+    DWORD fileSize = GetFileSize(h, NULL);
+    SetFilePointer(h, 0, NULL, FILE_BEGIN);
+    if (FileRead(h, magic, 8) != 8 || memcmp(magic, s_szSaveMagic, 8) != 0
+        || FileRead(h, &version, 4) != 4 || FileRead(h, &size, 4) != 4
+        || version != FAN_SAVE_VERSION || size != fileSize - 16) {
+        SetFilePointer(h, 0, NULL, FILE_BEGIN);
+        return false;
+    }
+    // the tank count first, to check the size before anything is overwritten
+    DWORD head[2];
+    if (FileRead(h, head, 8) != 8 || head[1] < 1 || head[1] > 8
+        || size != FanSaveBodySize((int)head[1])) {
+        SetFilePointer(h, 0, NULL, FILE_BEGIN);
+        return false;
+    }
+    SetFilePointer(h, 16, NULL, FILE_BEGIN);
+    FileRead(h, &g_nLocalTank, 4);
+    FileRead(h, &g_nTanks, 0x28);
+    FileRead(h, &g_Round, 0x84);
+    for (int i = 0; i < g_nTanks; i++) {
+        Tank* t = GetTank(i);
+        void* vt = *(void**)t;
+        Aim* aim = t->aim;
+        Loadout* loadout = t->loadout;
+        void* extra = t->extra;
+        FileRead(h, t, 0x94);
+        *(void**)t = vt;
+        t->aim = aim;
+        t->loadout = loadout;
+        t->extra = extra;
+    }
+    ReadNetPlayers(h);
+    for (int i = 0; i < g_nTanks; i++) {
+        Tank* t = GetTank(i);
+        FileRead(h, t->aim, sizeof(Aim));
+        FileRead(h, t->loadout, sizeof(Loadout));
+    }
+    for (int i = 0; i < NUM_DESIGNS; i++)
+        FileRead(h, g_pWeapon[FIRST_DESIGN + i], sizeof(Weapon));
     return true;
 }
 

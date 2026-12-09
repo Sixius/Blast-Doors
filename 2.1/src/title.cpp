@@ -18,7 +18,14 @@ Sprite* g_pTitleBunker    = new Sprite(&g_lpTitleBunker, 0, 0, 640, 480);      /
 Sprite* g_pTitleBack      = new Sprite(&g_lpTitleBack, 0, 0, 640, 480);        // 0x4a0418
 
 static int s_nTitleStep;    // 0x4a0410  door opening, 0-40 (8 pixels a step)
-static int s_nTitleStage;   // 0x4a0414  0 logo, 1 pause, 2 doors opening, 3 credits
+static int s_nTitleStage;   // 0x4a0414  0 logo, 1 pause, 2 doors closing, 3 credits
+
+// FAN: the doors close by the clock, in the 2 s 2.04 meant (40 steps of 50 ms), drawn every
+// refresh to the pixel. 2.04 moved them 8 pixels a timer tick, and Windows 10/11 fire a 50 ms
+// timer late, so they took longer and moved in visible jumps.
+#define DOOR_MS 2000
+static DWORD s_dwDoorStart;
+static int   s_nDoorX;      // how far the doors have come, 0-320
 
 // Credits (0x4576d0, colours 0x4576c0): three groups, drawn centred on x = 120
 static const char* s_szCredits[8] = {
@@ -41,12 +48,15 @@ bool ShowTitle(void)
     g_lpTitleBack = LoadBitmapFile("Art/logo.bmp");
     FadeOut(1);
     g_pTitleBack->Draw(g_lpDDSBack, 0, 0);
+    FanTitleImages();                   // FAN: ArtFilter
+    FanTitleText();
     PresentScreen();
     g_pTitleBack->Draw(g_lpDDSBack, 0, 0);
     FadeIn(600);
     SetTimer(g_hWnd, 1, 5000, NULL);
     s_nTitleStage = 0;
     s_nTitleStep = 0;
+    s_nDoorX = 0;
     return true;
 }
 
@@ -96,12 +106,22 @@ void TitleTimer(void)
     case 1:
         s_nTitleStage++;
         SetTimer(g_hWnd, 1, 50, NULL);
-        g_sndUI[10]->Play(g_nSoundLevel, false);        // tech10: the doors grinding
+        // tech10: the doors grinding. FAN: looped until they shut, as in 1.1b. 2.01-2.04
+        // played the 1.4 s sound once, so it stopped well before the doors closed.
+        g_sndUI[10]->Play(g_nSoundLevel, true);
+        s_dwDoorStart = timeGetTime();                  // FAN
+        FanFrameTimer(true);                            // FAN: a frame per refresh
         break;
     case 2:
-        s_nTitleStep++;
+        if (s_nTitleStep < 40) {                        // FAN: by the clock (2.04: step++)
+            DWORD t = timeGetTime() - s_dwDoorStart;
+            s_nDoorX = t >= DOOR_MS ? 320 : (int)(t * 320 / DOOR_MS);
+            s_nTitleStep = s_nDoorX / 8;
+        }
         if (s_nTitleStep >= 40) {
             s_nTitleStep = 40;
+            s_nDoorX = 320;
+            FanFrameTimer(false);                       // FAN
             SetTimer(g_hWnd, 1, 30000, NULL);
             g_sndUI[11]->Play(g_nSoundLevel, false);    // tech11: the doors stopping
             g_sndUI[10]->StopAll();
@@ -149,19 +169,29 @@ void DrawTitle(void)
         return;
     if (s_nTitleStage == 0) {
         g_pTitleBack->Draw(g_lpDDSBack, 0, 0);
+        FanTitleImages();               // FAN: ArtFilter
+        FanTitleText();
         PresentScreen();
         return;
     }
     short step = (short)s_nTitleStep;
-    // the doors shake while they open
-    unsigned short shake = (s_nTitleStep < 40) ? (unsigned short)(bd_rand() & 1) : 0;
+    // the doors shake while they close. FAN: a new shake each step, as at 2.04's rate, not
+    // each of the many more frames drawn now
+    static unsigned short s_nShake;
+    static int s_nShakeStep = -1;
+    if (s_nTitleStep != s_nShakeStep) {
+        s_nShake = (s_nTitleStep < 40) ? (unsigned short)(bd_rand() & 1) : 0;
+        s_nShakeStep = s_nTitleStep;
+    }
+    unsigned short shake = s_nShake;
     if (g_pTitleBack->Draw(g_lpDDSBack, 0, 0) != DD_OK)
         return;
-    int x = (short)(step * 8);
+    int x = s_nDoorX;                   // FAN: to the pixel (2.04: step * 8)
     int y = (short)(24 - (s_nTitleStep & 3) - shake);
     g_pTitleDoorLeft->Draw(g_lpDDSBack, x - 320, y);
     g_pTitleDoorRight->Draw(g_lpDDSBack, 640 - x, y);
     g_pTitleBunker->DrawKeyed(g_lpDDSBack, 0, 0);
+    FanTitleImages();                   // FAN: ArtFilter, before the credits
     if (s_nTitleStep >= 40) {
         HDC hdc;
         g_lpDDSBack->GetDC(&hdc);
@@ -172,5 +202,6 @@ void DrawTitle(void)
             DrawShadowText(hdc, 100 + 5 * i, 390 + 15 * i, s_szShareware[i], s_crShareware, TA_LEFT);
         g_lpDDSBack->ReleaseDC(hdc);
     }
+    FanTitleText();                     // FAN
     PresentScreen();
 }

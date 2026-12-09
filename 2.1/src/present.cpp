@@ -33,15 +33,26 @@ void PresentScreen(void)
             RestorePrimarySurface();
         return;
     }
-    g_lpDD->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, NULL);
+    // FAN: no WaitForVerticalBlank here. In a window the desktop compositor already keeps the
+    // picture from tearing, and FanFramePump paces the frames; the wait only cost time.
     DDSURFACEDESC ddsd;
-    if (LockRect(g_lpDDSBack, &ddsd, g_rcScreen) != DD_OK)
+    HRESULT hr = LockRect(g_lpDDSBack, &ddsd, g_rcScreen);
+    if (hr == DDERR_SURFACELOST && g_lpDDSBack->Restore() == DD_OK)
+        hr = LockRect(g_lpDDSBack, &ddsd, g_rcScreen);  // FAN: lost (a display change)
+    if (hr != DD_OK)
         return;
+    const void* bits = ddsd.lpSurface;
+    const BITMAPINFO* bmi = g_lpScreenBmi;
+    FanTitleFrame(&bits, &bmi);         // FAN: the title pictures, filtered
+    if (bits == ddsd.lpSurface && FanFrameUnchanged(bits, ddsd.lPitch)) {
+        g_lpDDSBack->Unlock(ddsd.lpSurface);    // FAN: the window shows it already
+        return;
+    }
     HDC hdc = GetDC(g_hWnd);
     SelectPalette(hdc, g_hPalette, FALSE);
     RealizePalette(hdc);
-    StretchDIBits(hdc, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                  ddsd.lpSurface, g_lpScreenBmi, DIB_RGB_COLORS, SRCCOPY);
+    // FAN: scaled to the window (2.04 copied it 1:1 to the corner)
+    FanPresentBlock(hdc, bits, bmi, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);
     ReleaseDC(g_hWnd, hdc);
     g_lpDDSBack->Unlock(ddsd.lpSurface);
 }
@@ -51,6 +62,7 @@ void PresentScreen(void)
 void PresentRect(int x, int y, int w, int h, int sx, int sy)
 {
     POINT pt = { 0, 0 };
+    FanFrameStale();                    // FAN: the window no longer matches a whole frame
     if (w == SCREEN_WIDTH && h == SCREEN_HEIGHT && sx == 0 && sy == 0) {
         PresentScreen();
         return;
@@ -58,7 +70,8 @@ void PresentRect(int x, int y, int w, int h, int sx, int sy)
     RECT rs, rd;
     SetRect(&rs, sx, sy, w + sx, sy + h);
     SetRect(&rd, x, y, w + x, h + y);
-    if (g_ddsdPrimary.ddpfPixelFormat.dwRGBBitCount == 8) {
+    // FAN: the 8-bit desktop blit only when the window shows the frame 1:1
+    if (g_ddsdPrimary.ddpfPixelFormat.dwRGBBitCount == 8 && (g_bFullScreen || !FanScaling())) {
         if (g_lpDDSPrimary->Blt(&rd, g_lpDDSBack, &rs, DDBLT_WAIT, NULL) == DDERR_SURFACELOST)
             RestorePrimarySurface();
         return;
@@ -70,9 +83,11 @@ void PresentRect(int x, int y, int w, int h, int sx, int sy)
     HDC hdc = GetDC(g_hWnd);
     SelectPalette(hdc, g_hPalette, FALSE);
     RealizePalette(hdc);
-    // The DIB is top-down, so StretchDIBits counts the source rows from the bottom.
-    StretchDIBits(hdc, x - pt.x, y - pt.y, w, h, sx, (SCREEN_HEIGHT - h) - sy, w, h,
-                  ddsd.lpSurface, g_lpScreenBmi, DIB_RGB_COLORS, SRCCOPY);
+    // FAN: scaled; (x - pt.x, y - pt.y) is the game position
+    const void* bits = ddsd.lpSurface;
+    const BITMAPINFO* bmi = g_lpScreenBmi;
+    FanTitleFrame(&bits, &bmi);         // FAN: the title pictures, filtered
+    FanPresentBlock(hdc, bits, bmi, x - pt.x, y - pt.y, w, h, sx, sy);
     ReleaseDC(g_hWnd, hdc);
     g_lpDDSBack->Unlock(ddsd.lpSurface);
 }

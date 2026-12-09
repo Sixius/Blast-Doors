@@ -143,6 +143,8 @@ public:
 // the front, run modally and closed after a timeout. The constructor and destructor are
 // inline: they are expanded where dialogs are made (0x41cde0-0x41f2f2).
 
+extern int g_nFanDialogs;   // FAN: dialogs alive (fan.cpp): no sidebar flip while one is up
+
 class Dialog : public Container {
 public:
     int   dragX, dragY;     // +0x4d  mouse position of the last drag step
@@ -150,7 +152,8 @@ public:
     int   timeout;          // +0x56  ms after which it closes itself; 0 never
 
     Dialog(Sprite* s, int x, int y, WidgetPollFn poll)
-        : Container(s, x, y, poll) { modal = false; state = 0; timeout = 0; }
+        : Container(s, x, y, poll) { modal = false; state = 0; timeout = 0; g_nFanDialogs++; }
+    virtual ~Dialog() { g_nFanDialogs--; }                  // FAN
 
     void RunModal(void);                                    // 0x403e80
 
@@ -267,6 +270,7 @@ public:
     MoverDoneFn onDone;     // +0x31
     DWORD       start;      // +0x35
     DWORD       duration;   // +0x39  ms, 0 when still
+    double      fx, fy;     // FAN: where the move started, to a fraction of a pixel
 
     Mover(Sprite* s, int x, int y);                         // 0x4018b0
     Mover(Sprite* s, int speed);                            // 0x4018f0

@@ -63,6 +63,7 @@ static IDirectDrawSurface* s_lpDDSEntry;    // 0x49ef80  Art/entry.bmp: the menu
 HWND       g_hWndEntry;              // 0x49f010  the window, saved by EntryWndProc
 static IDirectDrawSurface* s_lpDDSNetplay;  // 0x49f018  Art/netplay.bmp (new in 2.03)
 static Container* s_pEntry;                 // 0x49f078  the root container
+static bool       s_bFanLoaded;             // FAN: the store is opened for a loaded game
 DWORD             g_dwEntryBusyUntil;       // 0x49f088  wait cursor until this tick
 static int        s_nShownTanks;            // 0x49f08c  slots shown by SlotsPoll
 static int        s_nPageOf[7];             // 0x49f150  the page each area shows; 0x29 none
@@ -74,7 +75,7 @@ static char       s_szTcpAddr[0x40];        // 0x49fab0
 static char       s_szPhone[0x40];          // 0x49faf0
 static int        s_nRankScore;             // 0x49fb30  league list: 0 most kills, 1 top score
 static int        s_nRankPeriod;            // 0x49fb34  0 today, 1 week, 2 month, 3 year
-static const char* s_pszVersion = "Network v2.04";      // 0x456718
+static const char* s_pszVersion = "Network v2.1 fan";   // 0x456718  FAN: was "Network v2.04"
 static int        s_nRoundsIdx = 2;         // 0x45671c  index into s_nRoundsTable
 
 static const int   s_nRoundsTable[8] = { 1, 5, 10, 25, 50, 100, 250, -1 };     // 0x456720
@@ -129,6 +130,7 @@ bool ShowEntryScreen(void)
     s_pEntry->Redraw(2);
     FadeIn(800);
     SetTimer(g_hWnd, 1, 50, NULL);          // redraw
+    FanFrameTimer(true);                    // FAN: a frame per refresh instead (FanFramePump)
     SetTimer(g_hWnd, 2, 1000, NULL);        // distant battle noises
     return true;
 }
@@ -138,6 +140,7 @@ bool ShowEntryScreen(void)
 void CloseEntryScreen(void)
 {
     KillTimer(g_hWnd, 1);
+    FanFrameTimer(false);
     KillTimer(g_hWnd, 2);
     s_lpDDSEntry->Release();
     g_lpDDSPlates->Release();
@@ -212,6 +215,12 @@ LRESULT CALLBACK EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 g_Round.control[i] = (i == g_Round.localSlot) + 1;
         }
         CloseEntryScreen();
+        // FAN: a game is saved on the results screen, after StartRound has already counted
+        // the next round; loading went through StartRound again, so every loaded game skipped
+        // a round (saved after round 1 of 10, it came back as round 3).
+        if (s_bFanLoaded && g_bHost && g_Round.round > 1)   // StartRound counts only on the host
+            g_Round.round--;
+        s_bFanLoaded = false;
         StartNewRound();    // 0x412d00 (round.cpp): StartRound, then ResetRoundState
         ShowStore();
         g_tScreenChange -= (int)wParam;
@@ -349,8 +358,11 @@ static List* s_pSlotList[8] = {             // 0x49f130
 
 // 0x421690  slot 0 is this player; the others show their human's name or the AI's name
 // (2.03: copied into the fields' buffers; strncpy, so a 20-char name has no NUL)
+static bool s_bSlotNamesShown;          // FAN: the slots page has been filled in
+
 static void InitSlotNames(void)
 {
+    s_bSlotNamesShown = true;           // FAN
     Tank* t = GetTank(0);
     t->flags |= TANK_HUMAN;
     strncpy(t->name, g_szOwnerCallsign, 0x14);
@@ -364,6 +376,21 @@ static void InitSlotNames(void)
             strncpy(s_pSlotName[i]->text, g_szAiNames[i], s_pSlotName[i]->maxLen);
         else
             strncpy(s_pSlotName[i]->text, t->name, s_pSlotName[i]->maxLen);
+    }
+}
+
+// FAN: the names typed on the slots page become the human tanks' names. 2.03 gave the fields
+// buffers of their own and never copied them back, so the names typed there were lost.
+static void FanCopySlotNames(void)
+{
+    if (!s_bSlotNamesShown)
+        return;
+    for (int i = 0; i < 8; i++) {
+        Tank* t = GetTank(i);
+        if (t == NULL || !(t->flags & TANK_HUMAN) || s_szSlotName[i][0] == 0)
+            continue;
+        strncpy(t->name, s_szSlotName[i], sizeof t->name - 1);
+        t->name[sizeof t->name - 1] = 0;
     }
 }
 
@@ -813,14 +840,20 @@ static void NewGameClick(Button*)   { SetupMenu(); }                        // 0
 
 static void LoadClick(Button*)                                              // 0x421e40
 {
-    if (LoadGame())
+    if (LoadGame()) {
+        s_bFanLoaded = true;    // FAN
         PostMessageA(g_hWndEntry, WM_BD_STORE, 0, 0);
+    }
 }
 
 // 0x42e5e0 lies in store.cpp's range (store.cpp's HelpClick 0x43c450 is next to it); it stays
 // here as in the 2.01 reconstruction
 void OptionsClick(Button*)          { ShowOptions(false); }                 // 0x42e5e0
-static void QuitClick(Button*)      { PostQuitMessage(0); }                 // 0x421e70
+static void QuitClick(Button*)                                              // 0x421e70
+{
+    if (ConfirmQuit())      // FAN: asks first (1.1b asked "Really Quit?"; 2.01-2.04 didn't)
+        PostQuitMessage(0);
+}
 
 static void LogoClick(Button*)                                              // 0x421e80
 {
@@ -837,6 +870,7 @@ static void PlayLocalClick(Button*)                                         // 0
 
 static void PlayHostClick(Button*)                                          // 0x421ed0
 {
+    FanCopySlotNames();     // FAN
     g_Round.type = 1;
     PostMessageA(g_hWnd, WM_BD_STORE, 0, 0);
 }
@@ -863,6 +897,7 @@ static void ConnectClick(Button*)   { ConnectMenu(); }                      // 0
 
 static void StartClick(Button*)                                             // 0x421fa0
 {
+    FanCopySlotNames();     // FAN
     NetStartGame();
     PostMessageA(g_hWnd, WM_BD_STORE, 0, 0);
 }

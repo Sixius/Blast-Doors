@@ -328,7 +328,15 @@ void DrawPeace(Shot* s, IDirectDrawSurface* surf)
     unsigned vstep = (dd.dwHeight << 8) / d;
     BYTE* zrow = DEPTH + DEPTH_P * top + left;
     BYTE* drow = WORLD + WORLD_P * top + left;
-    BYTE color = (BYTE)((bd_rand() * 0x10 + 8) % 256);
+    // FAN: one colour per game step (g_nFrame), as at 2.04's 20 frames a second; at a frame
+    // per refresh (SmoothBattle) a new colour every frame flickered like noise
+    static int s_nPeaceFrame = -1;
+    static BYTE s_bPeaceColor;
+    if (s_nPeaceFrame != g_nFrame) {
+        s_nPeaceFrame = g_nFrame;
+        s_bPeaceColor = (BYTE)((bd_rand() * 0x10 + 8) % 256);
+    }
+    BYTE color = s_bPeaceColor;
     int v = vstep * v0;
     for (int row = (int)h; row > 0; row--) {
         BYTE* dst = drow;

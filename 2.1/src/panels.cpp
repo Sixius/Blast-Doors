@@ -259,21 +259,11 @@ static void DrawScanResources(HDC hdc, Tank* me, Tank* t)
 // 0x436310
 // QUIRK: the label is used as the format, and it has no %s, so the word ("Dregs", "Some",
 // "Lots", "Tons") is never shown: these lines read just "Weapons: " etc.
+// FAN: the word is put after the label.
 static void AmountText(char* buf, const char* label, int value)
 {
-    if (value < 100) {
-        sprintf(buf, label, "Dregs");
-        return;
-    }
-    if (value < 500) {
-        sprintf(buf, label, "Some");
-        return;
-    }
-    if (value < 2500) {
-        sprintf(buf, label, "Lots");
-        return;
-    }
-    sprintf(buf, label, "Tons");
+    const char* word = value < 100 ? "Dregs" : value < 500 ? "Some" : value < 2500 ? "Lots" : "Tons";
+    sprintf(buf, "%s%s", label, word);
 }
 
 // --- page 2: ARM -------------------------------------------------------------------------
@@ -924,7 +914,7 @@ static void DrawBanner(void);
 void BattleFrame(void)
 {
     DWORD now = GetTickCount();
-    g_nFrame = now / 60;
+    g_nFrame = FanBattleClock() / 60;   // FAN: was now / 60 (see FanBattleClock)
     if (!g_bNetGame && g_pBattle->HasModalChild()) {
         // a dialog is up: the game stands still
         g_nBattleDirty |= 0xc;
@@ -956,7 +946,7 @@ void BattleFrame(void)
         return;
     switch (g_nPhase) {
     case 0:     // the active tank aims
-        if (g_nGameSpeed > 1 || g_dwTurnStart + 1000 <= now) {
+        if (g_nGameSpeed > 1 || FanAiHurry() || g_dwTurnStart + 1000 <= now) {    // FAN: AiSpeed
             if (!(t->flags & TANK_DYING)) {
                 if (!(t->flags & TANK_HUMAN))
                     ComputerTurn(t);
@@ -1460,6 +1450,12 @@ static void DrawBanner(void)
         }
     }
     g_lpDDSBack->ReleaseDC(hdc);
+}
+
+// FAN: for FanBattleInterFrame (battle.cpp)
+void FanDrawBanner(void)
+{
+    DrawBanner();
 }
 
 // 0x439420  the quarter circle filling rc, round at the top left

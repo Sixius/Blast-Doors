@@ -62,6 +62,7 @@ bool ShowResults(void)
     s_pResults->Redraw(2);
     SpiralReveal();             // the results, revealed the same way
     SetTimer(g_hWnd, 1, 50, NULL);
+    FanFrameTimer(true);                // FAN: a frame per refresh instead (FanFramePump)
     SetTimer(g_hWnd, 2, 1000, NULL);
     return true;
 }
@@ -70,6 +71,7 @@ bool ShowResults(void)
 void CloseResults(void)
 {
     KillTimer(g_hWnd, 1);
+    FanFrameTimer(false);
     KillTimer(g_hWnd, 2);
     if (s_lpDDSFinal != NULL) {
         s_lpDDSFinal->Release();
@@ -151,8 +153,11 @@ static bool ResultsDraw(Container* c)
     HDC hdc;
     g_lpDDSBack->GetDC(&hdc);
     SelectObject(hdc, g_hfFixedsys9);
-    if (g_nRounds > 1) {
-        if (g_Round.round - 1 == g_nRounds)
+    // FAN: also with unlimited rounds (g_nRounds < 0): "ROUND: n" and the cash line
+    if (g_nRounds > 1 || g_nRounds < 0) {
+        if (g_nRounds < 0)
+            sprintf(buf, "ROUND: %d", g_Round.round - 1);
+        else if (g_Round.round - 1 == g_nRounds)
             sprintf(buf, "ROUND: FINAL");
         else
             sprintf(buf, "ROUNDS: %d/%d", g_Round.round - 1, g_nRounds);
@@ -316,7 +321,8 @@ static void NextClick(Button*)
 // 0x4278c0  QUIRK: with unlimited rounds (-1) it quits without asking
 static void QuitClick(Button*)
 {
-    if (g_Round.round >= g_nRounds || ConfirmQuit())
+    // FAN: asks with unlimited rounds too (g_nRounds < 0 made the test true)
+    if ((g_nRounds >= 0 && g_Round.round >= g_nRounds) || ConfirmQuit())
         PostMessageA(s_hWndResults, WM_BD_QUITGAME, 0, 0);
 }
 

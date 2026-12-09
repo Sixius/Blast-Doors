@@ -135,7 +135,7 @@ void    DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type);
 int     HitShields(Tank* t, int dmg, int crit);                 // 0x4096f0
 int     HitCoolant(Tank* t, int emp, int crit);                 // 0x4097c0
 void    JoltTank(Tank* t, int n);                               // 0x409900
-void    CriticalHit(Tank* t);                                   // 0x409a50
+int     CriticalHit(Tank* t);                                   // 0x409a50  FAN: returns the kind, -1 for none
 void    ShowCriticalDamage(int tank, int kind, int item, int amount); // 0x409cc0
 void    CrateBonus(int tank, Object* crate);                    // 0x409e40
 int     FullPower(Tank* t);                                     // 0x409f70

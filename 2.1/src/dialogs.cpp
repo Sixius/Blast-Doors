@@ -162,6 +162,12 @@ static void LoadOkClick(Button* b)
 static void LoadDeleteClick(Button*)
 {
     char path[256];
+    // FAN: asks first (2.01-2.04 deleted at once), and not with no name
+    if (s_szSaveName[0] == '\0')
+        return;
+    sprintf(path, "Delete the saved game\n%.32s?", s_szSaveName);
+    if (!AskYesNo(path))
+        return;
     sprintf(path, "Saves/%s", s_szSaveName);
     FileDelete(path);
     ScanSaveFiles();
@@ -201,6 +207,10 @@ static IDirectDrawSurface* s_lpDDSOpts;     // 0x49ee2c
 static Dialog*  s_pOptsDlg;                 // 0x49ee30
 static bool     s_bOptsCanQuit;             // 0x49edd0
 static int*     s_pVolumeDrag;              // 0x49ee3c  the level being dragged; NULL: none
+enum {      // FAN: the sidebar line, in dialog coordinates; LEFT/RIGHT from its x
+    FAN_SIDEBAR_X = 0x96, FAN_SIDEBAR_Y = 0x74, FAN_SIDEBAR_W = 0xa0, FAN_SIDEBAR_H = 0xd,
+    FAN_SIDEBAR_LEFT = 0x5a, FAN_SIDEBAR_RIGHT = 0x7a,
+};
 
 static Sprite* s_sprOptsQuitBack = new Sprite(&s_lpDDSOpts, 0, 0, 0x140, 0xd0);       // 0x49ee04
 static Sprite* s_sprOptsBack     = new Sprite(&s_lpDDSOpts, 0, 0xd0, 0x140, 0xb4);    // 0x49ee08
@@ -226,6 +236,8 @@ static bool DrawVolumeBars(Container*);     // 0x41e3f0
 static bool VolumeDown(int x, int y);       // 0x41e530
 static bool VolumeUp(int x, int y);         // 0x41e580
 static bool VolumeMove(int x, int y);       // 0x41e590
+static bool FanSidebarPoll(Container*);     // FAN
+static bool FanSidebarDown(int x, int y);   // FAN
 
 // 0x41dc70  opens the options dialog; canQuit adds "Quit" (from a game). In a network game
 // it is not modal, so the game goes on behind it; otherwise it waits for the dialog, and
@@ -262,9 +274,14 @@ void ShowOptions(bool canQuit)
     // the three bars: an invisible container that takes the mouse
     w = new Container(0x7d, 0x2d, 0x8c, 0x42, DrawVolumeBars, VolumeDown, VolumeUp, VolumeMove);
     s_pOptsDlg->AddChild(w, s_pOptsDlg->x + w->x, s_pOptsDlg->y + w->y);
+    // FAN: "Battle sidebar: Left Right" in the gap under the bars
+    w = new Container(FAN_SIDEBAR_X, FAN_SIDEBAR_Y, FAN_SIDEBAR_W, FAN_SIDEBAR_H,
+                      FanSidebarPoll, FanSidebarDown, NULL, NULL);
+    s_pOptsDlg->AddChild(w, s_pOptsDlg->x + w->x, s_pOptsDlg->y + w->y);
     if (s_lpDDSOpts == NULL)
         s_lpDDSOpts = LoadBitmapFile("Art/OptsDlg.bmp");
     DrawVolumeBars(NULL);
+    FanSidebarPoll(NULL);
     g_pScreen->AddChild(s_pOptsDlg);
     if (g_bNetGame) {
         s_pOptsDlg->StartShowHide(NULL);
@@ -273,7 +290,7 @@ void ShowOptions(bool canQuit)
     s_pOptsDlg->RunModal();
     DWORD now = GetTickCount();
     g_dwTurnStart += now - start;
-    g_dwShotFrame = now / 60;
+    g_dwShotFrame = FanBattleClock() / 60;  // FAN: was now / 60, the step clock's own time
 }
 
 // 0x41e140  the dialog has closed
@@ -390,6 +407,59 @@ static bool VolumeMove(int x, int)
     return true;
 }
 
+// FAN: the battle sidebar's side, also in the Options dialog (it was only F9 and Blast.ini).
+// It sits in the 13-pixel gap between the volume box and the Actions row, on the right half,
+// which is plain stone in both versions of the dialog. Like the bars, it is drawn into the
+// dialog's own picture: the strip is first copied back from the other version (unused while
+// this one is open), then the line is written over it. Clicking "Left" or "Right" picks that
+// side; clicking the label swaps.
+static bool FanSidebarPoll(Container*)
+{
+    if (s_lpDDSOpts == NULL)
+        return false;
+    int base = s_bOptsCanQuit ? 0 : 0xd0, other = s_bOptsCanQuit ? 0xd0 : 0;
+    RECT to = { FAN_SIDEBAR_X, base + FAN_SIDEBAR_Y,
+                FAN_SIDEBAR_X + FAN_SIDEBAR_W, base + FAN_SIDEBAR_Y + FAN_SIDEBAR_H };
+    RECT from = to;
+    from.top += other - base;
+    from.bottom += other - base;
+    s_lpDDSOpts->Blt(&to, s_lpDDSOpts, &from, DDBLT_WAIT, NULL);
+    HDC hdc;
+    if (s_lpDDSOpts->GetDC(&hdc) != DD_OK)
+        return false;
+    static HFONT s_hFont = CreateFontA(-11, 0, 0, 0, FW_BOLD, 0, 0, 0, 0, 0, 0, 0, 0, "Arial");
+    HGDIOBJ oldFont = SelectObject(hdc, s_hFont);
+    SetBkMode(hdc, TRANSPARENT);
+    SetTextAlign(hdc, TA_LEFT | TA_TOP);
+    static const struct { int x; const char* s; } part[3] = {
+        { 2, "Battle sidebar:" }, { FAN_SIDEBAR_LEFT, "Left" }, { FAN_SIDEBAR_RIGHT, "Right" },
+    };
+    for (int i = 0; i < 3; i++) {
+        int x = FAN_SIDEBAR_X + part[i].x, y = base + FAN_SIDEBAR_Y;
+        SetTextColor(hdc, RGB(0, 0, 0));
+        TextOutA(hdc, x + 1, y + 1, part[i].s, lstrlenA(part[i].s));
+        COLORREF c = RGB(255, 255, 255);
+        if (i > 0)
+            c = (i == 2) == g_Fan.sidebarRight ? RGB(0, 255, 0) : RGB(128, 128, 128);
+        SetTextColor(hdc, c);
+        TextOutA(hdc, x, y, part[i].s, lstrlenA(part[i].s));
+    }
+    SelectObject(hdc, oldFont);
+    s_lpDDSOpts->ReleaseDC(hdc);
+    return false;
+}
+
+static bool FanSidebarDown(int x, int)
+{
+    if (x < FAN_SIDEBAR_LEFT - 4)
+        FanSetSidebar(!g_Fan.sidebarRight);
+    else
+        FanSetSidebar(x >= FAN_SIDEBAR_RIGHT - 4);
+    PlayClick();
+    FanSidebarPoll(NULL);
+    return true;
+}
+
 // ===========================================================================
 // Message boxes and Yes / No (Art/OkayDlg.bmp). The picture is shared by any number of
 // open boxes and counted.
@@ -404,6 +474,9 @@ static Sprite* s_sprOkayText = new Sprite(&s_lpDDSOkay, 0x14, 0x20, 0xe6, 100); 
 static Sprite* s_sprOkayOk   = new Sprite(&s_lpDDSOkay, 0x140, 0, 0x2d, 0x2d);        // 0x49edcc
 static Sprite* s_sprOkayYes  = new Sprite(&s_lpDDSOkay, 0x140, 0x2d, 0x2d, 0x2d);     // 0x49edf0
 static Sprite* s_sprOkayNo   = new Sprite(&s_lpDDSOkay, 0x140, 0x5a, 0x2d, 0x2d);     // 0x49edbc
+// FAN: the "Cancel ->" box drawn in Art/OkayDlg.bmp never had a button on it; now it closes the
+// box like OK (or No).
+static Sprite* s_sprOkayCancel = new Sprite(&s_lpDDSOkay, 0x12a, 5, 0x10, 0x10);
 
 static void OkayClick(Button* b);           // 0x41ee80
 static void YesClick(Button* b);            // 0x41eea0
@@ -429,6 +502,8 @@ void ShowMessageFor(const char* text, int secs)
     d->timeout = secs * 1000;
     Widget* w = new Button(s_sprOkayOk, 0x109, 0x5c, OkayClick);
     d->AddChild(w, w->x + d->x, w->y + d->y);
+    w = new Button(s_sprOkayCancel, 0x12a, 5, OkayClick);     // FAN
+    d->AddChild(w, w->x + d->x, w->y + d->y);
     Text* l = new Text(s_sprOkayText, StrDup(text));
     l->SetStyle(g_hfFixedsys9, g_crWhite, TEXT_OWNTEXT);
     d->AddChild(l, l->x + d->x, l->y + d->y);
@@ -444,6 +519,8 @@ void ShowMessageModal(const char* text)
         return;
     Dialog* d = new Dialog(s_sprOkayBack, 0xa0, 0xa6, NULL);
     Widget* w = new Button(s_sprOkayOk, 0x109, 0x5c, OkayClick);
+    d->AddChild(w, w->x + d->x, w->y + d->y);
+    w = new Button(s_sprOkayCancel, 0x12a, 5, OkayClick);     // FAN
     d->AddChild(w, w->x + d->x, w->y + d->y);
     Text* l = new Text(s_sprOkayText, StrDup(text));
     l->SetStyle(g_hfFixedsys9, g_crYellow, TEXT_OWNTEXT);
@@ -470,6 +547,8 @@ bool AskYesNo(const char* text)
     Widget* w = new Button(s_sprOkayYes, 0x109, 0x2a, YesClick);
     s_pYesNoDlg->AddChild(w, w->x + s_pYesNoDlg->x, w->y + s_pYesNoDlg->y);
     w = new Button(s_sprOkayNo, 0x109, 0x5c, NoClick);
+    s_pYesNoDlg->AddChild(w, w->x + s_pYesNoDlg->x, w->y + s_pYesNoDlg->y);
+    w = new Button(s_sprOkayCancel, 0x12a, 5, NoClick);       // FAN
     s_pYesNoDlg->AddChild(w, w->x + s_pYesNoDlg->x, w->y + s_pYesNoDlg->y);
     Text* l = new Text(s_sprOkayText, StrDup(text));
     l->SetStyle(g_hfFixedsys9, g_crYellow, TEXT_OWNTEXT);
@@ -623,9 +702,12 @@ static char* LoadManual(void);              // 0x41fa50
 // 0x41f7e0  the Help button of the menu, the store and the battle (HelpClick 0x43c450)
 void ShowHelpDialog(void)
 {
-    if (g_pScreen == NULL)
+    if (g_pScreen == NULL || s_lpDDSHelp != NULL)   // FAN: not twice (F1 opens it too)
         return;
     s_lpDDSHelp = LoadBitmapFile("Art/HelpDlg.bmp");
+    if (s_lpDDSHelp == NULL)                        // FAN: 2.04's HelpDlg.bmp is empty
+        s_lpDDSHelp = FanMakeHelpPicture();
+    FanHelpOpened(true);
     char* text = LoadManual();
     s_nHelpPos = s_nHelpMax = 0;
     Dialog* d = new Dialog(s_sprHelpBack, 0x78, 0x78, HelpPoll);
@@ -654,6 +736,7 @@ static void HelpClosed(Container*)
     if (s_lpDDSHelp != NULL)
         s_lpDDSHelp->Release();
     s_lpDDSHelp = NULL;
+    FanHelpOpened(false);   // FAN
 }
 
 // 0x41f9f0  the scroll bar: -1 asks the position, -2 the range, otherwise sets the position

@@ -18,6 +18,7 @@
 #include <time.h>
 #include "blast.h"
 #include "widget.h"
+#include "sound.h"
 
 // ---------------------------------------------------------------------------
 // Globals
@@ -47,13 +48,14 @@ static int                  s_nWarhead = -1;        // 0x457644  designer: warhe
 #define NUM_DESIGNS  8
 
 // The designer's class descriptions (0x456db0), by weapon type; [10] is WT_NONE.
-// QUIRK: entries 3 and 4 are swapped: type 3 is Earth and type 4 Landmine.
+// FAN: entries 3 and 4 put in type order (2.01-2.04 had them swapped: type 3 is Earth and
+// type 4 Landmine).
 static const char* s_pszClassHelp[11] = {
     "Blast - this class will destroy terrain.  The EMP value cannot exceed the POWER value.",
     "EMP - this attacks computer systems.  The POWER value of cannot exceed the EMP value.",
     "Fire - Napalm weapons hug the ground filling depressions.  The POWER value of cannot exceed HALF the EMP value.",
-    "Mine - land mines are triggered by proximity and explosions.  EMP value cannot exceed POWER value.",
     "Dirt - dirt weapons create terrain. EMP value cannot exceed POWER value.",
+    "Mine - land mines are triggered by proximity and explosions.  EMP value cannot exceed POWER value.",
     "Peace - this signals your peaceful intentions.",
     "Decoy - this fires a device that resembles your tank.",
     "Jumper - this will move your tank to a new location.",
@@ -383,15 +385,30 @@ static ImageList* s_pOffsetList = new ImageList(SSPR(0x30, 0xbd, 0x87, 0xf), 0x1
 // 0x42cf20-0x42d1f0  the lists
 static ScrollBox* s_pWeaponList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, WeaponText, WeaponSelect);   // 0x4a0028
 static ScrollBox* s_pSupplyList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, SupplyText, SupplySelect);   // 0x4a01a8
-static ScrollBox* s_pUpgradeList = new ScrollBox(0x37, 0x6e, 0xfa, 0xc0, UpgradeText, UpgradeSelect); // 0x4a003c
+// FAN: the device list has the same place and size as the others (2.04: y 0x6e, 0xc0 high, so
+// the page title "Install Devices" ran into its top edge, and the box ran over the text below)
+static ScrollBox* s_pUpgradeList = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, UpgradeText, UpgradeSelect); // 0x4a003c
 static ScrollBox* s_pDesignList  = new ScrollBox(0x37, 0x6b, 0x78, 0x80, DesignText, DesignSelect);   // 0x4a0174
 static ScrollBox* s_pWarheadList = new ScrollBox(0xb9, 0xc3, 100, 0x30, WarheadText, WarheadSelect);  // 0x4a0170
 static ScrollBox* s_pSubList     = new ScrollBox(0x122, 0x96, 0x55, 0x48, SubText, SubSelect);        // 0x4a0178
 
 // 0x42d280, 0x42d310  the design's name and description. 2.03: read-only Text (2.01: Labels
 // that SetText made editable), so a design's name and description can no longer be typed.
-static Text* s_pNameLabel = new Text(0x3c, 0xf9, 200, 0x12, NULL);      // 0x4a0048
-static Text* s_pDescLabel = new Text(0x3c, 0x10f, 200, 0x5a, NULL);     // 0x4a01a4
+// FAN: editable again. 2.03 made these read-only Texts (2.01's labels could be typed in), so
+// a design kept the name and description of the slot ("Design 1"). Click one and type; the
+// text goes straight into the design (Save keeps it, Revert takes it back).
+static TextField* FanDesignField(int x, int y, int w, int h, char* buf, int n, BYTE multiline)
+{
+    TextField* f = new TextField((Sprite*)NULL, buf, n);
+    f->x = x;
+    f->y = y;
+    f->w = w;
+    f->h = h;
+    f->multiline = multiline;
+    return f;
+}
+static TextField* s_pNameLabel = FanDesignField(0x3c, 0xf9, 200, 0x12, s_Design.name, sizeof s_Design.name, 0);    // 0x4a0048
+static TextField* s_pDescLabel = FanDesignField(0x3c, 0x10f, 200, 0x5a, s_Design.desc, sizeof s_Design.desc, 1);   // 0x4a01a4
 
 // 0x42d3a0  the ordering form
 static Panel* s_pPanel = new Panel(new Sprite(&s_lpDDSPanel, 0, 0, 0x1e5, 0x16d), 0x59, 0x23, PanelPoll); // 0x4a0040
@@ -426,12 +443,73 @@ static struct StorePagesInit {
 static void BuildStore(void);               // 0x42d870
 static void StartStoreAnim(void);           // 0x42ddb0
 
+// ---------------------------------------------------------------------------
+// FAN: the remembered order (RememberOrder=1). 1.1b kept the last order in blast.cfg and
+// started each new game's first store from it; 2.01 dropped that. 2.1 keeps what the local
+// player held when leaving the first store of a game (weapons, supplies, devices) in
+// Blast.ini, and buys it again in the first store of the next new game, as far as stock,
+// room, cash and prestige allow. Selling gives the full price back, so nothing is lost by
+// changing it. The designs (41-48) are left out: they belong to one game.
+
+static const int FAN_FIRST_DESIGN = 41;
+
+static void FanRecordOrder(Tank* t)
+{
+    char w[NUM_WEAPONS * 8 + 1] = "", s[NUM_SUPPLIES * 8 + 1] = "", d[NUM_UPGRADES * 4 + 1] = "";
+    char item[16];
+    for (int i = 0; i < FAN_FIRST_DESIGN; i++)
+        if (t->loadout->weapons[i] > 0) {
+            sprintf(item, "%dx%d ", i, t->loadout->weapons[i]);
+            strcat(w, item);
+        }
+    for (int i = 0; i < NUM_SUPPLIES; i++)
+        if (t->loadout->supplies[i] > 0) {
+            sprintf(item, "%dx%d ", i, t->loadout->supplies[i]);
+            strcat(s, item);
+        }
+    for (int i = 0; i < NUM_UPGRADES; i++)
+        if (t->loadout->upgrades[i]) {
+            sprintf(item, "%d ", i);
+            strcat(d, item);
+        }
+    FanIniPut("OrderWeapons", w);
+    FanIniPut("OrderSupplies", s);
+    FanIniPut("OrderDevices", d);
+}
+
+static void FanRepeatOrder(Tank* t)
+{
+    char buf[1024];
+    const char* p;
+    int i, n, used;
+    FanIniGet("OrderDevices", buf, sizeof buf);     // devices first: they may add room
+    for (p = buf; sscanf(p, "%d%n", &i, &used) == 1; p += used)
+        if (i >= 0 && i < NUM_UPGRADES && !t->loadout->upgrades[i])
+            t->BuyUpgrade(i);
+    FanIniGet("OrderWeapons", buf, sizeof buf);
+    for (p = buf; sscanf(p, "%dx%d%n", &i, &n, &used) == 2; p += used)
+        if (i >= 0 && i < FAN_FIRST_DESIGN && n > t->loadout->weapons[i])
+            t->BuyWeapon(i, n - t->loadout->weapons[i]);
+    FanIniGet("OrderSupplies", buf, sizeof buf);
+    for (p = buf; sscanf(p, "%dx%d%n", &i, &n, &used) == 2; p += used)
+        if (i >= 0 && i < NUM_SUPPLIES && n > t->loadout->supplies[i])
+            t->BuySupply(i, n - t->loadout->supplies[i]);
+}
+
+static bool FanFirstStore(void)
+{
+    return g_Fan.rememberOrder && g_Round.round == 1 && !g_bNetGame;
+}
+
 // 0x427910
 bool ShowStore(void)
 {
     SetScreenMode(SCREEN_STORE);
     LoadTankLoadout(g_nLocalTank);
+    if (FanFirstStore())
+        FanRepeatOrder(GetTank(g_nLocalTank));     // FAN: the remembered order
     s_lpDDSGarage = LoadBitmapFile("Art/garage.bmp");
+    FanFilterArt(s_lpDDSGarage);       // FAN: ArtFilter
     s_lpDDSBoard = LoadBitmapFile("Art/board.bmp");
     s_lpDDSStore = LoadBitmapIdentity("Art/store.bmp", 1);
     s_lpDDSShop = LoadBitmapIdentity("Art/shop.bmp", 1);
@@ -444,6 +522,7 @@ bool ShowStore(void)
     SwitchStorePlayer(s_pStore, g_nLocalTank);
     StartStoreAnim();
     SetTimer(g_hWnd, 1, 50, NULL);
+    FanFrameTimer(true);                // FAN: a frame per refresh instead (FanFramePump)
     return true;
 }
 
@@ -451,6 +530,7 @@ bool ShowStore(void)
 void CloseStore(void)
 {
     KillTimer(g_hWnd, 1);
+    FanFrameTimer(false);
     if (s_lpDDSGarage != NULL) {
         s_lpDDSGarage->Release();
         s_lpDDSGarage = NULL;
@@ -501,6 +581,8 @@ static bool NextHuman(void)
     return true;
 }
 
+static int FanAtLeast1(int n) { return n < 1 ? 1 : n; }    // FAN
+
 // 0x427b40  the tank's loadout becomes the store's, plus stock for its prestige.
 // QUIRK: a weapon or supply with no fame divides by zero while prestige is under 35 (25).
 void LoadTankLoadout(int tank)
@@ -514,7 +596,7 @@ void LoadTankLoadout(int tank)
         if (g_pWeapon[i]->type == WT_NONE)
             n = 0;
         else
-            n = (prestige + 25) / (g_pWeapon[i]->fame + prestige / 35);
+            n = (prestige + 25) / FanAtLeast1(g_pWeapon[i]->fame + prestige / 35);    // FAN: not 0
         if (g_Loadout.weapons[i] >= 0) {
             n += g_Loadout.weapons[i];
             g_Loadout.weapons[i] = n < 0 ? 0 : n;
@@ -522,7 +604,7 @@ void LoadTankLoadout(int tank)
     }
     prestige = t->prestige;
     for (int i = 0; i < NUM_SUPPLIES; i++) {
-        int n = (prestige + 15) / (g_pSupply[i]->Fame() + prestige / 25) + g_Loadout.supplies[i];
+        int n = (prestige + 15) / FanAtLeast1(g_pSupply[i]->Fame() + prestige / 25) + g_Loadout.supplies[i];
         g_Loadout.supplies[i] = n < 0 ? 0 : n;
     }
 }
@@ -543,6 +625,84 @@ static bool CheckLeaveStore(void)
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// FAN: store comforts.
+//
+// StoreSounds=1: a short zap whenever a click spends money (a purchase on any page, the
+// auto-shop strategies). The buttons already clicked when pressed, as in 2.04; 1.1b also made
+// a sound for every purchase. Bank deposits are left quiet.
+struct FanCash {
+    Tank* tank;
+    int   cash, bank;
+    FanCash() : tank(g_pStoreTank), cash(g_pStoreTank ? g_pStoreTank->cash : 0),
+                bank(g_pStoreTank ? g_pStoreTank->bank : 0) {}
+};
+
+static void FanBuySound(const FanCash& before)
+{
+    Tank* t = g_pStoreTank;
+    if (!g_Fan.storeSounds || t == NULL || t != before.tank || g_sndUI[1] == NULL)
+        return;
+    if (t->cash < before.cash && t->bank == before.bank)
+        g_sndUI[1]->Play(g_nSoundLevel * 3 / 4, false);     // laser20
+}
+
+// Double-clicking an item in the weapon, supply or device list orders one (installs a device
+// that isn't installed). The window class has no CS_DBLCLKS, so the two presses are matched
+// here: the same row of the same list, within the system's double-click time.
+static void FanDoubleClick(int x, int y)
+{
+    static DWORD s_dwLast;
+    static int   s_nLastPage = -1, s_nLastSel = -1, s_nLastX, s_nLastY;
+    ScrollBox* list = NULL;
+    int sel = -1;
+    switch (s_nPage) {
+    case 0: list = s_pWeaponList;  sel = s_nWeapon;  break;
+    case 1: list = s_pSupplyList;  sel = s_nSupply;  break;
+    case 2: list = s_pUpgradeList; sel = s_nUpgrade; break;
+    }
+    int px = x - s_pPanel->x, py = y - s_pPanel->y;
+    if (list == NULL || s_pPanel->state != 1 || sel < 0 || !list->Inside(px, py) ||
+        px - list->x > list->w - 16) {                      // not on a row (or on the bar)
+        s_dwLast = 0;
+        return;
+    }
+    DWORD now = GetTickCount();
+    if (s_dwLast != 0 && now - s_dwLast <= GetDoubleClickTime() && s_nLastPage == s_nPage &&
+        s_nLastSel == sel && abs(x - s_nLastX) <= 4 && abs(y - s_nLastY) <= 4) {
+        s_dwLast = 0;                       // a third press starts a new pair
+        if (s_nPage == 0)
+            BuyWeapon1(NULL);
+        else if (s_nPage == 1)
+            BuySupply1(NULL);
+        else if (!g_pStoreTank->loadout->upgrades[sel])
+            InstallUpgrade(NULL);
+        return;
+    }
+    s_dwLast = now;
+    s_nLastPage = s_nPage;
+    s_nLastSel = sel;
+    s_nLastX = x;
+    s_nLastY = y;
+}
+
+// The form is blended into the garage behind it (Panel::Draw), and the bunker page's six
+// pictures with it: in 2.04 they were see-through, and the blend table, which is made for
+// the form's greens, gave their colours stray purple, blue and white specks. 2.1 copies them
+// over again, solid, from the form's own picture.
+void FanPanelBlended(Panel* p, IDirectDrawSurface* dst)
+{
+    if (p != s_pPanel || s_pPage[PG_BUNKER]->state != 1 || s_lpDDSPanel == NULL)
+        return;
+    for (int i = 0; i < 6; i++) {
+        Mover* m = s_pBunkerPic[i];
+        int w = m->sprite->w, h = m->sprite->h;
+        RECT src = { m->x, m->y, m->x + w, m->y + h };
+        RECT to = { p->x + m->x, p->y + m->y, p->x + m->x + w, p->y + m->y + h };
+        dst->Blt(&to, s_lpDDSPanel, &src, DDBLT_WAIT, NULL);
+    }
+}
+
 // 0x427cc0
 LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -559,7 +719,18 @@ LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
             PresentScreen();
         }
         return 0;
+    case WM_KEYDOWN:                    // FAN: Tab, Shift+Tab: the next or the previous tab
+        if (wParam == VK_TAB && g_nFanDialogs == 0 && !s_pStore->HasModalChild()) {
+            int p = (TabSelect(-1) + (GetKeyState(VK_SHIFT) < 0 ? 5 : 1)) % 6;
+            PlayClick();
+            TabSelect(p);
+            s_pTabs->dirty = 1;
+            return 0;
+        }
+        break;
     case WM_CHAR:
+        if (wParam == '\t')             // FAN: Tab switches tabs; kept out of the cheat codes
+            return 0;
         s_pStore->Key((char)wParam);
         s_pStore->Redraw(0);
         CheatKey((char)wParam);
@@ -574,16 +745,23 @@ LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         s_pStore->Redraw(0);
         PresentScreen();
         return 0;
-    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDOWN: {
+        FanCash before;                     // FAN
         s_pStore->LButtonDown(LOWORD(lParam), HIWORD(lParam));
+        FanDoubleClick(LOWORD(lParam), HIWORD(lParam));     // FAN
+        FanBuySound(before);                // FAN
         s_pStore->Redraw(0);
         PresentScreen();
         return 0;
-    case WM_LBUTTONUP:
+    }
+    case WM_LBUTTONUP: {
+        FanCash before;                     // FAN
         s_pStore->LButtonUp(LOWORD(lParam), HIWORD(lParam));
+        FanBuySound(before);                // FAN
         s_pStore->Redraw(0);
         PresentScreen();
         return 0;
+    }
     case WM_BD_BATTLE:                  // 2.04 dropped the traces 2.03 had between these steps
         ReadyTank(g_pStoreTank);
         if (NextHuman())
@@ -607,16 +785,12 @@ static bool StorePoll(Container*)
 {
     POINT pt;
     RECT rc;
-    GetCursorPos(&pt);
-#ifdef BD_ORIGINAL
-    GetWindowRect(g_hWnd, &rc);
-#else
-    // WIN11: in a window the client area does not start at the window's corner
-    POINT org = { 0, 0 };
-    ClientToScreen(g_hWnd, &org);
-    rc.left = org.x;
-    rc.top = org.y;
-#endif
+    // FAN: the cursor in game coordinates, kept on the screen. 2.04 used the raw cursor, so
+    // with the mouse outside the game (a window, or a second monitor) the garage picture slid
+    // past its edge and showed bare black.
+    FanCursorPos(&pt, true);
+    rc.left = 0;
+    rc.top = 0;
     s_pLamp->MoveTo(500, (pt.y - rc.top) - 0x78);
     s_pGarage->MoveTo((pt.x - rc.left) / 8 - 0x50, -0x1e);
     return true;
@@ -1139,10 +1313,10 @@ static void BuildStore(void)
         memcpy(&s_Design, g_pWeapon[s_nDesign], sizeof(Weapon));
         p->AddChild(s_pNameLabel);
         s_pNameLabel->color = g_crGrey;
-        s_pNameLabel->SetText(s_Design.name);
+        s_pNameLabel->dirty = 1;        // FAN: a TextField on s_Design.name (was SetText)
         p->AddChild(s_pDescLabel);
         s_pDescLabel->color = g_crGrey;
-        s_pDescLabel->SetText(s_Design.desc);
+        s_pDescLabel->dirty = 1;
         p->AddChild(s_pTypeList);
         p->AddChild(s_pOffsetList);
         p->AddChild(s_pWarheadList);
@@ -1468,8 +1642,11 @@ void HelpClick(Button*)
 // 0x42e5c0
 static void DoneClick(Button*)
 {
-    if (CheckLeaveStore())
+    if (CheckLeaveStore()) {
+        if (FanFirstStore() && g_pStoreTank == GetTank(g_nLocalTank))
+            FanRecordOrder(g_pStoreTank);           // FAN: the remembered order
         LeaveStore(WM_BD_BATTLE);
+    }
 }
 
 static void BuyWeapon25(Button*)  { g_pStoreTank->BuyWeapon(s_nWeapon, 25); }      // 0x42e5f0
@@ -1585,8 +1762,8 @@ static int DesignSelect(int i)
         i = NUM_DESIGNS - 1;
     s_nDesign = i + FIRST_DESIGN;
     memcpy(&s_Design, g_pWeapon[FIRST_DESIGN + i], sizeof(Weapon));
-    s_pNameLabel->SetText(s_Design.name);
-    s_pDescLabel->SetText(s_Design.desc);
+    s_pNameLabel->dirty = 1;            // FAN: the fields edit s_Design itself
+    s_pDescLabel->dirty = 1;
     UpdateDesigner();
     return s_nDesign - FIRST_DESIGN;
 }
@@ -1633,6 +1810,7 @@ static int WarheadText(int i, char* buf)
 // 0x42ebe0  the weapon a warhead carries; choosing it again empties the warhead.
 // QUIRK: meant to stop a design carrying itself, it asks whether the design being edited
 // uses itself (s_Design.Uses(s_nDesign)), which is never so.
+// FAN: asks whether the chosen weapon carries the design being edited (a loop).
 static int SubSelect(int i)
 {
     unsigned cur = (unsigned)s_Design.Sub(s_nWarhead);
@@ -1643,7 +1821,7 @@ static int SubSelect(int i)
         UpdateDesigner();
         return -1;
     }
-    if (s_nDesign != i && !s_Design.Uses(s_nDesign)) {
+    if (s_nDesign != i && !g_pWeapon[i]->Uses(s_nDesign)) {
         s_Design.SetSub(s_nWarhead, i);
         UpdateDesigner();
         cur = (unsigned)i;
@@ -1721,19 +1899,20 @@ static void CritUp(Button*)   { int n = s_Design.Crit(); if (n < 10) s_Design.Se
 static void CritDown(Button*) { int n = s_Design.Crit(); if (n > 0)  s_Design.SetCrit(n - 1); }         // 0x42ef80
 
 // QUIRK: the ones "down" arrow of Power and EMP sets the value to 0 instead of taking 1 off.
+// FAN: takes 1 off.
 static void PowerUp100(Button*)   { int n = s_Design.Damage(); if (n < 900) s_Design.SetDamage(n + 100); } // 0x42efa0
 static void PowerUp10(Button*)    { int n = s_Design.Damage(); if (n < 990) s_Design.SetDamage(n + 10); }  // 0x42efc0
 static void PowerUp1(Button*)     { int n = s_Design.Damage(); if (n < 999) s_Design.SetDamage(n + 1); }   // 0x42efe0
 static void PowerDown100(Button*) { int n = s_Design.Damage(); if (n >= 100) s_Design.SetDamage(n - 100); } // 0x42f000
 static void PowerDown10(Button*)  { int n = s_Design.Damage(); if (n >= 10) s_Design.SetDamage(n - 10); }  // 0x42f020
-static void PowerDown1(Button*)   { s_Design.Damage(); s_Design.SetDamage(0); }                           // 0x42f040
+static void PowerDown1(Button*)   { int n = s_Design.Damage(); if (n >= 1) s_Design.SetDamage(n - 1); }   // 0x42f040  FAN: was SetDamage(0)
 
 static void EmpUp100(Button*)   { int n = s_Design.Emp(); if (n < 900) s_Design.SetEmp(n + 100); }     // 0x42f060
 static void EmpUp10(Button*)    { int n = s_Design.Emp(); if (n < 990) s_Design.SetEmp(n + 10); }      // 0x42f080
 static void EmpUp1(Button*)     { int n = s_Design.Emp(); if (n < 999) s_Design.SetEmp(n + 1); }       // 0x42f0a0
 static void EmpDown100(Button*) { int n = s_Design.Emp(); if (n >= 100) s_Design.SetEmp(n - 100); }    // 0x42f0c0
 static void EmpDown10(Button*)  { int n = s_Design.Emp(); if (n >= 10) s_Design.SetEmp(n - 10); }      // 0x42f0e0
-static void EmpDown1(Button*)   { s_Design.Emp(); s_Design.SetEmp(0); }                               // 0x42f100
+static void EmpDown1(Button*)   { int n = s_Design.Emp(); if (n >= 1) s_Design.SetEmp(n - 1); }       // 0x42f100  FAN: was SetEmp(0)
 
 static void HorzUp(Button*)   { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x + 5, y); } // 0x42f120
 static void HorzDown(Button*) { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x - 5, y); } // 0x42f160
@@ -1761,7 +1940,7 @@ static void SaveDesign(Button*)
             if (g_pWeapon[i]->type == WT_NONE)
                 n = 0;
             else
-                n = (prestige + 25) / (g_pWeapon[i]->fame + prestige / 35);
+                n = (prestige + 25) / FanAtLeast1(g_pWeapon[i]->fame + prestige / 35);    // FAN: not 0
             g_Loadout.weapons[i] = n < 0 ? 0 : n;
         }
     }

@@ -470,4 +470,6 @@ extern const char* g_szAiNames[8];  // 0x455f98  "Ai Gene", "ai Bert", ... (entr
 extern Container* g_pScreen;        // 0x4a0fa8  root container of the current screen (net.cpp)
 extern int  g_tScreenChange;        // 0x4a001c  time() when the entry or battle screen was last left (net.cpp)
 
+#include "fan.h"                    // FAN: the 2.1 fan patch
+
 #endif

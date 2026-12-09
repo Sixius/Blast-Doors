@@ -134,14 +134,23 @@ bool CreateMainWindow(void)
     RECT rc = g_rcScreen;
     DWORD style = g_bFullScreen ? WS_POPUP : WS_OVERLAPPEDWINDOW;
     AdjustWindowRectEx(&rc, style, FALSE, 0);
-    g_hWnd = CreateWindowExA(0, "MAIN CLASS", "Blast Doors", style,
-                             g_bFullScreen ? 0 : 150, g_bFullScreen ? 0 : 40,
-                             rc.right - rc.left, rc.bottom - rc.top,
+    int x = g_bFullScreen ? 0 : 150, y = g_bFullScreen ? 0 : 40;
+    int w = rc.right - rc.left, h = rc.bottom - rc.top;
+    // FAN: the window's options are read now (LoadSettings comes later); a scaled window,
+    // sized to the desktop or as it was left
+    FanLoadSettings();
+    if (!g_bFullScreen)
+        FanCreateWindowRect(&style, &x, &y, &w, &h);
+    g_hWnd = CreateWindowExA(0, "MAIN CLASS", "Blast Doors 2.1", style, x, y, w, h,
                              NULL, NULL, g_hInstance, NULL);
     if (g_hWnd == NULL)
         return false;
     ShowWindow(g_hWnd, SW_SHOWNORMAL);
     SetFocus(g_hWnd);
+    if (g_Fan.fullscreen && !g_bFullScreen) {   // FAN: borderless full screen
+        g_Fan.fullscreen = false;
+        FanToggleFullscreen();
+    }
     return true;
 }
 

@@ -54,6 +54,8 @@ void FreeTextLists(void)
 char* RandomQuipLine(void)
 {
     int n = s_nQuipLines;
+    if (n == 0)
+        return (char*)"";           // FAN: no crash without quip.txt
     return s_ppQuipText[(bd_rand() & 0x7fffffff) % n];
 }
 

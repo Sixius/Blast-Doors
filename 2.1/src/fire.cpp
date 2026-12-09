@@ -250,7 +250,15 @@ void SpawnSplit(Shot s, int dx, int dy, int color)
 void MoveShots(void)
 {
     if ((int)(g_nFrame - g_dwShotFrame) > 0) {
-        int n = (int)(g_nFrame - g_dwShotFrame) * g_nGameSpeed;
+        int late = (int)(g_nFrame - g_dwShotFrame);
+#ifndef BD_ORIGINAL
+        // WIN11: after the computer slept, or the game stood still for long, the shots took
+        // every step they had missed at once: hours of steps, a hang of seconds or more. At
+        // most a second's worth now; the steps (and so the hits) are the same, only later.
+        if (late > 17)
+            late = 17;
+#endif
+        int n = late * FanShotSpeed();     // FAN: was g_nGameSpeed
         g_dwShotFrame = g_nFrame;
         for (; n > 0; n--) {
             for (int i = 0; i < NUM_SHOTS; i++) {
@@ -781,6 +789,8 @@ void PushTank(int attacker, Tank* t, int cx, int cy, Weapon* w)
     MoveTank(t->index, nx, ny);
 }
 
+static int FanHitArmour(Tank* t, int dmg, int crit);    // FAN
+
 // 0x409510
 void DamageByWeapon(int attacker, Tank* t, Weapon* w)
 {
@@ -798,9 +808,20 @@ void DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type)
         return;
     int killed = 0;
     int pct = t->DamagePercent(type);
+    int critKind = -1;
     if ((int)((bd_rand() & 0x7fffffff) % 25) < crit)
-        CriticalHit(t);
-    int tot = HitShields(t, pct * dmg / 100, crit);
+        critKind = CriticalHit(t);
+    // FAN: the first three critical hits do what their messages say (2.01-2.04 only showed
+    // the message): Reactor Meltdown doubles the damage, Power Couplings the EMP, and
+    // Defenses Penetrated puts the damage straight into the armour.
+    if (!g_Fan.originalRules) {
+        if (critKind == 0)
+            dmg *= 2;
+        else if (critKind == 1)
+            emp *= 2;
+    }
+    int tot = (critKind == 2 && !g_Fan.originalRules) ? FanHitArmour(t, pct * dmg / 100, crit)
+                                                     : HitShields(t, pct * dmg / 100, crit);
     tot += HitCoolant(t, pct * emp / 100, crit);
     JoltTank(t, dmg / 10 + 2);
     int armour = t->loadout->cur[0];
@@ -850,6 +871,20 @@ int HitShields(Tank* t, int dmg, int crit)
     }
     l->SetCur(0, l->cur[0] - rest);
     return c1 + rest;
+}
+
+// FAN: HitShields without the shields (the Defenses Penetrated critical hit)
+static int FanHitArmour(Tank* t, int dmg, int crit)
+{
+    Loadout* l = t->loadout;
+    int c0 = l->cur[0] < 0 ? 0 : l->cur[0];
+    l->AddMax(0, -crit);
+    if (c0 < dmg) {
+        l->SetCur(0, 0);
+        return c0;
+    }
+    l->SetCur(0, l->cur[0] - dmg);
+    return dmg;
 }
 
 // 0x4097c0  coolant, then the computer, then armour
@@ -913,7 +948,8 @@ void JoltTank(Tank* t, int n)
 // 0x409a50  one of s_pszCrit. 0-2 only show (QUIRK: the doubled damage and the penetration are
 // never applied); the rest cost the tank something. The message goes through the main window
 // (WM_BD_CRITICAL) to ShowCriticalDamage.
-void CriticalHit(Tank* t)
+// FAN: returns the kind (-1 if nothing happened), so DamageTank can apply kinds 0-2.
+int CriticalHit(Tank* t)
 {
     Trace("***CRITICAL***");
     int item = 0;
@@ -946,9 +982,11 @@ void CriticalHit(Tank* t)
     case 8: {                               // weapons (half as many with device 10)
         item = l->RandomWeapon();
         if (item == NUM_WEAPONS)
-            return;
+            return -1;
         amt = l->weapons[item];
-        if (l->upgrades[10])
+        // FAN: Warehouse Baffles (device 13) halves the loss, as the manual says; 2.01-2.04
+        // tested Segmented Armor (10), so Baffles did nothing
+        if (l->upgrades[g_Fan.originalRules ? 10 : 13])
             amt = (amt + 1) / 2;
         int n = l->weapons[item];
         if (n >= 0)
@@ -958,9 +996,9 @@ void CriticalHit(Tank* t)
     case 9: {                               // supplies
         item = l->RandomSupply();
         if (item == NUM_SUPPLIES)
-            return;
+            return -1;
         amt = l->supplies[item];
-        if (l->upgrades[10])
+        if (l->upgrades[g_Fan.originalRules ? 10 : 13])     // FAN: as above
             amt = (amt + 1) / 2;
         int n = l->supplies[item] - amt;
         l->supplies[item] = n < 0 ? 0 : n;
@@ -969,16 +1007,17 @@ void CriticalHit(Tank* t)
     case 10:                                // a device (device 0x23 goes first)
         item = l->RandomUpgrade();
         if (item == NUM_UPGRADES)
-            return;
+            return -1;
         if (l->upgrades[0x23])
             item = 0x23;
         l->upgrades[item] = 0;
         break;
     default:
-        return;
+        return -1;
     }
     PostMessage(g_hWnd, WM_BD_CRITICAL, (t->index << 16) | (k & 0xffff),
                 (item << 16) | (amt & 0xffff));
+    return k;
 }
 
 // 0x409cc0  the critical hit's message (heard and shown for 10 s, 20 s if it is ours; nothing
