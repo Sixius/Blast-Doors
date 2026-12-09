@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    # The repository has no game data and no extracted exe resources, so CI compiles every
+    # source file of each version (BD_COMPILE_ONLY) but cannot link a playable exe.
+    name: compile ${{ matrix.version }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.1b', '2.01', '2.03', '2.04', '2.1']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        shell: cmd
+        env:
+          BD_COMPILE_ONLY: '1'
+          BD_OUT: build\ci
+        run: call "${{ matrix.version }}\build.bat"
+      - name: Compile with BD_ORIGINAL
+        if: matrix.version != '2.1'
+        shell: cmd
+        env:
+          BD_COMPILE_ONLY: '1'
+          BD_OUT: build\ci-original
+        run: call "${{ matrix.version }}\build.bat" original

@@ -1,0 +1,8 @@
+## 2.01 -> 2.03
+changed: art/entry.bmp, art/plates.bmp, blast.exe, blast.ini
+removed: 
+added: art/netplay.bmp
+## 2.03 -> 2.04
+changed: art/store.bmp, blast.exe, blast.ini
+removed: 
+added: art/helpdlg.bmp, art/thumbs.db, blast/art/entry.bmp, blast/art/netplay.bmp, blast/art/plates.bmp, blast/art/store.bmp, blast/art/thumbs.db, blast/blast.exe, saves/default.sav
