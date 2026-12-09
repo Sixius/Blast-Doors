@@ -13,6 +13,6 @@ echo "$(wc -l < "$list") starts to decompile"
 proj="$TEMP/bd_ghidra_proj"; rm -rf "$proj"; mkdir -p "$proj"
 : "${JAVA_HOME:?set JAVA_HOME to a JDK (21 or later)}"
 "${GHIDRA_HOME:?set GHIDRA_HOME to the Ghidra folder}/support/analyzeHeadless.bat" "$(cygpath -w "$proj")" bd \
-  -import "$here/../../blast doors 2.01/Blast.exe" \
+  -import "$here/../../blast doors 2.03/Blast.exe" \
   -scriptPath "$here/tools/ghidra" -postScript DecompMissed.java "$(cygpath -w "$list")" "$here/decomp/functions" \
   -deleteProject 2>&1 | grep -E "DecompMissed|ERROR|Exception" 

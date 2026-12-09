@@ -1,14 +1,14 @@
-// sound.cpp - DirectSound wave effects (original 0x4192c0-0x419f2f).
+// sound.cpp - DirectSound wave effects (original 0x419a80-0x41a6df).
 
 #include <string.h>
 #include "sound.h"
 
-LPDIRECTSOUND   g_lpDS;                 // 0x49bf40
-bool            g_bDSoundOK;            // 0x49bf44
-int             g_nSoundLevel = 100;    // 0x453d44
-int             g_nVoiceLevel = 100;    // 0x453d48
+LPDIRECTSOUND   g_lpDS;                 // 0x49e1c0
+bool            g_bDSoundOK;            // 0x49e1c4
+int             g_nSoundLevel = 100;    // 0x455da4
+int             g_nVoiceLevel = 100;    // 0x455da8
 
-// 0x4192c0
+// 0x419a80
 bool Sound_Init(HWND hWnd)
 {
     if (DirectSoundCreate(NULL, &g_lpDS, NULL) != DS_OK) {
@@ -23,7 +23,7 @@ bool Sound_Init(HWND hWnd)
     return false;
 }
 
-// 0x419310
+// 0x419ad0
 bool Sound_Release(void)
 {
     if (g_lpDS != NULL) {
@@ -34,7 +34,7 @@ bool Sound_Release(void)
     return true;
 }
 
-// 0x419340  the compiler kept a second copy of Sound_Release
+// 0x419b00  the compiler kept a second copy of Sound_Release
 bool Sound_Shutdown(void)
 {
     if (g_lpDS != NULL) {
@@ -45,7 +45,7 @@ bool Sound_Shutdown(void)
     return true;
 }
 
-// 0x419350
+// 0x419b10
 Sound::Sound()
 {
     data = NULL;
@@ -56,7 +56,7 @@ Sound::Sound()
     current = 0;
 }
 
-// 0x419370
+// 0x419b30
 Sound::Sound(LPCSTR name, LPCSTR module)
 {
     data = NULL;
@@ -68,14 +68,14 @@ Sound::Sound(LPCSTR name, LPCSTR module)
     Load(name, module);
 }
 
-// 0x4193a0  QUIRK: Free releases the data or the buffers, not both (see Free), so the
+// 0x419b60  QUIRK: Free releases the data or the buffers, not both (see Free), so the
 // DirectSound buffers of a loaded effect are never released.
 Sound::~Sound()
 {
     Free();
 }
 
-// 0x4193b0
+// 0x419b70
 bool Sound::IsLoaded()
 {
     if (this == NULL)
@@ -83,7 +83,7 @@ bool Sound::IsLoaded()
     return data != NULL;
 }
 
-// 0x4193d0  load a wave and create its DirectSound buffers. A name without an extension
+// 0x419b90  load a wave and create its DirectSound buffers. A name without an extension
 // is looked for as Waves/<name>.wav, then ../Waves/<name>.wav; a name with one as
 // <name>, then ../<name>. Failing both, a WAVE resource of that name is used.
 // Without DirectSound the data is still loaded and the call succeeds.
@@ -147,7 +147,7 @@ haveData:
     return CreateBuffers();
 }
 
-// 0x419680  one static buffer holding the wave, plus three duplicates sharing its memory
+// 0x419e40  one static buffer holding the wave, plus three duplicates sharing its memory
 bool Sound::CreateBuffers()
 {
     BYTE wfx[20];       // WAVEFORMATEX; GetFormat reads 18 bytes
@@ -172,7 +172,7 @@ bool Sound::CreateBuffers()
     return true;
 }
 
-// 0x419750  copy the wave's sample data into the first buffer
+// 0x419f10  copy the wave's sample data into the first buffer
 bool Sound::Fill()
 {
     DWORD bytes = GetDataSize();
@@ -184,7 +184,7 @@ bool Sound::Fill()
     return buffers[0]->Unlock(p1, n1, NULL, 0) == DS_OK;
 }
 
-// 0x4197c0  play on the next of the four buffers, skipping ones that are looping.
+// 0x419f80  play on the next of the four buffers, skipping ones that are looping.
 // volume 1-100 maps to -20 dB .. 0 dB; 0 or less plays nothing.
 HRESULT Sound::Play(int volume, bool loop)
 {
@@ -217,7 +217,7 @@ HRESULT Sound::Play(int volume, bool loop)
     return buffers[i]->Play(0, 0, 0);
 }
 
-// 0x4198f0
+// 0x41a0b0
 int Sound::StopAll()
 {
     if (this != NULL && IsLoaded() && g_bDSoundOK) {
@@ -233,7 +233,7 @@ int Sound::StopAll()
     return 0;
 }
 
-// 0x419950  true while any of the four buffers is playing
+// 0x41a110  true while any of the four buffers is playing
 bool Sound::IsPlaying()
 {
     if (!IsLoaded() || !g_bDSoundOK)
@@ -247,7 +247,7 @@ bool Sound::IsPlaying()
     return false;
 }
 
-// 0x4199a0
+// 0x41a160
 bool Sound::Restore()
 {
     if (buffers[current]->Restore() == DS_OK)
@@ -255,7 +255,7 @@ bool Sound::Restore()
     return false;
 }
 
-// Opens the in-memory wave for mmio (0x419f10, a one-member wrapper class).
+// Opens the in-memory wave for mmio (0x41a6c0, a one-member wrapper class).
 // QUIRK: the original never closes these handles.
 static HMMIO OpenMemoryWave(BYTE* data, DWORD size)
 {
@@ -269,7 +269,7 @@ static HMMIO OpenMemoryWave(BYTE* data, DWORD size)
     return mmioOpenA(NULL, &mmioinfo, MMIO_READWRITE);
 }
 
-// 0x4199d0
+// 0x41a190
 bool Sound::GetFormat(WAVEFORMATEX* lpwfx)
 {
     if (!IsLoaded())
@@ -285,7 +285,7 @@ bool Sound::GetFormat(WAVEFORMATEX* lpwfx)
     return true;
 }
 
-// 0x419a90
+// 0x41a250
 DWORD Sound::GetDataSize()
 {
     if (!IsLoaded())
@@ -299,7 +299,7 @@ DWORD Sound::GetDataSize()
     return ckData.cksize;
 }
 
-// 0x419b30  read the sample data into *lplpData (allocated if NULL, else at most maxSize bytes)
+// 0x41a2f0  read the sample data into *lplpData (allocated if NULL, else at most maxSize bytes)
 DWORD Sound::ReadData(BYTE** lplpData, DWORD maxSize)
 {
     if (!IsLoaded())
@@ -319,7 +319,7 @@ DWORD Sound::ReadData(BYTE** lplpData, DWORD maxSize)
     return ckData.cksize;
 }
 
-// 0x419c10  QUIRK: when the wave data is freed the buffers are not released
+// 0x41a3d0  QUIRK: when the wave data is freed the buffers are not released
 bool Sound::Free()
 {
     if (data != NULL) {
@@ -344,7 +344,7 @@ bool Sound::Free()
     return false;
 }
 
-// 0x419ca0
+// 0x41a460
 void Sound_Free(Sound* s)
 {
     s->Free();
@@ -353,7 +353,7 @@ void Sound_Free(Sound* s)
 // ===========================================================================
 // DiskFile
 
-// 0x419cb0
+// 0x41a470
 DiskFile::DiskFile()
 {
     name[0] = 0;
@@ -365,14 +365,14 @@ DiskFile::DiskFile()
     status = DISKFILE_NOTOPENED;
 }
 
-// 0x419cf0
+// 0x41a4b0
 DiskFile::~DiskFile()
 {
     if (isOpen)
         Close();
 }
 
-// 0x419d10
+// 0x41a4c0
 DWORD DiskFile::Open()
 {
     if (isOpen || status != 0)
@@ -392,7 +392,7 @@ DWORD DiskFile::Open()
     return status;
 }
 
-// 0x419db0
+// 0x41a560
 DWORD DiskFile::Open(const char* path, DWORD acc, int openNow)
 {
     strcpy(name, path);
@@ -407,7 +407,7 @@ DWORD DiskFile::Open(const char* path, DWORD acc, int openNow)
     return Open();
 }
 
-// 0x419e30
+// 0x41a5e0
 BOOL DiskFile::Close()
 {
     if (!isOpen || hFile == INVALID_HANDLE_VALUE)
@@ -417,13 +417,13 @@ BOOL DiskFile::Close()
     return CloseHandle(hFile);
 }
 
-// 0x419d00  an empty function, called when switching from writing to reading
+// 0x447830  an empty function, called when switching from writing to reading
 static int DiskFile_Sync(void)
 {
     return 0;
 }
 
-// 0x419e60
+// 0x41a610
 void DiskFile::Read(void* buf, DWORD count)
 {
     DWORD nRead;
@@ -435,19 +435,19 @@ void DiskFile::Read(void* buf, DWORD count)
         status |= DISKFILE_SHORTREAD;
 }
 
-// 0x419eb0
+// 0x41a660
 HANDLE DiskFile_CreateRead(LPCSTR path)
 {
     return CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 }
 
-// 0x419ed0
+// 0x41a680
 HANDLE DiskFile_CreateWrite(LPCSTR path)
 {
     return CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 }
 
-// 0x419ef0
+// 0x41a6a0
 HANDLE DiskFile_CreateReadWrite(LPCSTR path)
 {
     return CreateFileA(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);

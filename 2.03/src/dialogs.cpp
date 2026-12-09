@@ -1,4 +1,4 @@
-// dialogs.cpp - the small dialogs of Blast Doors (original module 0x41c210-0x41ed5f):
+// dialogs.cpp - the small dialogs of Blast Doors (original module 0x41c9b0-0x41fb3f):
 // load / save game, options (volumes, Quit), message boxes, Yes / No and the address prompt.
 //
 // They are widget Dialogs (widget.h) shown on the current screen's root container. Each
@@ -19,29 +19,29 @@
 // ===========================================================================
 // Load / save game (Art/LoadDlg.bmp)
 
-static IDirectDrawSurface* s_lpDDSLoad;     // 0x49c4f4
-static Dialog*  s_pLoadDlg;                 // 0x49c4f8
-static bool     s_bLoadOk;                  // 0x49c478  Load / Save pressed (not Cancel)
-static char*    s_pSaveNames;               // 0x49c494  s_nSaves names of 32 chars
-static int      s_nSaves;                   // 0x49c488
-static int      s_nSaveSel = -1;            // 0x49c4dc  selected line of the list
-static char     s_szSaveName[32] = "Default.sav";   // 0x453de0  the name being edited
+static IDirectDrawSurface* s_lpDDSLoad;     // 0x49e774
+static Dialog*  s_pLoadDlg;                 // 0x49e778
+static bool     s_bLoadOk;                  // 0x49e6f8  Load / Save pressed (not Cancel)
+static char*    s_pSaveNames;               // 0x49e714  s_nSaves names of 32 chars
+static int      s_nSaves;                   // 0x49e708
+static int      s_nSaveSel = -1;            // 0x49e75c  selected line of the list
+static char     s_szSaveName[32] = "Default.sav";   // 0x455e40  the name being edited
 
-static Sprite* s_sprLoadBack   = new Sprite(&s_lpDDSLoad, 0, 0, 300, 0x118);          // 0x49c47c
-static Sprite* s_sprLoadCancel = new Sprite(&s_lpDDSLoad, 0xd2, 0x118, 0x59, 0x13);   // 0x49c470
-static Sprite* s_sprLoadSave   = new Sprite(&s_lpDDSLoad, 0x96, 0x118, 0x3b, 0x13);   // 0x49c4d0
-static Sprite* s_sprLoadLoad   = new Sprite(&s_lpDDSLoad, 0x5a, 0x118, 0x3b, 0x13);   // 0x49c4bc
-static Sprite* s_sprLoadDelete = new Sprite(&s_lpDDSLoad, 0, 0x118, 0x59, 0x13);      // 0x49c4a4
-static Sprite* s_sprLoadList   = new Sprite(&s_lpDDSLoad, 10, 10, 0x118, 0xd7);       // 0x49c498
-static Sprite* s_sprLoadName   = new Sprite(&s_lpDDSLoad, 10, 0xe6, 0xd2, 0x14);      // 0x49c45c
+static Sprite* s_sprLoadBack   = new Sprite(&s_lpDDSLoad, 0, 0, 300, 0x118);          // 0x49e6fc
+static Sprite* s_sprLoadCancel = new Sprite(&s_lpDDSLoad, 0xd2, 0x118, 0x59, 0x13);   // 0x49e6f0
+static Sprite* s_sprLoadSave   = new Sprite(&s_lpDDSLoad, 0x96, 0x118, 0x3b, 0x13);   // 0x49e750
+static Sprite* s_sprLoadLoad   = new Sprite(&s_lpDDSLoad, 0x5a, 0x118, 0x3b, 0x13);   // 0x49e73c
+static Sprite* s_sprLoadDelete = new Sprite(&s_lpDDSLoad, 0, 0x118, 0x59, 0x13);      // 0x49e724
+static Sprite* s_sprLoadList   = new Sprite(&s_lpDDSLoad, 10, 10, 0x118, 0xd7);       // 0x49e718
+static Sprite* s_sprLoadName   = new Sprite(&s_lpDDSLoad, 10, 0xe6, 0xd2, 0x14);      // 0x49e6dc
 
-static void LoadCancelClick(Button* b);     // 0x41cd50
-static void LoadOkClick(Button* b);         // 0x41cd70
-static void LoadDeleteClick(Button* b);     // 0x41cd90
-static int  SaveListText(int i, char* out); // 0x41cdd0
-static int  SaveListSelect(int i);          // 0x41ce30
+static void LoadCancelClick(Button* b);     // 0x41d4f0
+static void LoadOkClick(Button* b);         // 0x41d510
+static void LoadDeleteClick(Button* b);     // 0x41d530
+static int  SaveListText(int i, char* out); // 0x41d570
+static int  SaveListSelect(int i);          // 0x41d5d0
 
-// 0x41c600  asks for a saved game to load. Copies the name into name (at least 32 chars) and
+// 0x41cda0  asks for a saved game to load. Copies the name into name (at least 32 chars) and
 // returns true for Load, false for Cancel or if a dialog is already open.
 // QUIRK: the name is copied out even after Cancel; the callers ignore it then.
 bool LoadGameDialog(char* name)
@@ -58,7 +58,7 @@ bool LoadGameDialog(char* name)
     s_pLoadDlg->AddChild(w, s_pLoadDlg->x + w->x, s_pLoadDlg->y + w->y);
     w = new ScrollList(s_sprLoadList, 10, 10, SaveListText, SaveListSelect);
     s_pLoadDlg->AddChild(w, s_pLoadDlg->x + w->x, s_pLoadDlg->y + w->y);
-    Label* l = new Label(s_sprLoadName, 10, 0xe6, s_szSaveName, 0x20, 0);
+    TextField* l = new TextField(s_sprLoadName, 10, 0xe6, s_szSaveName, 0x20);
     l->font = g_hfFixedsys9;
     s_pLoadDlg->AddChild(l, s_pLoadDlg->x + l->x, s_pLoadDlg->y + l->y);
     if (s_lpDDSLoad == NULL)
@@ -70,7 +70,7 @@ bool LoadGameDialog(char* name)
     return s_bLoadOk;
 }
 
-// 0x41c8f0  the same dialog with a Save button in place of Load.
+// 0x41d090  the same dialog with a Save button in place of Load.
 bool SaveGameDialog(char* name)
 {
     if (g_pScreen == NULL || s_pLoadDlg != NULL)
@@ -85,7 +85,7 @@ bool SaveGameDialog(char* name)
     s_pLoadDlg->AddChild(w, s_pLoadDlg->x + w->x, s_pLoadDlg->y + w->y);
     w = new ScrollList(s_sprLoadList, 10, 10, SaveListText, SaveListSelect);
     s_pLoadDlg->AddChild(w, s_pLoadDlg->x + w->x, s_pLoadDlg->y + w->y);
-    Label* l = new Label(s_sprLoadName, 10, 0xe6, s_szSaveName, 0x20, 0);
+    TextField* l = new TextField(s_sprLoadName, 10, 0xe6, s_szSaveName, 0x20);
     l->font = g_hfFixedsys9;
     s_pLoadDlg->AddChild(l, s_pLoadDlg->x + l->x, s_pLoadDlg->y + l->y);
     if (s_lpDDSLoad == NULL)
@@ -97,7 +97,7 @@ bool SaveGameDialog(char* name)
     return s_bLoadOk;
 }
 
-// 0x41cbe0  lists Saves/*.sav: counts the files, then reads their names (up to 31 chars).
+// 0x41d380  lists Saves/*.sav: counts the files, then reads their names (up to 31 chars).
 void ScanSaveFiles(void)
 {
     WIN32_FIND_DATAA fd;
@@ -129,7 +129,7 @@ void ScanSaveFiles(void)
     FindClose(h);
 }
 
-// 0x41cd10  the dialog has closed: free its picture and the list.
+// 0x41d4b0  the dialog has closed: free its picture and the list.
 static void CloseLoadDialog(Container*)
 {
     if (s_lpDDSLoad != NULL) {
@@ -144,21 +144,21 @@ static void CloseLoadDialog(Container*)
     s_pLoadDlg = NULL;
 }
 
-// 0x41cd50
+// 0x41d4f0
 static void LoadCancelClick(Button* b)
 {
     s_bLoadOk = false;
     b->parent->StartShowHide(CloseLoadDialog);
 }
 
-// 0x41cd70
+// 0x41d510
 static void LoadOkClick(Button* b)
 {
     s_bLoadOk = true;
     b->parent->StartShowHide(CloseLoadDialog);
 }
 
-// 0x41cd90  deletes the named file, without asking, and clears the name.
+// 0x41d530  deletes the named file, without asking, and clears the name.
 static void LoadDeleteClick(Button*)
 {
     char path[256];
@@ -168,7 +168,7 @@ static void LoadDeleteClick(Button*)
     s_szSaveName[0] = '\0';
 }
 
-// 0x41cdd0  the list's text: line i into out; returns i, -1 past the end, or the number of
+// 0x41d570  the list's text: line i into out; returns i, -1 past the end, or the number of
 // lines when asked with i < 0 or no buffer.
 static int SaveListText(int i, char* out)
 {
@@ -181,7 +181,7 @@ static int SaveListText(int i, char* out)
     return i;
 }
 
-// 0x41ce30  a click on line i puts its name in the edit field. Returns the selected line.
+// 0x41d5d0  a click on line i puts its name in the edit field. Returns the selected line.
 static int SaveListSelect(int i)
 {
     if (i < 0)
@@ -197,37 +197,37 @@ static int SaveListSelect(int i)
 // Options (Art/OptsDlg.bmp). The picture has two versions of the dialog: the top one with
 // Quit and Done (in a game), the bottom one with Done only.
 
-static IDirectDrawSurface* s_lpDDSOpts;     // 0x49c4fc
-static Dialog*  s_pOptsDlg;                 // 0x49c500
-static bool     s_bOptsCanQuit;             // 0x49c4a0
-static int*     s_pVolumeDrag;              // 0x49c50c  the level being dragged; NULL: none
+static IDirectDrawSurface* s_lpDDSOpts;     // 0x49e77c
+static Dialog*  s_pOptsDlg;                 // 0x49e780
+static bool     s_bOptsCanQuit;             // 0x49e720
+static int*     s_pVolumeDrag;              // 0x49e78c  the level being dragged; NULL: none
 
-static Sprite* s_sprOptsQuitBack = new Sprite(&s_lpDDSOpts, 0, 0, 0x140, 0xd0);       // 0x49c4d4
-static Sprite* s_sprOptsBack     = new Sprite(&s_lpDDSOpts, 0, 0xd0, 0x140, 0xb4);    // 0x49c4d8
-static Sprite* s_sprOptsQuit     = new Sprite(&s_lpDDSOpts, 0x96, 0x81, 0x9f, 0x1e);  // 0x49c4e4
-static Sprite* s_sprOptsQuitDone = new Sprite(&s_lpDDSOpts, 0x96, 0xa3, 0x9f, 0x1e);  // 0x49c4e8
-static Sprite* s_sprOptsDone     = new Sprite(&s_lpDDSOpts, 0x96, 0x152, 0x9f, 0x1e); // 0x49c460
-static Sprite* s_sprSoundOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x2d, 0x22, 0x12);  // 0x49c490
-static Sprite* s_sprSoundFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x2d, 0x22, 0x12); // 0x49c468
-static Sprite* s_sprVoiceOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x44, 0x22, 0x12);  // 0x49c46c
-static Sprite* s_sprVoiceFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x44, 0x22, 0x12); // 0x49c4b4
-static Sprite* s_sprMusicOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x5b, 0x22, 0x12);  // 0x49c464
-static Sprite* s_sprMusicFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x5b, 0x22, 0x12); // 0x49c4cc
+static Sprite* s_sprOptsQuitBack = new Sprite(&s_lpDDSOpts, 0, 0, 0x140, 0xd0);       // 0x49e754
+static Sprite* s_sprOptsBack     = new Sprite(&s_lpDDSOpts, 0, 0xd0, 0x140, 0xb4);    // 0x49e758
+static Sprite* s_sprOptsQuit     = new Sprite(&s_lpDDSOpts, 0x96, 0x81, 0x9f, 0x1e);  // 0x49e764
+static Sprite* s_sprOptsQuitDone = new Sprite(&s_lpDDSOpts, 0x96, 0xa3, 0x9f, 0x1e);  // 0x49e768
+static Sprite* s_sprOptsDone     = new Sprite(&s_lpDDSOpts, 0x96, 0x152, 0x9f, 0x1e); // 0x49e6e0
+static Sprite* s_sprSoundOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x2d, 0x22, 0x12);  // 0x49e710
+static Sprite* s_sprSoundFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x2d, 0x22, 0x12); // 0x49e6e8
+static Sprite* s_sprVoiceOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x44, 0x22, 0x12);  // 0x49e6ec
+static Sprite* s_sprVoiceFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x44, 0x22, 0x12); // 0x49e734
+static Sprite* s_sprMusicOff     = new Sprite(&s_lpDDSOpts, 0x5a, 0x5b, 0x22, 0x12);  // 0x49e6e4
+static Sprite* s_sprMusicFull    = new Sprite(&s_lpDDSOpts, 0x109, 0x5b, 0x22, 0x12); // 0x49e74c
 
-static void OptsQuitClick(Button* b);       // 0x41d990
-static void OptsDoneClick(Button* b);       // 0x41d9c0
-static void SoundOffClick(Button*);         // 0x41da10
-static void SoundFullClick(Button*);        // 0x41da20
-static void VoiceOffClick(Button*);         // 0x41da30
-static void VoiceFullClick(Button*);        // 0x41da40
-static void MusicOffClick(Button*);         // 0x41da50
-static void MusicFullClick(Button*);        // 0x41da60
-static bool DrawVolumeBars(Container*);     // 0x41dc20
-static bool VolumeDown(int x, int y);       // 0x41dd60
-static bool VolumeUp(int x, int y);         // 0x41ddb0
-static bool VolumeMove(int x, int y);       // 0x41ddc0
+static void OptsQuitClick(Button* b);       // 0x41e130
+static void OptsDoneClick(Button* b);       // 0x41e160
+static void SoundOffClick(Button*);         // 0x41e1b0
+static void SoundFullClick(Button*);        // 0x41e1c0
+static void VoiceOffClick(Button*);         // 0x41e1d0
+static void VoiceFullClick(Button*);        // 0x41e1e0
+static void MusicOffClick(Button*);         // 0x41e1f0
+static void MusicFullClick(Button*);        // 0x41e200
+static bool DrawVolumeBars(Container*);     // 0x41e3c0
+static bool VolumeDown(int x, int y);       // 0x41e500
+static bool VolumeUp(int x, int y);         // 0x41e550
+static bool VolumeMove(int x, int y);       // 0x41e560
 
-// 0x41d490  opens the options dialog; canQuit adds "Quit" (from a game). In a network game
+// 0x41dc30  opens the options dialog; canQuit adds "Quit" (from a game). In a network game
 // it is not modal, so the game goes on behind it; otherwise it waits for the dialog, and
 // the time spent in it is added to the paused time so the game clock does not jump.
 void ShowOptions(bool canQuit)
@@ -276,7 +276,7 @@ void ShowOptions(bool canQuit)
     g_dwShotFrame = now / 60;
 }
 
-// 0x41d960  the dialog has closed
+// 0x41e100  the dialog has closed
 static void CloseOptions(Container*)
 {
     if (s_lpDDSOpts != NULL) {
@@ -286,27 +286,27 @@ static void CloseOptions(Container*)
     s_pOptsDlg = NULL;
 }
 
-// 0x41d9e0  closed with Quit: tell the game window to leave the game
+// 0x41e180  closed with Quit: tell the game window to leave the game
 static void OptsQuitDone(Container* c)
 {
     CloseOptions(c);
     PostMessageA(g_hWnd, WM_BD_QUITGAME, 0, 0);
 }
 
-// 0x41d990
+// 0x41e130
 static void OptsQuitClick(Button* b)
 {
     if (AskYesNo("Are you SURE you want to Quit?"))
         b->parent->StartShowHide(OptsQuitDone);
 }
 
-// 0x41d9c0
+// 0x41e160
 static void OptsDoneClick(Button* b)
 {
     b->parent->StartShowHide(CloseOptions);
 }
 
-// 0x41da10 - 0x41da60  the off and full buttons at either end of the bars
+// 0x41e1b0 - 0x41e200  the off and full buttons at either end of the bars
 static void SoundOffClick(Button*)  { g_nSoundLevel = 0; }
 static void SoundFullClick(Button*) { g_nSoundLevel = 100; }
 static void VoiceOffClick(Button*)  { g_nVoiceLevel = 0; }
@@ -314,11 +314,11 @@ static void VoiceFullClick(Button*) { g_nVoiceLevel = 100; }
 static void MusicOffClick(Button*)  { SetMusicLevel(0); }
 static void MusicFullClick(Button*) { SetMusicLevel(100); }
 
-static Sprite* s_sprVolumeBar   = new Sprite(&s_lpDDSOpts, 0, 0x184, 0x8c, 0x14);     // 0x49c4c8
-static Sprite* s_sprBarsTop     = new Sprite(&s_lpDDSOpts, 0x7d, 0x2d, 0x8c, 0x42);   // 0x49c4a8
-static Sprite* s_sprBarsBottom  = new Sprite(&s_lpDDSOpts, 0x7d, 0xfd, 0x8c, 0x42);   // 0x49c480
+static Sprite* s_sprVolumeBar   = new Sprite(&s_lpDDSOpts, 0, 0x184, 0x8c, 0x14);     // 0x49e748
+static Sprite* s_sprBarsTop     = new Sprite(&s_lpDDSOpts, 0x7d, 0x2d, 0x8c, 0x42);   // 0x49e728
+static Sprite* s_sprBarsBottom  = new Sprite(&s_lpDDSOpts, 0x7d, 0xfd, 0x8c, 0x42);   // 0x49e700
 
-// 0x41dc20  the bars' poll function: draws the three levels into the dialog's own picture.
+// 0x41e3c0  the bars' poll function: draws the three levels into the dialog's own picture.
 // It first copies the empty bars over from the other half of the picture (both halves have
 // the same bars), then draws the lit part of each, 7 pixels for every 5 points.
 // Returns false: the dialog redraws itself anyway.
@@ -342,7 +342,7 @@ static bool DrawVolumeBars(Container*)
     return false;
 }
 
-// 0x41dd60  a press on a bar picks the level to drag (the gaps between bars pick none)
+// 0x41e500  a press on a bar picks the level to drag (the gaps between bars pick none)
 static bool VolumeDown(int, int y)
 {
     if (y < 0x14) {
@@ -361,14 +361,14 @@ static bool VolumeDown(int, int y)
     return false;
 }
 
-// 0x41ddb0
+// 0x41e550
 static bool VolumeUp(int, int)
 {
     s_pVolumeDrag = NULL;
     return false;
 }
 
-// 0x41ddc0  dragging sets the level from x, in steps of 5. The music level goes through
+// 0x41e560  dragging sets the level from x, in steps of 5. The music level goes through
 // SetMusicLevel so the MIDI volume follows.
 static bool VolumeMove(int x, int)
 {
@@ -392,28 +392,28 @@ static bool VolumeMove(int x, int)
 // Message boxes and Yes / No (Art/OkayDlg.bmp). The picture is shared by any number of
 // open boxes and counted.
 
-static IDirectDrawSurface* s_lpDDSOkay;     // 0x49c510
-static int      s_nOkayRefs;                // 0x49c514
-static Dialog*  s_pYesNoDlg;                // 0x49c518
-static bool     s_bYes;                     // 0x49c474
+static IDirectDrawSurface* s_lpDDSOkay;     // 0x49e790
+static int      s_nOkayRefs;                // 0x49e794
+static Dialog*  s_pYesNoDlg;                // 0x49e798
+static bool     s_bYes;                     // 0x49e6f4
 
-static Sprite* s_sprOkayBack = new Sprite(&s_lpDDSOkay, 0, 0, 0x140, 0x93);           // 0x49c4ac
-static Sprite* s_sprOkayText = new Sprite(&s_lpDDSOkay, 0x14, 0x23, 0xe6, 0x7d);      // 0x49c4e0
-static Sprite* s_sprOkayOk   = new Sprite(&s_lpDDSOkay, 0x140, 0, 0x2d, 0x2d);        // 0x49c49c
-static Sprite* s_sprOkayYes  = new Sprite(&s_lpDDSOkay, 0x140, 0x2d, 0x2d, 0x2d);     // 0x49c4c0
-static Sprite* s_sprOkayNo   = new Sprite(&s_lpDDSOkay, 0x140, 0x5a, 0x2d, 0x2d);     // 0x49c48c
+static Sprite* s_sprOkayBack = new Sprite(&s_lpDDSOkay, 0, 0, 0x140, 0x93);           // 0x49e72c
+static Sprite* s_sprOkayText = new Sprite(&s_lpDDSOkay, 0x14, 0x23, 0xe6, 0x7d);      // 0x49e760
+static Sprite* s_sprOkayOk   = new Sprite(&s_lpDDSOkay, 0x140, 0, 0x2d, 0x2d);        // 0x49e71c
+static Sprite* s_sprOkayYes  = new Sprite(&s_lpDDSOkay, 0x140, 0x2d, 0x2d, 0x2d);     // 0x49e740
+static Sprite* s_sprOkayNo   = new Sprite(&s_lpDDSOkay, 0x140, 0x5a, 0x2d, 0x2d);     // 0x49e70c
 
-static void OkayClick(Button* b);           // 0x41e690
-static void YesClick(Button* b);            // 0x41e6b0
-static void NoClick(Button* b);             // 0x41e6d0
+static void OkayClick(Button* b);           // 0x41ee60
+static void YesClick(Button* b);            // 0x41ee80
+static void NoClick(Button* b);             // 0x41eea0
 
-// 0x41e0f0  a message that closes itself after 15 seconds
+// 0x41e890  a message that closes itself after 15 seconds
 void ShowMessage(const char* text)
 {
     ShowMessageFor(text, 15);
 }
 
-// 0x41e100  a message box that does not wait: it opens at a random place, so several can be
+// 0x41e8a0  a message box that does not wait: it opens at a random place, so several can be
 // seen at once, and closes itself after secs seconds or at OK.
 // QUIRK: when it times out it closes without OkayDone, so the picture's count never drops
 // and Art/OkayDlg.bmp stays loaded from then on.
@@ -427,7 +427,8 @@ void ShowMessageFor(const char* text, int secs)
     d->timeout = secs * 1000;
     Widget* w = new Button(s_sprOkayOk, 0x109, 0x5c, OkayClick);
     d->AddChild(w, w->x + d->x, w->y + d->y);
-    Label* l = new Label(s_sprOkayText, StrDup(text), 0, LABEL_WORDBREAK | LABEL_READONLY | LABEL_OWNTEXT);
+    Text* l = new Text(s_sprOkayText, StrDup(text));
+    l->flags |= TEXT_OWNTEXT;
     l->color = g_crWhite;
     l->font = g_hfFixedsys9;
     d->AddChild(l, l->x + d->x, l->y + d->y);
@@ -436,15 +437,17 @@ void ShowMessageFor(const char* text, int secs)
     d->StartShowHide(NULL);
 }
 
-// 0x41e2a0  a message box that waits for OK, in yellow, in the middle of the screen
+// 0x41ea40  a message box that waits for OK, in yellow, in the middle of the screen
 void ShowMessageModal(const char* text)
 {
+    Trace("AlertDialog\n%s", text);
     if (g_pScreen == NULL)
         return;
     Dialog* d = new Dialog(s_sprOkayBack, 0xa0, 0xa6, NULL);
     Widget* w = new Button(s_sprOkayOk, 0x109, 0x5c, OkayClick);
     d->AddChild(w, w->x + d->x, w->y + d->y);
-    Label* l = new Label(s_sprOkayText, StrDup(text), 0, LABEL_WORDBREAK | LABEL_READONLY | LABEL_OWNTEXT);
+    Text* l = new Text(s_sprOkayText, StrDup(text));
+    l->flags |= TEXT_OWNTEXT;
     l->color = g_crYellow;
     l->font = g_hfFixedsys9;
     d->AddChild(l, l->x + d->x, l->y + d->y);
@@ -453,7 +456,7 @@ void ShowMessageModal(const char* text)
     d->RunModal();
 }
 
-// 0x41e410  asks a Yes / No question and waits. Returns true for Yes; false for No or if a
+// 0x41ebd0  asks a Yes / No question and waits. Returns true for Yes; false for No or if a
 // question is already open.
 bool AskYesNo(const char* text)
 {
@@ -464,7 +467,8 @@ bool AskYesNo(const char* text)
     s_pYesNoDlg->AddChild(w, w->x + s_pYesNoDlg->x, w->y + s_pYesNoDlg->y);
     w = new Button(s_sprOkayNo, 0x109, 0x5c, NoClick);
     s_pYesNoDlg->AddChild(w, w->x + s_pYesNoDlg->x, w->y + s_pYesNoDlg->y);
-    Label* l = new Label(s_sprOkayText, StrDup(text), 0, LABEL_WORDBREAK | LABEL_READONLY | LABEL_OWNTEXT);
+    Text* l = new Text(s_sprOkayText, StrDup(text));
+    l->flags |= TEXT_OWNTEXT;
     l->color = g_crYellow;
     l->font = g_hfFixedsys9;
     s_pYesNoDlg->AddChild(l, s_pYesNoDlg->x + l->x, s_pYesNoDlg->y + l->y);
@@ -474,7 +478,7 @@ bool AskYesNo(const char* text)
     return s_bYes;
 }
 
-// 0x41e610  loads the picture for the first box, counts the others
+// 0x41ede0  loads the picture for the first box, counts the others
 void AddOkayRef(void)
 {
     if (s_lpDDSOkay == NULL) {
@@ -485,7 +489,7 @@ void AddOkayRef(void)
     s_nOkayRefs++;
 }
 
-// 0x41e640  a box has closed: release the picture after the last one
+// 0x41ee10  a box has closed: release the picture after the last one
 void ReleaseOkayRef(Container*)
 {
     s_nOkayRefs--;
@@ -495,27 +499,27 @@ void ReleaseOkayRef(Container*)
     }
 }
 
-// 0x41e670
+// 0x41ee40
 static void YesNoDone(Container* c)
 {
     ReleaseOkayRef(c);
     s_pYesNoDlg = NULL;
 }
 
-// 0x41e690
+// 0x41ee60
 static void OkayClick(Button* b)
 {
     b->parent->StartShowHide(ReleaseOkayRef);
 }
 
-// 0x41e6b0
+// 0x41ee80
 static void YesClick(Button* b)
 {
     s_bYes = true;
     b->parent->StartShowHide(YesNoDone);
 }
 
-// 0x41e6d0
+// 0x41eea0
 static void NoClick(Button* b)
 {
     s_bYes = false;
@@ -525,20 +529,20 @@ static void NoClick(Button* b)
 // ===========================================================================
 // Address prompt (Art/AddrDlg.bmp): a title and one edit line, for the network address.
 
-static IDirectDrawSurface* s_lpDDSAddr;     // 0x49c51c
-static Dialog*  s_pAddrDlg;                 // 0x49c520
-static bool     s_bAddrOk;                  // 0x49c4b0
+static IDirectDrawSurface* s_lpDDSAddr;     // 0x49e79c
+static Dialog*  s_pAddrDlg;                 // 0x49e7a0
+static bool     s_bAddrOk;                  // 0x49e730
 
-static Sprite* s_sprAddrBack   = new Sprite(&s_lpDDSAddr, 0, 0, 0x140, 100);          // 0x49c4c4
-static Sprite* s_sprAddrOk     = new Sprite(&s_lpDDSAddr, 0xfe, 0x24, 0x2c, 0x2c);    // 0x49c484
-static Sprite* s_sprAddrCancel = new Sprite(&s_lpDDSAddr, 0x12d, 3, 0xf, 0xf);        // 0x49c4ec
-static Sprite* s_sprAddrTitle  = new Sprite(&s_lpDDSAddr, 4, 4, 0xf0, 0xe);           // 0x49c4f0
-static Sprite* s_sprAddrEdit   = new Sprite(&s_lpDDSAddr, 0x20, 0x31, 0xca, 0x10);    // 0x49c4b8
+static Sprite* s_sprAddrBack   = new Sprite(&s_lpDDSAddr, 0, 0, 0x140, 100);          // 0x49e744
+static Sprite* s_sprAddrOk     = new Sprite(&s_lpDDSAddr, 0xfe, 0x24, 0x2c, 0x2c);    // 0x49e704
+static Sprite* s_sprAddrCancel = new Sprite(&s_lpDDSAddr, 0x12d, 3, 0xf, 0xf);        // 0x49e76c
+static Sprite* s_sprAddrTitle  = new Sprite(&s_lpDDSAddr, 4, 4, 0xf0, 0xe);           // 0x49e770
+static Sprite* s_sprAddrEdit   = new Sprite(&s_lpDDSAddr, 0x20, 0x31, 0xca, 0x10);    // 0x49e738
 
-static void AddrOkClick(Button* b);         // 0x41ec30
-static void AddrCancelClick(Button* b);     // 0x41ec50
+static void AddrOkClick(Button* b);         // 0x41f400
+static void AddrCancelClick(Button* b);     // 0x41f420
 
-// 0x41e9c0  shows title and lets the player edit buf (maxLen chars) in place. Returns true
+// 0x41f190  shows title and lets the player edit buf (maxLen chars) in place. Returns true
 // for OK, false for the X or if the prompt is already open.
 bool AskAddress(char* title, char* buf, int maxLen)
 {
@@ -550,14 +554,15 @@ bool AskAddress(char* title, char* buf, int maxLen)
     s_pAddrDlg->AddChild(w, w->x + s_pAddrDlg->x, w->y + s_pAddrDlg->y);
     w = new Button(s_sprAddrCancel, AddrCancelClick);
     s_pAddrDlg->AddChild(w, w->x + s_pAddrDlg->x, w->y + s_pAddrDlg->y);
-    Label* l = new Label(s_sprAddrTitle, title, 0, LABEL_READONLY);
+    // QUIRK: the copy has no TEXT_OWNTEXT, so it is never freed
+    Text* l = new Text(s_sprAddrTitle, StrDup(title));
     l->font = g_hfArial15;
     l->color = g_crBlue;
     s_pAddrDlg->AddChild(l, l->x + s_pAddrDlg->x, l->y + s_pAddrDlg->y);
-    l = new Label(s_sprAddrEdit, buf, maxLen, 0);
-    l->color = RGB(0xff, 0, 0xff);
-    l->font = g_hfArial15;
-    s_pAddrDlg->AddChild(l, l->x + s_pAddrDlg->x, l->y + s_pAddrDlg->y);
+    TextField* f = new TextField(s_sprAddrEdit, buf, maxLen);
+    f->color = RGB(0xff, 0, 0xff);
+    f->font = g_hfArial15;
+    s_pAddrDlg->AddChild(f, f->x + s_pAddrDlg->x, f->y + s_pAddrDlg->y);
     if (s_lpDDSAddr == NULL)
         s_lpDDSAddr = LoadBitmapFile("Art/AddrDlg.bmp");
     g_pScreen->AddChild(s_pAddrDlg);
@@ -565,7 +570,7 @@ bool AskAddress(char* title, char* buf, int maxLen)
     return s_bAddrOk;
 }
 
-// 0x41ec70  the prompt has closed
+// 0x41f440  the prompt has closed
 static void CloseAddrDialog(Container*)
 {
     if (s_lpDDSAddr != NULL) {
@@ -575,19 +580,129 @@ static void CloseAddrDialog(Container*)
     s_pAddrDlg = NULL;
 }
 
-// 0x41ec30
+// 0x41f400
 static void AddrOkClick(Button* b)
 {
     s_bAddrOk = true;
     b->parent->StartShowHide(CloseAddrDialog);
 }
 
-// 0x41ec50
+// 0x41f420
 static void AddrCancelClick(Button* b)
 {
     s_bAddrOk = false;
     b->parent->StartShowHide(CloseAddrDialog);
 }
 
-// 0x41eca0 (Dialog::Contains), 0x41ece0 / 0x41ed00 (Dialog's destructor) are the inline
+// 0x41f470 (Dialog::Contains), 0x41f4b0 / 0x41f4d0 (Dialog's destructor) are the inline
 // members of Dialog, emitted here; they are in widget.h.
+
+// ===========================================================================
+// Help (new in 2.03): Art/HelpDlg.bmp with Manual.htm, its tags stripped, in a scrolling text.
+// QUIRK: 2.03 ships no Art/HelpDlg.bmp; the dialog then has no picture (see changes-B.md).
+
+static IDirectDrawSurface* s_lpDDSHelp;     // 0x49e7b4
+static Text*    s_pHelpText;                // 0x49e7a8
+static int      s_nHelpMax;                 // 0x49e7b8  text height (the scroll range)
+static int      s_nHelpPos;                 // 0x49e7bc  scrolled pixels
+
+static Sprite* s_sprHelpBack   = new Sprite(&s_lpDDSHelp, 0, 0, 400, 0xf0);           // 0x49e7ac  (0x41f570)
+static Sprite* s_sprHelpClose  = new Sprite(&s_lpDDSHelp, 0x17c, 4, 0x10, 0x10);      // 0x49e7c0  (0x41f600)
+static Sprite* s_sprHelpText   = new Sprite(&s_lpDDSHelp, 6, 6, 0x172, 0xe4);         // 0x49e7a4  (0x41f690)
+static Sprite* s_sprHelpScroll = new Sprite(&s_lpDDSHelp, 0x178, 0x18, 0x10, 0xd2);   // 0x49e7c4  (0x41f720)
+
+static void HelpCloseClick(Button* b);      // 0x41f980
+static int  HelpScroll(int v);              // 0x41f9c0
+static bool HelpPoll(Container* c);         // 0x41fa00
+static char* LoadManual(void);              // 0x41fa20
+
+// 0x41f7b0  the Help button of the menu, the store and the battle (HelpClick 0x42e4e0)
+void ShowHelpDialog(void)
+{
+    if (g_pScreen == NULL)
+        return;
+    s_lpDDSHelp = LoadBitmapFile("Art/HelpDlg.bmp");
+    char* text = LoadManual();
+    s_nHelpPos = s_nHelpMax = 0;
+    Dialog* d = new Dialog(s_sprHelpBack, 0x78, 0x78, HelpPoll);
+    Widget* w = new Button(s_sprHelpClose, 0x17c, 4, HelpCloseClick);
+    d->AddChild(w, w->x + d->x, w->y + d->y);
+    w = new ScrollBar(s_sprHelpScroll, 0x17c, 0x18, HelpScroll);
+    d->AddChild(w, w->x + d->x, w->y + d->y);
+    s_pHelpText = new Text(s_sprHelpText, 6, 6, text);
+    s_pHelpText->flags |= TEXT_OWNTEXT;
+    d->AddChild(s_pHelpText, s_pHelpText->x + d->x, s_pHelpText->y + d->y);
+    g_pScreen->AddChild(d);
+    d->RunModal();
+}
+
+// 0x41f9a0  the dialog has closed
+static void HelpClosed(Container*)
+{
+    if (s_lpDDSHelp != NULL)
+        s_lpDDSHelp->Release();
+    s_lpDDSHelp = NULL;
+}
+
+// 0x41f980
+static void HelpCloseClick(Button* b)
+{
+    b->parent->StartShowHide(HelpClosed);
+}
+
+// 0x41f9c0  the scroll bar: -1 asks the position, -2 the range, otherwise sets the position
+static int HelpScroll(int v)
+{
+    if (v == -1)
+        return s_nHelpPos;
+    if (v == -2)
+        return s_nHelpMax;
+    if (v > s_nHelpMax)
+        s_nHelpPos = s_nHelpMax;
+    else
+        s_nHelpPos = v < 0 ? 0 : v;
+    return s_nHelpPos;
+}
+
+// 0x41fa00  the range follows the text's height; the text follows the bar
+static bool HelpPoll(Container*)
+{
+    s_nHelpMax = s_pHelpText->textH;
+    s_pHelpText->scrollY = s_nHelpPos;
+    return false;
+}
+
+// 0x41fa20  Manual.htm as plain text: the tags are removed in place; <br> becomes a line
+// break, <p> two; line breaks of the file are dropped except inside <pre>.
+static char* LoadManual(void)
+{
+    char* t = LoadTextFile("Manual.htm");
+    if (t == NULL)
+        return StrDup("Unable to load 'Manual.htm'");
+    int w = 0, depth = 0, tagStart = 0;
+    bool pre = false;
+    for (int r = 0; t[r] != '\0'; r++) {
+        char c = t[r];
+        if (c == '>' && depth > 0) {
+            depth--;
+            const char* tag = t + tagStart;
+            if (StrStartsNoCase(tag, "<br>"))
+                t[w++] = '\n';
+            else if (StrStartsNoCase(tag, "<p>")) {
+                t[w++] = '\n';
+                t[w++] = '\n';
+            } else if (StrStartsNoCase(tag, "<pre>"))
+                pre = true;
+            else if (StrStartsNoCase(tag, "</pre>"))
+                pre = false;
+        } else if (c == '<') {
+            depth++;
+            tagStart = r;
+        } else if (depth > 0) {
+        } else if (!pre && (c == '\n' || c == '\r')) {
+        } else
+            t[w++] = c;
+    }
+    t[w] = '\0';
+    return t;
+}

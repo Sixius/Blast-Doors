@@ -1,4 +1,4 @@
-// effects.cpp - napalm flow and the blast drawers (original 0x4131f0-0x413e3f, part of the
+// effects.cpp - napalm flow and the blast drawers (original 0x4139a0-0x4145ef, part of the
 // renderer's module). See shots.h.
 //
 // The three ball drawers share their framing: a 2r x 2r square round the blast's screen point,
@@ -14,7 +14,7 @@
 #define DEPTH_P     g_ddsdDepth.lPitch
 #define BIGBOMB     ((BYTE*)g_ddsdBigBomb.lpSurface)
 
-// 0x4131f0  napalm runs downhill: 100 times, the cell it is on fills by one (to 60) and it moves
+// 0x4139a0  napalm runs downhill: 100 times, the cell it is on fills by one (to 60) and it moves
 // to the lowest of four neighbours (from a random one of the four directions) that is lower
 // still, counting the napalm on it. Its position is a cell (LandShot divided it).
 void FlowNapalm(Shot* s)
@@ -57,7 +57,7 @@ void FlowNapalm(Shot* s)
     s->pos.y = ny;
 }
 
-// 0x413360  napalm burns down one step everywhere. True while any is left. (1.1b's 0x40b2e0)
+// 0x413b10  napalm burns down one step everywhere. True while any is left. (1.1b's 0x40b2e0)
 bool CoolNapalm(void)
 {
     bool left = false;
@@ -72,19 +72,19 @@ bool CoolNapalm(void)
     return left;
 }
 
-// 0x413390
+// 0x413b40
 void DrawFireballB(Shot* s)
 {
     DrawFireball(s, g_nWobbleB);
 }
 
-// 0x4133b0
+// 0x413b60
 void DrawFireballA(Shot* s)
 {
     DrawFireball(s, g_nWobbleA);
 }
 
-// 0x4133d0  a fireball: bigbomb through the wobble table, as shades of the shot's colour
+// 0x413b80  a fireball: bigbomb through the wobble table, as shades of the shot's colour
 void DrawFireball(Shot* s, int* wobble)
 {
     int* wob = wobble + s->age % 256;
@@ -147,19 +147,19 @@ void DrawFireball(Shot* s, int* wobble)
     }
 }
 
-// 0x413660
+// 0x413e10
 void DrawGlowballB(Shot* s)
 {
     DrawGlowball(s, g_nWobbleB);
 }
 
-// 0x413680
+// 0x413e30
 void DrawGlowballA(Shot* s)
 {
     DrawGlowball(s, g_nWobbleA);
 }
 
-// 0x4136a0  a glowball: the fireball blended over the frame
+// 0x413e50  a glowball: the fireball blended over the frame
 void DrawGlowball(Shot* s, int* wobble)
 {
     int* wob = wobble + s->age % 256;
@@ -223,7 +223,7 @@ void DrawGlowball(Shot* s, int* wobble)
     }
 }
 
-// 0x413950  earth: the sphere itself as shades of the colour (no texture)
+// 0x414100  earth: the sphere itself as shades of the colour (no texture)
 void DrawMudball(Shot* s)
 {
     ShakeIfNear(s);
@@ -286,7 +286,7 @@ void DrawMudball(Shot* s)
     }
 }
 
-// 0x413ba0  a Peace weapon: the picture (Art/peace) stretched to 2 x the blast's radius and
+// 0x414350  a Peace weapon: the picture (Art/peace) stretched to 2 x the blast's radius and
 // blended in one random colour over whatever is farther than the cell
 void DrawPeace(Shot* s, IDirectDrawSurface* surf)
 {

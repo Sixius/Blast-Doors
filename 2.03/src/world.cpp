@@ -1,5 +1,5 @@
-// world.cpp - the terrain generator (original 0x410390-0x41245f; the module starts with the
-// objects at 0x40f800).
+// world.cpp - the terrain generator (original 0x410b20-0x412c0f; the module starts with the
+// objects at 0x40fed0).
 //
 // Each round seeds rand with g_Round.startTime + g_Round.round, so every computer in a network
 // game builds the same map. A map is a midpoint-displacement height field (or a shape), with
@@ -8,7 +8,7 @@
 
 #include "blast.h"
 
-Cell g_Map[MAP_SIZE][MAP_SIZE];         // 0x462740
+Cell g_Map[MAP_SIZE][MAP_SIZE];         // 0x4649c0
 
 static int Rnd(int n) { return (bd_rand() & 0x7fffffff) % n; }
 
@@ -18,7 +18,7 @@ static const int s_nDY[4] = { 0, 1, 0, -1 };
 
 static void BuildMap(void);
 
-// 0x410390
+// 0x410b20
 void CreateMap(void)
 {
     Trace("CreateMap");
@@ -36,7 +36,7 @@ void CreateMap(void)
     Trace("CreateMap-done");
 }
 
-// 0x4104c0  the same map from a given seed, then the damage done to it so far
+// 0x410c50  the same map from a given seed, then the damage done to it so far
 void BuildDamage(DWORD seed, int style)
 {
     bd_srand(seed);
@@ -79,7 +79,7 @@ static void Village(int x, int y)
     AddVillage(x, y);
 }
 
-// The three height fields with a village somewhere (0x4105c0, 0x410640, 0x4106c0).
+// The three height fields with a village somewhere (0x410d50, 0x410dd0, 0x410e50).
 static void HeightsAndVillage(int base, int range)
 {
     MakeHeights(base, range);
@@ -89,28 +89,28 @@ static void HeightsAndVillage(int base, int range)
     Village(x, y);
 }
 
-// 0x4105c0
+// 0x410d50
 void BuildFoothills(void)
 {
     Trace("Build Foothils");
     HeightsAndVillage(0x20, 0x40);
 }
 
-// 0x410640
+// 0x410dd0
 void BuildHighlands(void)
 {
     Trace("Build Highlands");
     HeightsAndVillage(0, 0x80);
 }
 
-// 0x4106c0
+// 0x410e50
 void BuildLowlands(void)
 {
     Trace("Build Lowlands");
     HeightsAndVillage(0, 0x40);
 }
 
-// 0x410740  flat, a village and seven peaks
+// 0x410ed0  flat, a village and seven peaks
 void BuildDesert(void)
 {
     static const int s_nPeak[7] = { 100, 0x55, 0x55, 0x46, 0x46, 0x46, 0x46 };
@@ -126,7 +126,7 @@ void BuildDesert(void)
     }
 }
 
-// 0x410920  covered in growth, trails, a village, paved strips and maybe a peak
+// 0x4110b0  covered in growth, trails, a village, paved strips and maybe a peak
 void BuildJungle(void)
 {
     Trace("Build Jungle");
@@ -154,7 +154,7 @@ void BuildJungle(void)
     }
 }
 
-// 0x410a60  paved strips and seven craters in a ring
+// 0x4111f0  paved strips and seven craters in a ring
 void BuildGoons(void)
 {
     static const int s_nCrater[7][2] = {
@@ -174,7 +174,7 @@ void BuildGoons(void)
     }
 }
 
-// 0x410bc0  low ground with eight flat-topped hills
+// 0x411350  low ground with eight flat-topped hills
 void BuildButtes(void)
 {
     Trace("Build Buttes");
@@ -191,7 +191,7 @@ void BuildButtes(void)
     Roughen(); Smooth();
 }
 
-// 0x410ca0  high ground with eight round pits
+// 0x411430  high ground with eight round pits
 void BuildGopher(void)
 {
     Trace("Build Gopher");
@@ -222,7 +222,7 @@ static void SetMirrored(int i, int j, int h)
     g_Map[64 - i][64 - j].height = v;
 }
 
-// 0x410d90  one round hill in the middle
+// 0x411520  one round hill in the middle
 void BuildMound(void)
 {
     Trace("Build Mound");
@@ -239,7 +239,7 @@ void BuildMound(void)
             MakeRoad(0x40, 0x40, d);
 }
 
-// 0x410eb0  rising from the middle to the edge
+// 0x411640  rising from the middle to the edge
 void BuildBowl(void)
 {
     Trace("Build Bowl");
@@ -257,7 +257,7 @@ void BuildBowl(void)
             MakeRoad(0x40, 0x40, d);
 }
 
-// 0x411020  a stepped pyramid seen from above: a cross of high ground
+// 0x4117b0  a stepped pyramid seen from above: a cross of high ground
 void BuildCross(void)
 {
     Trace("Build Cross");
@@ -289,7 +289,7 @@ static int Midpoint(int a, int b, int rough)
     return v / 2;
 }
 
-// 0x4112c0  fills the rows halfway between known rows (every span-th column)
+// 0x411a50  fills the rows halfway between known rows (every span-th column)
 static void MidpointX(int step, int span, int rough)
 {
     int half = step / 2;
@@ -299,7 +299,7 @@ static void MidpointX(int step, int span, int rough)
                       Midpoint(g_Map[x - half][y].height, g_Map[(x + half) % MAP_SIZE][y].height, rough));
 }
 
-// 0x411420  fills the columns halfway between known columns (every step-th row)
+// 0x411bb0  fills the columns halfway between known columns (every step-th row)
 static void MidpointY(int step, int span, int rough)
 {
     int half = span / 2;
@@ -309,7 +309,7 @@ static void MidpointY(int step, int span, int rough)
                       Midpoint(g_Map[x][(y + half) % MAP_SIZE].height, g_Map[x][y - half].height, rough));
 }
 
-// 0x411150  a height field from base to base + range: corners every 32 cells, midpoints with
+// 0x4118e0  a height field from base to base + range: corners every 32 cells, midpoints with
 // noise halving at each level, then some roughening and smoothing.
 void MakeHeights(int base, int range)
 {
@@ -333,7 +333,7 @@ void MakeHeights(int base, int range)
     }
 }
 
-// 0x411570  every height moves by -1, 0 or +1
+// 0x411d00  every height moves by -1, 0 or +1
 void Roughen(void)
 {
     for (int x = 0; x < MAP_SIZE; x++)
@@ -343,7 +343,7 @@ void Roughen(void)
         }
 }
 
-// 0x4115c0  each height becomes a weighted mean with its four neighbours (wrapping round)
+// 0x411d50  each height becomes a weighted mean with its four neighbours (wrapping round)
 void Smooth(void)
 {
     for (int x = 0; x < MAP_SIZE; x++)
@@ -358,7 +358,7 @@ void Smooth(void)
             g_Map[x][y].height = g_Map[x][y].newHeight;
 }
 
-// 0x411700
+// 0x411e90
 void SaveHeights(void)
 {
     for (int x = 0; x < MAP_SIZE; x++)
@@ -368,7 +368,7 @@ void SaveHeights(void)
         }
 }
 
-// 0x411730  cells further than about 63 from the middle are outside the arena
+// 0x411ec0  cells further than about 63 from the middle are outside the arena
 void MarkArena(void)
 {
     for (int i = 0; i < 64; i++)
@@ -382,7 +382,7 @@ void MarkArena(void)
         }
 }
 
-// 0x4117e0  water where the height is 0, 1000 seeds of growth that spread twice, half of it the
+// 0x411f70  water where the height is 0, 1000 seeds of growth that spread twice, half of it the
 // second kind.
 void PlantGrowth(void)
 {
@@ -421,7 +421,7 @@ static Cell& RandomCell(void)
     return g_Map[r2 & 0x7f][r1 & 0x7f];
 }
 
-// 0x411940  a village of 3-8 cells' radius, thinning out from the middle
+// 0x4120d0  a village of 3-8 cells' radius, thinning out from the middle
 // QUIRK: the 30 bits of growth and 20 houses land anywhere on the map, not near the village.
 // QUIRK: a village too near y = 0 moves x instead of y.
 void AddVillage(int x, int y)
@@ -457,7 +457,7 @@ void AddVillage(int x, int y)
         }
 }
 
-// 0x411ba0  a stepped hill: squares of growing size, 4 lower at each step
+// 0x412350  a stepped hill: squares of growing size, 4 lower at each step
 void MakePeak(int x, int y, int h)
 {
     for (int k = 0; k < h / 4; k++, h -= 4)
@@ -474,7 +474,7 @@ void MakePeak(int x, int y, int h)
             }
 }
 
-// 0x411cb0  one crate for every $2000 of starting cash (the odd thousand a coin toss)
+// 0x412460  one crate for every $2000 of starting cash (the odd thousand a coin toss)
 // QUIRK: a cell is only refused when it is outside the arena and taken, so crates can land
 // outside the arena or on top of each other.
 void PlaceCrates(void)
@@ -491,7 +491,7 @@ void PlaceCrates(void)
     }
 }
 
-// 0x411db0  0-4 landmines (weapon 21) owned by nobody (8); the same QUIRK as PlaceCrates
+// 0x412560  0-4 landmines (weapon 21) owned by nobody (8); the same QUIRK as PlaceCrates
 void PlaceMines(void)
 {
     for (int n = Rnd(5); n > 0; n--) {
@@ -504,7 +504,7 @@ void PlaceMines(void)
     }
 }
 
-// 0x411e90  a crater with a rim: inside, the ground is cut down to a dome of radius 13
+// 0x412640  a crater with a rim: inside, the ground is cut down to a dome of radius 13
 void DigCrater(int x, int y)
 {
     static const int s_nQuad[4][2] = { { 1, 1 }, { 1, -1 }, { -1, -1 }, { -1, 1 } };
@@ -527,7 +527,7 @@ void DigCrater(int x, int y)
         }
 }
 
-// 0x411f90  a flat disc of land at height h
+// 0x412740  a flat disc of land at height h
 void FlattenDisc(int x, int y, int h, int r)
 {
     for (int i = -r; i <= r; i++)
@@ -564,19 +564,19 @@ template <class F> static void Walk(int x, int y, int dir, F mark)
     } while (x > 0 && y > 0 && x < 0x7f && y < 0x7f);
 }
 
-// 0x412070
+// 0x412820
 void MakeRoad(int x, int y, int dir)
 {
     Walk(x, y, dir, [](Cell& c) { c.type = CT_ROAD; });
 }
 
-// 0x4121a0  a road through growth only: it clears growth to land
+// 0x412950  a road through growth only: it clears growth to land
 void MakeTrail(int x, int y, int dir)
 {
     Walk(x, y, dir, [](Cell& c) { if (c.type == CT_GROWTH || c.type == CT_GROWTH2) c.type = CT_LAND; });
 }
 
-// 0x4122f0  a strip 7 cells wide, set across the walk at height h, wandering towards dir and
+// 0x412aa0  a strip 7 cells wide, set across the walk at height h, wandering towards dir and
 // the next direction round until it leaves the map.
 void MakeStrip(int x, int y, int dir, int h)
 {

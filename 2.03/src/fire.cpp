@@ -1,5 +1,5 @@
 // fire.cpp - firing, warheads, the frame step, landing and bursting, defences, damage, critical
-// hits, crates, the fireball tables, and the computer's turn (original 0x4071d0-0x409a2f).
+// hits, crates, the fireball tables, and the computer's turn (original 0x407940-0x40a19f).
 // See shots.h.
 
 #include <stdio.h>
@@ -8,30 +8,30 @@
 #include "blast.h"
 #include "sound.h"
 
-DWORD  g_dwShotFrame;                   // 0x45a820
-Aim g_aimFired;                         // 0x45a828  the aim of the last shot, before the error
-                                        //           (static initialiser 0x4071d0/0x4071e0)
-static int s_nCrackle;                  // 0x45a844  steps to the next napalm crackle
-bool   g_bPeaceShot;                    // 0x45a848
-static HGLOBAL s_hBigDome;              // 0x45a850  256x256 dome (BuildBigDome)
-BYTE   g_byShieldMask[20 * 20];         // 0x45a858
-static HGLOBAL s_hRamps;                // 0x45a9e8
-DDSURFACEDESC g_ddsdBigBomb;            // 0x45a9f0
-int    g_nClamp[1024];                  // 0x45aa60
-int    g_nWobbleA[512];                 // 0x45ba60
-static short* s_pRamp[128];             // 0x45c260  ramp n: 2n values from 0x7f down and 0x80 up
-static BYTE* s_pBigBombRow[256];        // 0x45c460  rows of bigbomb
-static BYTE  s_byDome[128][128];        // 0x45c860  quarter of a dome: height at [row][col]
-int    g_nWobbleB[512];                 // 0x460860
-BYTE*  g_pSphere;                       // 0x461060
-static IDirectDrawSurface* s_lpDDSBigBomb;  // 0x461064
-static DWORD s_dwNextThink;             // 0x461070  ThinkIdle's next GetTickCount()
-int    g_nAiMode = 3;                   // 0x4506c8
+DWORD  g_dwShotFrame;                   // 0x45caa0
+Aim g_aimFired;                         // 0x45caa8  the aim of the last shot, before the error
+                                        //           (static initialiser 0x407940/0x407950)
+static int s_nCrackle;                  // 0x45cac4  steps to the next napalm crackle
+bool   g_bPeaceShot;                    // 0x45cac8
+static HGLOBAL s_hBigDome;              // 0x45cad0  256x256 dome (BuildBigDome)
+BYTE   g_byShieldMask[20 * 20];         // 0x45cad8
+static HGLOBAL s_hRamps;                // 0x45cc68
+DDSURFACEDESC g_ddsdBigBomb;            // 0x45cc70
+int    g_nClamp[1024];                  // 0x45cce0
+int    g_nWobbleA[512];                 // 0x45dce0
+static short* s_pRamp[128];             // 0x45e4e0  ramp n: 2n values from 0x7f down and 0x80 up
+static BYTE* s_pBigBombRow[256];        // 0x45e6e0  rows of bigbomb
+static BYTE  s_byDome[128][128];        // 0x45eae0  quarter of a dome: height at [row][col]
+int    g_nWobbleB[512];                 // 0x462ae0
+BYTE*  g_pSphere;                       // 0x4632e0
+static IDirectDrawSurface* s_lpDDSBigBomb;  // 0x4632e4
+static DWORD s_dwNextThink;             // 0x4632f0  ThinkIdle's next GetTickCount()
+int    g_nAiMode = 3;                   // 0x452728
 
 // QUIRK: in 2.01 nothing reads the ramps, the big dome or the bigbomb row pointers; they are
 // built (as in 1.1b, where the blast drawers used them) and freed.
 
-// 0x450480  the critical hits; CriticalHit picks one by s_nCritOdds (out of 25)
+// 0x4524e0  the critical hits; CriticalHit picks one by s_nCritOdds (out of 25)
 static const char* const s_pszCrit[11] = {
     "Reactor Meltdown!\nDouble Damage!",
     "Power Couplings Blow!\nDouble EMP Damage!",
@@ -45,9 +45,9 @@ static const char* const s_pszCrit[11] = {
     "Vital Supplies Destroyed!",
     "Hardware Malfunction!",
 };
-static const int s_nCritOdds[11] = { 2, 2, 2, 5, 1, 1, 1, 1, 4, 5, 1 };    // 0x44c320
+static const int s_nCritOdds[11] = { 2, 2, 2, 5, 1, 1, 1, 1, 4, 5, 1 };    // 0x44d390
 
-// Defences (0x407d70): the three devices, as stack tables. The pens are indexed by the tank's
+// Defences (0x4084e0): the three devices, as stack tables. The pens are indexed by the tank's
 // slot. QUIRK: the table has three; tanks 3-7 read on into the masks and ranges after it.
 static const int s_nDefPenAndAfter[15] = {
     8, 7, 6,                            // pens of tanks 0-2
@@ -61,7 +61,7 @@ static const int* const s_nDefRange = s_nDefPenAndAfter + 6;
 static const int* const s_nDefSound = s_nDefPenAndAfter + 9;
 static const int* const s_nDefOdds  = s_nDefPenAndAfter + 12;
 
-// 0x4071f0  the active tank fires. Its computer misses by up to (100 - accuracy) degrees of
+// 0x407960  the active tank fires. Its computer misses by up to (100 - accuracy) degrees of
 // angle, 15 less of power and 30 less of tilt. Every number comes from the tank's aim seed, so
 // all the computers in a network game fire the same shot.
 bool LaunchShot(void)
@@ -131,13 +131,13 @@ bool LaunchShot(void)
     return true;
 }
 
-// 0x4074a0
+// 0x407c10
 void LaunchWarheads(Shot* s)
 {
     SpawnWarheads(s, 0, 0);
 }
 
-// 0x4074c0  a Multi Launch weapon fires each of its warheads (recursively); anything else one
+// 0x407c30  a Multi Launch weapon fires each of its warheads (recursively); anything else one
 // shot. Jumpers hide their tank; decoys silence it.
 void SpawnWarheads(Shot* s, int dx, int dy)
 {
@@ -170,7 +170,7 @@ void SpawnWarheads(Shot* s, int dx, int dy)
     }
 }
 
-// 0x4075a0  one shot into the list, turned by the warhead's offset (percent of the velocity;
+// 0x407d10  one shot into the list, turned by the warhead's offset (percent of the velocity;
 // -100 drops it where it is, 100 scatters it)
 void SpawnShot(Shot s, int dx, int dy)
 {
@@ -192,13 +192,13 @@ void SpawnShot(Shot s, int dx, int dy)
     AddShot(p);
 }
 
-// 0x4076e0
+// 0x407e50
 bool SplitShot(Shot* s)
 {
     return SplitWarheads(s);
 }
 
-// 0x407700  a Multi Strike weapon lands: its warheads fly on from here, and it is gone
+// 0x407e70  a Multi Strike weapon lands: its warheads fly on from here, and it is gone
 bool SplitWarheads(Shot* s)
 {
     int orig = s->weapon;
@@ -219,7 +219,7 @@ bool SplitWarheads(Shot* s)
     return true;
 }
 
-// 0x4077e0  QUIRK: the copy is launched as warheads (which copy it again) and never freed;
+// 0x407f50  QUIRK: the copy is launched as warheads (which copy it again) and never freed;
 // and SpawnShot sets the colour again from the weapon, so the colour given here is lost.
 void SpawnSplit(Shot s, int dx, int dy, int color)
 {
@@ -243,7 +243,7 @@ void SpawnSplit(Shot s, int dx, int dy, int color)
     LaunchWarheads(p);
 }
 
-// 0x407960  every g_nFrame tick (times the game speed) each shot takes a step
+// 0x4080d0  every g_nFrame tick (times the game speed) each shot takes a step
 void MoveShots(void)
 {
     if ((int)(g_nFrame - g_dwShotFrame) > 0) {
@@ -268,7 +268,7 @@ void MoveShots(void)
     }
 }
 
-// 0x407a00  the blast grows by 2 to the weapon's radius, then bursts; napalm spreads meanwhile
+// 0x408170  the blast grows by 2 to the weapon's radius, then bursts; napalm spreads meanwhile
 void GrowShot(Shot* s)
 {
     Weapon* w = g_pWeapon[s->weapon];
@@ -287,7 +287,7 @@ void GrowShot(Shot* s)
     }
 }
 
-// 0x407a90  the damage
+// 0x408200  the damage
 void BurstShot(Shot* s)
 {
     Weapon* w = g_pWeapon[s->weapon];
@@ -320,7 +320,7 @@ void BurstShot(Shot* s)
     g_nBattleDirty |= DIRTY_VIEW;
 }
 
-// 0x407b70  the blast shrinks by 10 a step; napalm burns down
+// 0x4082e0  the blast shrinks by 10 a step; napalm burns down
 void FadeShot(Shot* s)
 {
     if (g_pWeapon[s->weapon]->type == WT_NAPALM) {
@@ -334,7 +334,7 @@ void FadeShot(Shot* s)
     g_nBattleDirty |= DIRTY_TANKS;
 }
 
-// 0x407be0
+// 0x408350
 void LandShot(Shot* s)
 {
     int type = g_pWeapon[s->weapon]->type;
@@ -367,7 +367,7 @@ void LandShot(Shot* s)
     }
 }
 
-// 0x407cf0  a blast the local tank is inside shakes the screen
+// 0x408460  a blast the local tank is inside shakes the screen
 void ShakeIfNear(Shot* s)
 {
     int r = s->age;
@@ -378,7 +378,7 @@ void ShakeIfNear(Shot* s)
         g_bShakeScreen = true;
 }
 
-// 0x407d70  the defence devices of the tanks near the shot (each fires once a turn). A shot they
+// 0x4084e0  the defence devices of the tanks near the shot (each fires once a turn). A shot they
 // stop is gone; a jumper they stop costs its owner damage instead. True when the shot is gone.
 bool Defences(Shot* s)
 {
@@ -421,7 +421,7 @@ bool Defences(Shot* s)
     return false;
 }
 
-// 0x4080b0  Art/bigbomb.bmp, the fireball texture (it stays locked), and the tables
+// 0x408820  Art/bigbomb.bmp, the fireball texture (it stays locked), and the tables
 bool LoadBigBomb(void)
 {
     s_lpDDSBigBomb = LoadBitmapIdentity("art/bigbomb.bmp", 1);
@@ -441,7 +441,7 @@ bool LoadBigBomb(void)
     return true;
 }
 
-// 0x408120  QUIRK: the sphere is never freed.
+// 0x408890  QUIRK: the sphere is never freed.
 void FreeBigBomb(void)
 {
     if (s_lpDDSBigBomb != NULL) {
@@ -456,7 +456,7 @@ void FreeBigBomb(void)
         GlobalFree(s_hRamps);
 }
 
-// 0x408190  (1.1b's 0x40b310)
+// 0x408900  (1.1b's 0x40b310)
 void BuildWobble(void)
 {
     for (int i = 0; i < 0x200; i++) {
@@ -466,7 +466,7 @@ void BuildWobble(void)
     }
 }
 
-// 0x408210  the sphere: g_pSphere[x + y * 256] is 256 cos(asin(r / 127.5)) at distance r from
+// 0x408980  the sphere: g_pSphere[x + y * 256] is 256 cos(asin(r / 127.5)) at distance r from
 // the middle, 0 outside. Also the wobble and clamp tables. (1.1b's 0x40b390)
 void BuildSphere(void)
 {
@@ -492,7 +492,7 @@ void BuildSphere(void)
         g_nClamp[i] = (i < 256) ? i : 0xff;
 }
 
-// 0x408320  a quarter dome, 0x40 high in the corner: s_byDome[row][col], 0xff outside it
+// 0x408a90  a quarter dome, 0x40 high in the corner: s_byDome[row][col], 0xff outside it
 // (1.1b's 0x40aa90)
 void BuildDome(void)
 {
@@ -527,7 +527,7 @@ void BuildDome(void)
     } while (sq < 0x3fff);
 }
 
-// 0x4083e0  the dome mirrored into a whole one, 256x256 (1.1b's 0x40ab50)
+// 0x408b50  the dome mirrored into a whole one, 256x256 (1.1b's 0x40ab50)
 void BuildBigDome(void)
 {
     s_hBigDome = GlobalAlloc(0, 0x10000);
@@ -544,7 +544,7 @@ void BuildBigDome(void)
     }
 }
 
-// 0x408470  (1.1b's 0x40abe0)
+// 0x408be0  (1.1b's 0x40abe0)
 void BuildRamps(void)
 {
     s_hRamps = GlobalAlloc(0, 0x10200);
@@ -563,7 +563,7 @@ void BuildRamps(void)
     }
 }
 
-// 0x408530  the 20x20 bulge of a shield bubble, from the dome (1.1b's BuildShieldDepth 0x40aca0)
+// 0x408ca0  the 20x20 bulge of a shield bubble, from the dome (1.1b's BuildShieldDepth 0x40aca0)
 void BuildShieldMask(void)
 {
     short s[10];
@@ -582,7 +582,7 @@ void BuildShieldMask(void)
     }
 }
 
-// 0x408630  the blast reaches the objects within 5 x its radius (world units). Tanks take damage
+// 0x408da0  the blast reaches the objects within 5 x its radius (world units). Tanks take damage
 // and are pushed (push) or buried; crates pay out, mines go off, the rest (decoys, lines,
 // wrecks) are destroyed. Objects out of reach drop to the ground if it was blown from under them.
 void HitObjects(Shot* s, bool push)
@@ -629,7 +629,7 @@ void HitObjects(Shot* s, bool push)
     }
 }
 
-// 0x408860  napalm burns what stands in it (by how much is on its cell), then goes out
+// 0x408fd0  napalm burns what stands in it (by how much is on its cell), then goes out
 void BurnObjects(Shot* s)
 {
     int i = -1;
@@ -671,14 +671,14 @@ void BurnObjects(Shot* s)
     }
 }
 
-// 0x4089c0  a jumper lands: its tank moves here
+// 0x409130  a jumper lands: its tank moves here
 void JumpTank(Shot* s)
 {
     MoveTank(s->owner, s->pos.x / CELL_UNITS, s->pos.y / CELL_UNITS);
     delete s;
 }
 
-// 0x408a20
+// 0x409190
 void MakeDecoy(Shot* s)
 {
     int x = s->pos.x, y = s->pos.y;
@@ -687,7 +687,7 @@ void MakeDecoy(Shot* s)
     g_nBattleDirty |= DIRTY_TANKS;
 }
 
-// 0x408ae0
+// 0x409250
 void MoveTank(int tank, int cx, int cy)
 {
     Tank* t = GetTank(tank);
@@ -695,7 +695,7 @@ void MoveTank(int tank, int cx, int cy)
     t->flags &= ~TANK_BURIED;
 }
 
-// 0x408b10  a blast pushes a tank away from (cx, cy), damage / 20 + 1 cells (less 25 damage for
+// 0x409280  a blast pushes a tank away from (cx, cy), damage / 20 + 1 cells (less 25 damage for
 // each of devices 14 and 15). Off the arena it meets the edge of the map.
 void PushTank(int attacker, Tank* t, int cx, int cy, Weapon* w)
 {
@@ -778,13 +778,13 @@ void PushTank(int attacker, Tank* t, int cx, int cy, Weapon* w)
     MoveTank(t->index, nx, ny);
 }
 
-// 0x408db0
+// 0x409520
 void DamageByWeapon(int attacker, Tank* t, Weapon* w)
 {
     DamageTank(attacker, t, w->Damage(), w->Emp(), w->Crit(), w->type);
 }
 
-// 0x408df0  damage to the shields then the armour, EMP to the coolant, the computer then the
+// 0x409560  damage to the shields then the armour, EMP to the coolant, the computer then the
 // armour; a chance of a critical hit (crit in 25); the aim is jolted. The attacker scores what
 // was taken (more with devices 0x1f-0x21), or loses it for hitting itself.
 void DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type)
@@ -825,7 +825,7 @@ void DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type)
         g_nBattleDirty |= DIRTY_SUPPLIES;
 }
 
-// 0x408f90  shields, then armour; each also loses crit from its maximum. Returns what was taken.
+// 0x409700  shields, then armour; each also loses crit from its maximum. Returns what was taken.
 int HitShields(Tank* t, int dmg, int crit)
 {
     Loadout* l = t->loadout;
@@ -847,7 +847,7 @@ int HitShields(Tank* t, int dmg, int crit)
     return c1 + rest;
 }
 
-// 0x409060  coolant, then the computer, then armour
+// 0x4097d0  coolant, then the computer, then armour
 int HitCoolant(Tank* t, int emp, int crit)
 {
     Loadout* l = t->loadout;
@@ -877,7 +877,7 @@ int HitCoolant(Tank* t, int emp, int crit)
     return c3 + c2 + rest;
 }
 
-// 0x4091a0  a hit knocks the aim by up to n (not with device 9), and the view if it is ours
+// 0x409910  a hit knocks the aim by up to n (not with device 9), and the view if it is ours
 void JoltTank(Tank* t, int n)
 {
     if (!t->loadout->upgrades[9]) {
@@ -905,7 +905,7 @@ void JoltTank(Tank* t, int n)
     }
 }
 
-// 0x4092f0  one of s_pszCrit. 0-2 only show (QUIRK: the doubled damage and the penetration are
+// 0x409a60  one of s_pszCrit. 0-2 only show (QUIRK: the doubled damage and the penetration are
 // never applied); the rest cost the tank something. The message goes through the main window
 // (WM_BD_CRITICAL) to ShowCriticalDamage.
 void CriticalHit(Tank* t)
@@ -976,7 +976,7 @@ void CriticalHit(Tank* t)
                 (item << 16) | (amt & 0xffff));
 }
 
-// 0x409560  the critical hit's message (heard and shown for 10 s, 20 s if it is ours; nothing
+// 0x409cd0  the critical hit's message (heard and shown for 10 s, 20 s if it is ours; nothing
 // once we are dead)
 void ShowCriticalDamage(int tank, int kind, int item, int amount)
 {
@@ -1014,7 +1014,7 @@ void ShowCriticalDamage(int tank, int kind, int item, int amount)
     ShowMessageFor(buf, tank == g_nLocalTank ? 20 : 10);
 }
 
-// 0x4096e0  a crate is hit: cash, prestige, or a Rocket Jumper (7, a blast) where it was
+// 0x409e50  a crate is hit: cash, prestige, or a Rocket Jumper (7, a blast) where it was
 void CrateBonus(int tank, Object* crate)
 {
     char buf[256];
@@ -1039,13 +1039,13 @@ void CrateBonus(int tank, Object* crate)
     ShowMessage(buf);
 }
 
-// 0x409810  the most power the armour left allows
+// 0x409f80  the most power the armour left allows
 int FullPower(Tank* t)
 {
     return (t->loadout->Stat(0) + 1) * 90 / (t->loadout->cap[0] + 1);
 }
 
-// 0x409840  once a second, the computer players fidget with their aim (on the host; less often
+// 0x409fb0  once a second, the computer players fidget with their aim (on the host; less often
 // at the lower skills)
 void ThinkIdle(void)
 {
@@ -1070,7 +1070,7 @@ void ThinkIdle(void)
     }
 }
 
-// 0x4098d0  a computer player's turn (on the host): pick a plan, a target and a weapon, aim, fire
+// 0x40a040  a computer player's turn (on the host): pick a plan, a target and a weapon, aim, fire
 void ComputerTurn(Tank* t)
 {
     if (!g_bHost || (t->flags & TANK_HUMAN))
@@ -1097,7 +1097,7 @@ void ComputerTurn(Tank* t)
     Trace("AutoPlay-done");
 }
 
-// 0x4099c0  a dying tank's last shot, straight up (Doomsday with device 0x22)
+// 0x40a130  a dying tank's last shot, straight up (Doomsday with device 0x22)
 void DyingTurn(Tank* t)
 {
     if (!g_bHost)

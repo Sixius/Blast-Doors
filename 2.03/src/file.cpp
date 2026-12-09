@@ -1,11 +1,11 @@
-// file.cpp - thin Win32 file wrappers (original 0x401810-0x401a6f).
+// file.cpp - thin Win32 file wrappers (original 0x405e50-0x40609f).
 
 #include "blast.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
 
-// 0x401810  retries while another process has the file open
+// 0x405e50  retries while another process has the file open
 HANDLE FileOpenRead(LPCSTR name)
 {
     for (;;) {
@@ -19,7 +19,7 @@ HANDLE FileOpenRead(LPCSTR name)
     }
 }
 
-// 0x401850
+// 0x405e90
 HANDLE FileCreate(LPCSTR name)
 {
     for (;;) {
@@ -33,7 +33,7 @@ HANDLE FileCreate(LPCSTR name)
     }
 }
 
-// 0x401890  creating with FILE_FLAG_DELETE_ON_CLOSE and closing deletes the file
+// 0x405ed0  creating with FILE_FLAG_DELETE_ON_CLOSE and closing deletes the file
 void FileDelete(LPCSTR name)
 {
     HANDLE h = CreateFileA(name, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
@@ -42,47 +42,48 @@ void FileDelete(LPCSTR name)
         CloseHandle(h);
 }
 
-// 0x4018c0
+// 0x405f00
 bool MakeDirectory(LPCSTR name)
 {
     return CreateDirectoryA(name, NULL) != 0;
 }
 
-// 0x4018e0
+// 0x405f20
 void FileClose(HANDLE h)
 {
     CloseHandle(h);
 }
 
-// 0x4018f0
+// 0x405f30
 DWORD FileSize(HANDLE h)
 {
     return GetFileSize(h, NULL);
 }
 
-// 0x401900
+// 0x405f40
 void FileSeek(HANDLE h, LONG pos)
 {
     SetFilePointer(h, pos, NULL, FILE_BEGIN);
 }
 
-// 0x401920
+// 0x405f60
 DWORD FileRead(HANDLE h, LPVOID buf, DWORD n)
 {
     ReadFile(h, buf, n, &n, NULL);
     return n;
 }
 
-// 0x401950
+// 0x405f90
 DWORD FileWrite(HANDLE h, LPCVOID buf, DWORD n)
 {
     WriteFile(h, buf, n, &n, NULL);
     return n;
 }
 
-// 0x401980
+// 0x405fc0
 // The whole file in a malloc'd buffer with a 0 after it, or NULL. Note that FileOpenRead uses
 // OPEN_ALWAYS, so a missing file is created empty and this returns "".
+// 2.03 dropped 2.01's check of the allocation (which returned without closing the file).
 char* LoadTextFile(LPCSTR name)
 {
     HANDLE h = FileOpenRead(name);
@@ -90,21 +91,26 @@ char* LoadTextFile(LPCSTR name)
         return NULL;
     DWORD n = FileSize(h);
     char* p = (char*)malloc(n + 1);
-    if (p == NULL)
-        return NULL;                // QUIRK: the handle is not closed
+#ifndef BD_ORIGINAL
+    // WIN11: do not write through NULL if the allocation fails
+    if (p == NULL) {
+        FileClose(h);
+        return NULL;
+    }
+#endif
     p[n] = 0;
     FileRead(h, p, n);
     FileClose(h);
     return p;
 }
 
-// 0x4019f0
+// 0x406020
 void FileWriteString(HANDLE h, const char* s)
 {
     FileWrite(h, s, (DWORD)strlen(s));
 }
 
-// 0x401a20
+// 0x406050
 void FilePrintf(HANDLE h, const char* fmt, ...)
 {
     char buf[1024];

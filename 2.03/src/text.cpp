@@ -1,5 +1,5 @@
 // text.cpp - the line lists in Text/ and the voice quips in Quips/ (original module
-// 0x41ed60-0x41f2ef). The 2.x version of 1.1b's text.cpp: a quip is either a line of
+// 0x41fb40-0x4200cf). The 2.x version of 1.1b's text.cpp: a quip is either a line of
 // quip.txt or a wave file in Quips/ whose name is the text ("~" stands for "?"); the wave is
 // played as it is shown. New in 2.x: the quip goes into the tank's own record, the local
 // player can type one, and in a network game it is sent to the others.
@@ -11,15 +11,15 @@
 #include "blast.h"
 #include "sound.h"
 
-static char** s_ppDeathText;        // 0x49c54c
-static int    s_nDeathLines;        // 0x49c554
-char**        g_ppNewsText;         // 0x49c550
-int           g_nNewsLines;         // 0x49c52c
-static char** s_ppQuipText;         // 0x49c558
-static int    s_nQuipLines;         // 0x49c548
-static int    s_nQuipWaves;         // 0x49c528
+static char** s_ppDeathText;        // 0x49e7ec
+static int    s_nDeathLines;        // 0x49e7f4
+char**        g_ppNewsText;         // 0x49e7f0
+int           g_nNewsLines;         // 0x49e7cc
+static char** s_ppQuipText;         // 0x49e7f8
+static int    s_nQuipLines;         // 0x49e7e8
+static int    s_nQuipWaves;         // 0x49e7c8
 
-// 0x41ed60
+// 0x41fb40
 void LoadTextLists(void)
 {
     s_ppDeathText = LoadTextLines("Text/death.txt", &s_nDeathLines);
@@ -28,7 +28,7 @@ void LoadTextLists(void)
     s_nQuipWaves = CountQuipWaves();
 }
 
-// 0x41edb0  entry 0 of a list is also the start of its text block.
+// 0x41fb90  entry 0 of a list is also the start of its text block.
 // QUIRK: the pointers are not cleared (nothing reads them afterwards).
 void FreeTextLists(void)
 {
@@ -49,7 +49,7 @@ void FreeTextLists(void)
     }
 }
 
-// 0x41ee10  a random line of quip.txt.
+// 0x41fbf0  a random line of quip.txt.
 // QUIRK: divides by zero (and crashes) if quip.txt is missing or empty.
 char* RandomQuipLine(void)
 {
@@ -57,7 +57,7 @@ char* RandomQuipLine(void)
     return s_ppQuipText[(bd_rand() & 0x7fffffff) % n];
 }
 
-// 0x41ee30  a dying tank's last words.
+// 0x41fc10  a dying tank's last words.
 // QUIRK: strncpy leaves a line of 64 characters or more unterminated; the string then runs
 // on into quipState (1 = "\x01", so it ends there).
 void PickLastWords(Tank* t)
@@ -72,7 +72,7 @@ void PickLastWords(Tank* t)
     t->quipState = QUIP_SHOWN;
 }
 
-// 0x41ee90  reads a CR LF text file into one block and returns a list of pointers to its
+// 0x41fc70  reads a CR LF text file into one block and returns a list of pointers to its
 // lines. Characters outside ' '..'z' (the LFs among them) become '-'.
 char** LoadTextLines(LPCSTR name, int* count)
 {
@@ -115,10 +115,10 @@ char** LoadTextLines(LPCSTR name, int* count)
     return list;
 }
 
-// 0x41efa0 static initialiser (0x41efb0 constructs, 0x41efc0 registers 0x41efd0 with atexit)
-Sound g_sndQuip;                    // 0x49c530
+// 0x41fd80 static initialiser (0x41fd90 constructs, 0x41fda0 registers 0x41fdb0 with atexit)
+Sound g_sndQuip;                    // 0x49e7d0
 
-// 0x41efe0  a new quip for tank t, unless its player is typing one. Picks among the
+// 0x41fdc0  a new quip for tank t, unless its player is typing one. Picks among the
 // quip.txt lines and the Quips/ waves; a wave is played as well (at the voice level).
 void PickQuip(Tank* t)
 {
@@ -169,7 +169,7 @@ void PickQuip(Tank* t)
     }
 }
 
-// 0x41f170  the number of waves in Quips/
+// 0x41ff50  the number of waves in Quips/
 int CountQuipWaves(void)
 {
     WIN32_FIND_DATAA fd;
@@ -183,7 +183,7 @@ int CountQuipWaves(void)
     return n;
 }
 
-// 0x41f1e0  a key typed into the local player's quip. Enter sends it (it may be a cheat
+// 0x41ffc0  a key typed into the local player's quip. Enter sends it (it may be a cheat
 // code); Backspace deletes; ' '..'z' are added up to 63 characters.
 void QuipKey(char c)
 {
@@ -199,9 +199,8 @@ void QuipKey(char c)
         NetSendQuip(t->index);
         return;
     }
-    if (c == '\b') {
-        if (0 < len)
-            s[len - 1] = '\0';
+    if (c == '\b' && 0 < len) {     // (2.03 tests both at once; the same result)
+        s[len - 1] = '\0';
         return;
     }
     if (c > 0x1f && c < '{' && len < 0x3f) {
@@ -210,7 +209,7 @@ void QuipKey(char c)
     }
 }
 
-// 0x41f270  tank t speaks: its quip (or last words if it is dying). Any other tank's quip on
+// 0x420050  tank t speaks: its quip (or last words if it is dying). Any other tank's quip on
 // show is cleared, and in a network game every shown quip is sent.
 void TankSpeaks(Tank* t)
 {

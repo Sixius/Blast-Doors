@@ -1,4 +1,4 @@
-// ai.cpp - the computer players (original 0x40a100-0x40b2df). See ai.h.
+// ai.cpp - the computer players (original 0x40a870-0x40ba5f). See ai.h.
 //
 // Brains (g_nBrains 0-4: Mouse, Cat, Pig, Human, Computer) weigh most choices: how often a
 // computer takes its best option instead of a random one, how hard it searches when aiming, and
@@ -8,11 +8,11 @@
 
 #define NO_WEAPON   49              // Truce Sparkler: what a computer fires when it has nothing
 
-// 0x4506d0  draws before PickTarget settles, by g_nTeams (Comp++, Comp, Even, Human, Human++):
+// 0x452730  draws before PickTarget settles, by g_nTeams (Comp++, Comp, Even, Human, Human++):
 // it stops at the [g_nTeams]th computer or the [4 - g_nTeams]th human drawn
 static const short s_nTeamOdds[5] = { 1, 1, 1, 3, 10 };
 
-// 0x40a100  fill armour, shields, chips and coolant from the supplies it carries, the biggest
+// 0x40a870  fill armour, shields, chips and coolant from the supplies it carries, the biggest
 // first, while one more would not overfill the stat
 void AiUseSupplies(Tank* t)
 {
@@ -34,7 +34,7 @@ void AiUseSupplies(Tank* t)
     }
 }
 
-// 0x40a200  draw living tanks other than itself until enough computers or enough humans have
+// 0x40a970  draw living tanks other than itself until enough computers or enough humans have
 // come up (s_nTeamOdds); the last one drawn is the target. Itself when it is the last standing.
 Tank* AiPickTarget(Tank* t)
 {
@@ -56,7 +56,7 @@ Tank* AiPickTarget(Tank* t)
     return p;
 }
 
-// 0x40a2a0  the first weapon it has any of (after firing its last of one)
+// 0x40aa10  the first weapon it has any of (after firing its last of one)
 void AiPickWeapon(Tank* t)
 {
     int* n = t->loadout->weapons;
@@ -69,7 +69,7 @@ void AiPickWeapon(Tank* t)
     t->aim->_14 = NO_WEAPON;
 }
 
-// 0x40a2d0  the weapon for the plan: a Truce Sparkler for a truce; a jumper to jump (brains in
+// 0x40aa40  the weapon for the plan: a Truce Sparkler for a truce; a jumper to jump (brains in
 // four); else at a target: a random weapon (the less brains, the likelier), napalm into a valley,
 // the biggest blast into a crowd, or the best one.
 void AiChooseWeapon(Tank* t, Tank* target)
@@ -101,7 +101,7 @@ void AiChooseWeapon(Tank* t, Tank* target)
     t->aim->_14 = AiBestWeapon(t);
 }
 
-// 0x40a3c0  a random weapon it has that carries a jumper
+// 0x40ab30  a random weapon it has that carries a jumper
 int AiRandomJumper(Tank* t)
 {
     unsigned r = bd_rand();
@@ -113,7 +113,7 @@ int AiRandomJumper(Tank* t)
     return NO_WEAPON;
 }
 
-// 0x40a420  a random weapon it has that carries no jumper
+// 0x40ab90  a random weapon it has that carries no jumper
 int AiRandomOther(Tank* t)
 {
     unsigned r = bd_rand();
@@ -125,7 +125,7 @@ int AiRandomOther(Tank* t)
     return NO_WEAPON;
 }
 
-// 0x40a480  the blast, EMP or earth weapon with the most (shots + crit) x (EMP + damage) x
+// 0x40abf0  the blast, EMP or earth weapon with the most (shots + crit) x (EMP + damage) x
 // reach, where reach is its speed plus the tank's full power, halved when short, at most 100
 int AiBestWeapon(Tank* t)
 {
@@ -155,7 +155,7 @@ int AiBestWeapon(Tank* t)
     return pick;
 }
 
-// 0x40a560  the same for napalm weapons; the best other weapon if it has none
+// 0x40acd0  the same for napalm weapons; the best other weapon if it has none
 int AiBestNapalm(Tank* t)
 {
     int pick = NO_WEAPON;
@@ -186,7 +186,7 @@ int AiBestNapalm(Tank* t)
     return pick;
 }
 
-// 0x40a640  the blast, EMP or earth weapon with the biggest radius (the last of equals); also a
+// 0x40adb0  the blast, EMP or earth weapon with the biggest radius (the last of equals); also a
 // dying tank's last shot
 int AiBiggestBlast(Tank* t)
 {
@@ -206,7 +206,7 @@ int AiBiggestBlast(Tank* t)
     return pick;
 }
 
-// 0x40a6b0  a jump: try 2 + brains * 2 random shots (tilt 0-90, the two halves added, any angle,
+// 0x40ae20  a jump: try 2 + brains * 2 random shots (tilt 0-90, the two halves added, any angle,
 // any power up to the armour-scaled maximum) and keep the one that lands highest, no lower than
 // the tank stands. Straight up at full power if none does.
 void AiAimJump(Tank* t)
@@ -241,7 +241,7 @@ void AiAimJump(Tank* t)
     }
 }
 
-// 0x40a8d0  aim at a tank: face it, then walk the (tilt, power) plane with test shots, keeping
+// 0x40b050  aim at a tank: face it, then walk the (tilt, power) plane with test shots, keeping
 // the one that lands nearest. From tilt 0 at full power it drops the power while the misses
 // shrink and raises the tilt when they grow (each turn of the trend flips which); from tilt 45
 // up it raises the power instead. Multi Launch weapons only search the low half.
@@ -319,7 +319,7 @@ void AiAimAt(Tank* t, Tank* target)
     t->aim->SetPower(bestPow, maxp);
 }
 
-// 0x40aca0  fly a test shot (no wind, no defences, nothing hit) until it comes down. False if
+// 0x40b420  fly a test shot (no wind, no defences, nothing hit) until it comes down. False if
 // it leaves a Void map. QUIRK: on a Rock map it counts as landed where it hit the wall, without
 // moving there; on the other edges it wraps or bounces as a real shot would.
 bool AiFly(Shot* s)
@@ -361,7 +361,7 @@ bool AiFly(Shot* s)
     }
 }
 
-// 0x40ae00  call a truce (fire a Truce Sparkler straight up)? Near the radiation limit (by
+// 0x40b580  call a truce (fire a Truce Sparkler straight up)? Near the radiation limit (by
 // brains); when no human is left and the round has run 8 turns a tank; when most living tanks
 // and at least every human have; when the last tank in the queue did and dealt less damage
 // than this one; when there is too little to fight with; or when someone else has dealt more.
@@ -410,7 +410,7 @@ bool AiWantsPeace(Tank* t)
     return p->damage + sum < most;
 }
 
-// 0x40af90  jump? When buried, in a valley deeper than (5 - brains) * 4, or crowded
+// 0x40b710  jump? When buried, in a valley deeper than (5 - brains) * 4, or crowded
 bool AiWantsJump(Tank* t)
 {
     if (t->flags & TANK_BURIED)
@@ -420,7 +420,7 @@ bool AiWantsJump(Tank* t)
     return 5 - g_nBrains < AiCrowd(t);
 }
 
-// 0x40aff0  the target sits in a valley (napalm will pool there); not when buried
+// 0x40b770  the target sits in a valley (napalm will pool there); not when buried
 bool AiInValley(Tank* t)
 {
     if (t->flags & TANK_BURIED)
@@ -428,19 +428,19 @@ bool AiInValley(Tank* t)
     return 5 - g_nBrains < AiValley(t) / 4;
 }
 
-// 0x40b030  the target has others close by
+// 0x40b7b0  the target has others close by
 bool AiCrowded(Tank* t)
 {
     return 5 - g_nBrains < AiCrowd(t);
 }
 
-// 0x40b060
+// 0x40b7e0
 int AiValley(Tank* t)
 {
     return ValleyDepth(t->x / CELL_UNITS, t->y / CELL_UNITS);
 }
 
-// 0x40b0a0  how far the ground rises around a cell: on each of six rings (2-7 cells out), the
+// 0x40b820  how far the ground rises around a cell: on each of six rings (2-7 cells out), the
 // lowest of eight points round it, less the cell's height; the most of those
 int ValleyDepth(int x, int y)
 {
@@ -467,13 +467,13 @@ int ValleyDepth(int x, int y)
     return deepest;
 }
 
-// 0x40b1b0
+// 0x40b930
 int AiCrowd(Tank* t)
 {
     return Neighbours(t->x / CELL_UNITS, t->y / CELL_UNITS, t->z / CELL_UNITS, t);
 }
 
-// 0x40b200  objects near a point, in cells: 2 for each within 20, 1 for each within 40
+// 0x40b980  objects near a point, in cells: 2 for each within 20, 1 for each within 40
 int Neighbours(int x, int y, int z, Tank* self)
 {
     int n = 0;

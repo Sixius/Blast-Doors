@@ -1,5 +1,5 @@
-// round.cpp - game and round flow (original 0x412460-0x412abf, the end of the module that
-// starts with the objects at 0x40f800; see objects.cpp and world.cpp).
+// round.cpp - game and round flow (original 0x412c10-0x4132af, the end of the module that
+// starts with the objects at 0x40fed0; see objects.cpp and world.cpp).
 //
 // NewGame resets the game; StartRound builds the next round's map and puts the tanks on it. The
 // first round also shuffles the tank colours and names the computer players.
@@ -21,7 +21,7 @@ static int SlotOfPlayer(DWORD id)
     return -1;
 }
 
-// 0x412460
+// 0x412c10
 void NewGame(void)
 {
     Trace("+++Game Data+++");
@@ -48,7 +48,7 @@ void NewGame(void)
     }
 }
 
-// 0x412510
+// 0x412cc0
 void StartRound(void)
 {
     if (g_bHost)
@@ -76,7 +76,7 @@ void StartRound(void)
     ReadyForRound();
 }
 
-// 0x4125d0  the same resets for a player joining a round in progress (from the network)
+// 0x412d80  the same resets for a player joining a round in progress (from the network)
 void JoinRound(void)
 {
     g_nGameSpeed = 1;
@@ -87,7 +87,7 @@ void JoinRound(void)
     ClearObjects();
 }
 
-// 0x412610  colours, names, money and stock for the whole game
+// 0x412dc0  colours, names, money and stock for the whole game
 void FirstRound(void)
 {
     Trace("***Prep One=%d***", g_Round.type);
@@ -130,7 +130,7 @@ void FirstRound(void)
     }
 }
 
-// 0x4127e0  each tank on a random cell inside the arena, away from the edge and the others
+// 0x412f90  each tank on a random cell inside the arena, away from the edge and the others
 void PlaceTanks(void)
 {
     bd_srand(g_Round.startTime + g_Round.round);
@@ -151,7 +151,7 @@ void PlaceTanks(void)
     }
 }
 
-// 0x412900
+// 0x4130b0
 void ResetNames(void)
 {
     char s[20];
@@ -164,7 +164,7 @@ void ResetNames(void)
     g_nHumans = 0;
 }
 
-// 0x412960  scores cleared; the computer players shop and get ready
+// 0x413110  scores cleared; the computer players shop and get ready
 void ReadyForRound(void)
 {
     Trace("resetTankValues");
@@ -185,7 +185,7 @@ void ReadyForRound(void)
     }
 }
 
-// 0x412a00  repaired, power to match its structure, barrel at 45 degrees, a weapon picked
+// 0x4131b0  repaired, power to match its structure, barrel at 45 degrees, a weapon picked
 void ReadyTank(Tank* t)
 {
     t->ApplyUpgradeFlags();
@@ -195,7 +195,7 @@ void ReadyTank(Tank* t)
     AiPickWeapon(t);
 }
 
-// 0x412a70  EnumPlayers callback: a network player's name onto their tank
+// 0x413220  EnumPlayers callback: a network player's name onto their tank
 static BOOL FAR PASCAL NameNetPlayer(DPID id, DWORD type, LPCDPNAME name, DWORD, LPVOID)
 {
     Trace("***TankName");

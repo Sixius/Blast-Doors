@@ -1,4 +1,4 @@
-"""Print the import address table of Blast.exe 2.01 as 'VA dll!name' (no pefile needed)."""
+"""Print the import address table of Blast.exe 2.03 as 'VA dll!name' (no pefile needed)."""
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from peek import read, cstr, B

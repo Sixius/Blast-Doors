@@ -1,5 +1,5 @@
 // objects.cpp - the object table and the small battlefield objects (original module
-// 0x40f800-0x41038f). See objects.h.
+// 0x40fed0-0x410b1f). See objects.h.
 
 #include "blast.h"
 #include <stddef.h>
@@ -10,10 +10,10 @@ static_assert(offsetof(Tank, cash) == 0x78 && offsetof(Tank, kills) == 0x80, "Ta
 static_assert(offsetof(Tank, name) == 0x14 && offsetof(Tank, quip) == 0x28 && offsetof(Tank, quipState) == 0x68 &&
               offsetof(Tank, flags) == 0x6c, "Tank layout");
 
-Object* g_pObject[NUM_OBJECTS];         // 0x461230
-HPEN    g_hpenObj[9];                   // 0x461618
+Object* g_pObject[NUM_OBJECTS];         // 0x4634b0
+HPEN    g_hpenObj[9];                   // 0x463898
 
-// 0x40f810 (static initializer, stub 0x40f800): the three pens this module makes
+// 0x40fee0 (static initializer, stub 0x40fed0): the three pens this module makes
 static struct ObjectPensInit {
     ObjectPensInit()
     {
@@ -23,7 +23,7 @@ static struct ObjectPensInit {
     }
 } s_objectPensInit;
 
-// 0x40fc10
+// 0x4102e0
 Object::Object(int cx, int cy)
 {
     x = y = z = 0;
@@ -31,10 +31,10 @@ Object::Object(int cx, int cy)
     index = 0xff;
 }
 
-// 0x40fc70 (0x40fc50 is the deleting destructor)
+// 0x410340 (0x410320 is the deleting destructor)
 Object::~Object() {}
 
-// 0x40fc80  stands the object on the ground of cell (cx, cy)
+// 0x410350  stands the object on the ground of cell (cx, cy)
 // QUIRK: (cx * 20) / 20 and back again: the original does the round trip too.
 void Object::PlaceAtCell(int cx, int cy)
 {
@@ -43,7 +43,7 @@ void Object::PlaceAtCell(int cx, int cy)
     z = g_Map[x / CELL_UNITS][y / CELL_UNITS].height * CELL_UNITS;
 }
 
-// 0x40fcf0
+// 0x4103c0
 void Object::SetPos(int nx, int ny, int nz)
 {
     x = nx;
@@ -54,7 +54,7 @@ void Object::SetPos(int nx, int ny, int nz)
 int Object::ScreenX(void) { return CellAt(x, y).sx; }
 int Object::ScreenY(void) { return CellAt(x, y).sy - ((z / CELL_UNITS) * g_nTiltZ >> 10); }
 
-// 0x40f850  the eight tanks, in slots 0-7
+// 0x40ff20  the eight tanks, in slots 0-7
 void CreateTanks(void)
 {
     memset(g_pObject, 0, sizeof g_pObject);
@@ -65,7 +65,7 @@ void CreateTanks(void)
     }
 }
 
-// 0x40f8d0  at shut-down
+// 0x40ffa0  at shut-down
 // QUIRK: deleting an object clears its own slot, so the loop sees NULL afterwards; the tanks'
 // destructor does not, and their slots are left pointing at freed memory.
 void DeleteAllObjects(void)
@@ -75,7 +75,7 @@ void DeleteAllObjects(void)
             delete g_pObject[i];
 }
 
-// 0x40f8f0  everything but the tanks
+// 0x40ffc0  everything but the tanks
 void ClearObjects(void)
 {
     for (int i = 8; i < NUM_OBJECTS; i++)
@@ -85,7 +85,7 @@ void ClearObjects(void)
         }
 }
 
-// 0x40f920  puts o in the first free slot. When the table is full the oldest decoy makes room;
+// 0x40fff0  puts o in the first free slot. When the table is full the oldest decoy makes room;
 // with no decoy either, nothing is added and 0xff comes back.
 // QUIRK: the first-free search stops at the first empty slot, so the decoy search only ever
 // covers the slots before it.
@@ -114,7 +114,7 @@ int AddObject(Object* o)
     return i;
 }
 
-// 0x40f9a0
+// 0x410070
 int CountObjects(void)
 {
     int n = 0;
@@ -124,7 +124,7 @@ int CountObjects(void)
     return n;
 }
 
-// 0x40f9c0  the next used slot after i, -1 at the end
+// 0x410090  the next used slot after i, -1 at the end
 int NextObject(int i)
 {
     for (i++; i < NUM_OBJECTS; i++)
@@ -133,7 +133,7 @@ int NextObject(int i)
     return -1;
 }
 
-// 0x40f9f0
+// 0x4100c0
 Object* GetObject(int i)
 {
     if (i < 0 || i > NUM_OBJECTS - 1)
@@ -141,7 +141,7 @@ Object* GetObject(int i)
     return g_pObject[i];
 }
 
-// 0x40fa10
+// 0x4100e0
 Tank* GetTank(int i)
 {
     if (i >= 0 && i < 8 && g_pObject[i] != NULL && g_pObject[i]->Type() == OT_TANK)
@@ -149,7 +149,7 @@ Tank* GetTank(int i)
     return NULL;
 }
 
-// 0x40fa40
+// 0x410110
 Wreck* FindWreck(int owner)
 {
     for (int i = 0; i < NUM_OBJECTS; i++) {
@@ -160,13 +160,13 @@ Wreck* FindWreck(int owner)
     return NULL;
 }
 
-// 0x40fa90  a tank, crate or mine on cell (cx, cy)
+// 0x410160  a tank, crate or mine on cell (cx, cy)
 Object* ObjectAtCell(int cx, int cy)
 {
     return ObjectNear(cx, cy, g_Map[cx][cy].height);
 }
 
-// 0x40fac0  a tank, crate or mine within 10 units of (px, py, pz)
+// 0x410190  a tank, crate or mine within 10 units of (px, py, pz)
 // QUIRK: ObjectAtCell passes cell coordinates, which are compared with world coordinates (20 a
 // cell), so only an object near the corner of the map is ever found.
 Object* ObjectNear(int px, int py, int pz)
@@ -184,7 +184,7 @@ Object* ObjectNear(int px, int py, int pz)
     return NULL;
 }
 
-// 0x40fb50
+// 0x410220
 void DrawGroundObjects(void)
 {
     for (int i = 0; i < NUM_OBJECTS; i++)
@@ -194,7 +194,7 @@ void DrawGroundObjects(void)
         }
 }
 
-// 0x40fb90
+// 0x410260
 void DrawObjects(void)
 {
     for (int i = 0; i < NUM_OBJECTS; i++)
@@ -204,7 +204,7 @@ void DrawObjects(void)
         }
 }
 
-// 0x40fbd0
+// 0x4102a0
 void DrawObjectLines(HDC hdc)
 {
     for (int i = 0; i < NUM_OBJECTS; i++)
@@ -219,29 +219,29 @@ static void FreeSlot(Object* o) { g_pObject[o->index] = NULL; }
 
 // --- Decoy -------------------------------------------------------------------------------
 
-// 0x40fd10
+// 0x4103e0
 Decoy::Decoy(int cx, int cy, int nOwner) : Object(cx, cy)
 {
     owner = nOwner;
     made = GetTickCount();
 }
 
-// 0x40fd90
+// 0x410460
 Decoy::~Decoy() { FreeSlot(this); }
 
-int  Decoy::Type(void) { return OT_DECOY; }                    // 0x410350
+int  Decoy::Type(void) { return OT_DECOY; }                    // 0x410ad0
 
-// 0x40c950 (the tank's code; the vtable points at it)
+// 0x410480 (the tank's code; the vtable points at it)
 bool Decoy::HitTest(int px, int py)
 {
     int sx = ScreenX(), sy = ScreenY();
     return sx - 10 < px && px < sx + 10 && sy - 10 < py && py < sy + 10;
 }
 
-bool Decoy::DrawGround(void) { return false; }                 // 0x40c9f0
-bool Decoy::DrawLines(HDC) { return false; }                   // 0x410380
+bool Decoy::DrawGround(void) { return false; }                 // 0x410520
+bool Decoy::DrawLines(HDC) { return false; }                   // 0x410b00
 
-// 0x40fdb0  drawn exactly like its owner's tank; the turn marker shows on it for everyone but
+// 0x410530  drawn exactly like its owner's tank; the turn marker shows on it for everyone but
 // the owner's player.
 bool Decoy::Draw(void)
 {
@@ -267,7 +267,7 @@ bool Decoy::Draw(void)
 
 // --- LineObj -----------------------------------------------------------------------------
 
-// 0x40ff30
+// 0x4106b0
 LineObj::LineObj(int cx, int cy, int x2, int y2, int z2, int nPen) : Object(cx, cy)
 {
     tx = x2;
@@ -276,15 +276,15 @@ LineObj::LineObj(int cx, int cy, int x2, int y2, int z2, int nPen) : Object(cx, 
     pen = nPen;
 }
 
-// 0x40ffa0
+// 0x410720
 LineObj::~LineObj() { FreeSlot(this); }
 
-int  LineObj::Type(void) { return OT_LINE; }                   // 0x403410
-bool LineObj::HitTest(int, int) { return false; }              // 0x410360
-bool LineObj::DrawGround(void) { return false; }               // 0x410370
-bool LineObj::Draw(void) { return false; }                     // 0x410370
+int  LineObj::Type(void) { return OT_LINE; }                   // 0x401b60
+bool LineObj::HitTest(int, int) { return false; }              // 0x4015e0
+bool LineObj::DrawGround(void) { return false; }               // 0x410af0
+bool LineObj::Draw(void) { return false; }                     // 0x410af0
 
-// 0x40ffc0
+// 0x410740
 // QUIRK: returns true, so the walker deletes it after one drawing (the line lasts a frame).
 bool LineObj::DrawLines(HDC hdc)
 {
@@ -305,15 +305,15 @@ bool LineObj::DrawLines(HDC hdc)
 
 // --- Crate, Wreck, Mine ------------------------------------------------------------------
 
-// 0x410090
+// 0x410810
 Crate::Crate(int cx, int cy) : Object(cx, cy) {}
-// 0x4100d0
+// 0x410850
 Crate::~Crate() { FreeSlot(this); }
-int  Crate::Type(void) { return OT_CRATE; }                    // 0x4030a0
-bool Crate::HitTest(int, int) { return false; }                // 0x410360
-bool Crate::DrawLines(HDC) { return false; }                   // 0x410380
-bool Crate::Draw(void) { return false; }                       // 0x410370
-// 0x4100f0
+int  Crate::Type(void) { return OT_CRATE; }                    // 0x410ae0
+bool Crate::HitTest(int, int) { return false; }                // 0x4015e0
+bool Crate::DrawLines(HDC) { return false; }                   // 0x410b00
+bool Crate::Draw(void) { return false; }                       // 0x410af0
+// 0x410870
 bool Crate::DrawGround(void)
 {
     Cell& c = CellAt(x, y);
@@ -321,15 +321,15 @@ bool Crate::DrawGround(void)
     return false;
 }
 
-// 0x410170
+// 0x4108f0
 Wreck::Wreck(int cx, int cy, int nOwner) : Object(cx, cy) { owner = nOwner; }
-// 0x4101c0
+// 0x410940
 Wreck::~Wreck() { FreeSlot(this); }
-int  Wreck::Type(void) { return OT_WRECK; }                    // 0x4048d0
-bool Wreck::HitTest(int, int) { return false; }                // 0x410360
-bool Wreck::DrawLines(HDC) { return false; }                   // 0x410380
-bool Wreck::Draw(void) { return false; }                       // 0x410370
-// 0x4101e0
+int  Wreck::Type(void) { return OT_WRECK; }                    // 0x410b10
+bool Wreck::HitTest(int, int) { return false; }                // 0x4015e0
+bool Wreck::DrawLines(HDC) { return false; }                   // 0x410b00
+bool Wreck::Draw(void) { return false; }                       // 0x410af0
+// 0x410960
 bool Wreck::DrawGround(void)
 {
     Cell& c = CellAt(x, y);
@@ -337,19 +337,19 @@ bool Wreck::DrawGround(void)
     return false;
 }
 
-// 0x410260
+// 0x4109e0
 Mine::Mine(int cx, int cy, int nOwner, int nWeapon) : Object(cx, cy)
 {
     weapon = nWeapon;
     owner = nOwner;
 }
-// 0x4102b0
+// 0x410a30
 Mine::~Mine() { FreeSlot(this); }
-int  Mine::Type(void) { return OT_MINE; }                      // 0x4048f0
-bool Mine::HitTest(int, int) { return false; }                 // 0x410360
-bool Mine::DrawLines(HDC) { return false; }                    // 0x410380
-bool Mine::Draw(void) { return false; }                        // 0x410370
-// 0x4102d0
+int  Mine::Type(void) { return OT_MINE; }                      // 0x401620
+bool Mine::HitTest(int, int) { return false; }                 // 0x4015e0
+bool Mine::DrawLines(HDC) { return false; }                    // 0x410b00
+bool Mine::Draw(void) { return false; }                        // 0x410af0
+// 0x410a50
 bool Mine::DrawGround(void)
 {
     Cell& c = CellAt(x, y);

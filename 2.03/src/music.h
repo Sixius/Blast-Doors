@@ -1,4 +1,4 @@
-// music.h - MIDI file streaming player (original 0x417b20-0x4192bf; 1.1b's player, see music.cpp).
+// music.h - MIDI file streaming player (original 0x4182e0-0x419a7f; 1.1b's player, see music.cpp).
 //
 // The code follows the structure of the MSTRCONV/MIDIPLYR streaming sample from the
 // Win32 SDK of the time (converter + double-buffered midiStream playback), adapted by the
@@ -50,7 +50,7 @@ struct TrackState {                         // 0x25 bytes, packed
 };
 #pragma pack(pop)
 
-struct InFileState {                        // 0x439c40
+struct InFileState {                        // (the one instance: ifs, 0x49dc40)
     DWORD       cbFileLength;
     DWORD       dwTimeDivision;
     DWORD       dwFormat;
@@ -75,42 +75,42 @@ struct ConvertInfo {                        // 0x54 bytes
 };
 
 // Converter
-int     ConverterInit(LPCSTR szInFile);                         // 0x417b20
-int     ReadFileExact(void* buf, DWORD count);                  // 0x417e70
-void    ConverterCleanup(void);                                 // 0x417eb0
-int     ConvertToBuffer(DWORD dwFlags, ConvertInfo* lpciInfo);  // 0x417f60
-BOOL    RewindConverter(void);                                  // 0x4181a0
-int     GetTrackVDWord(TrackState* pts, DWORD* lpdw);           // 0x4182e0
-int     GetTrackEvent(TrackState* pts, TempEvent* pteTemp);     // 0x418350
-int     GetTrackByte(TrackState* pts, BYTE* lpbyByte);          // 0x418610
-int     RefillTrackBuffer(TrackState* pts);                     // 0x418650
-int     AddEventToStreamBuffer(TempEvent* pteTemp, ConvertInfo* lpciInfo); // 0x418720
+int     ConverterInit(LPCSTR szInFile);                         // 0x4182e0
+int     ReadFileExact(void* buf, DWORD count);                  // 0x418630
+void    ConverterCleanup(void);                                 // 0x418670
+int     ConvertToBuffer(DWORD dwFlags, ConvertInfo* lpciInfo);  // 0x418720
+BOOL    RewindConverter(void);                                  // 0x418960
+int     GetTrackVDWord(TrackState* pts, DWORD* lpdw);           // 0x418aa0
+int     GetTrackEvent(TrackState* pts, TempEvent* pteTemp);     // 0x418b10
+int     GetTrackByte(TrackState* pts, BYTE* lpbyByte);          // 0x418dd0
+int     RefillTrackBuffer(TrackState* pts);                     // 0x418e10
+int     AddEventToStreamBuffer(TempEvent* pteTemp, ConvertInfo* lpciInfo); // 0x418ee0
 
 // Player
-BOOL    Music_NoError(void);                                    // 0x418990
-void    StreamBufferCleanup(void);                              // 0x4189a0
-int     StreamBufferSetup(void);                                // 0x418a20
-void CALLBACK MidiProc(HMIDIOUT hMidi, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2); // 0x418c10
-void    SetAllChannelVolumes(DWORD dwVolume);                   // 0x418e00  per mille
-void    SetChannelVolume(DWORD dwChannel, DWORD dwVolume);      // 0x418e70  per mille
-void    CreateBufferEvent(void);                                // 0x418ec0
-void    Music_Start(void);                                      // 0x418ee0
-void    Music_Stop(void);                                       // 0x418f50
-void    Music_Resume(void);                                     // 0x419040
-void    PlayRandomMusic(void);                                  // 0x419060  Music\*.mid
-void    PlayMusic(const char* name);                                // 0x419090  name of a file in Music
-void    MusicShutdown(void);                                   // 0x4190e0
-void    SetMusicLevel(int volume);                            // 0x419130  0-100
+BOOL    Music_NoError(void);                                    // 0x419150
+void    StreamBufferCleanup(void);                              // 0x419160
+int     StreamBufferSetup(void);                                // 0x4191e0
+void CALLBACK MidiProc(HMIDIOUT hMidi, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2); // 0x4193d0
+void    SetAllChannelVolumes(DWORD dwVolume);                   // 0x4195c0  per mille
+void    SetChannelVolume(DWORD dwChannel, DWORD dwVolume);      // 0x419630  per mille
+void    CreateBufferEvent(void);                                // 0x419680
+void    Music_Start(void);                                      // 0x4196a0
+void    Music_Stop(void);                                       // 0x419710
+void    Music_Resume(void);                                     // 0x419800
+void    PlayRandomMusic(void);                                  // 0x419820  Music\*.mid
+void    PlayMusic(const char* name);                                // 0x419850  name of a file in Music
+void    MusicShutdown(void);                                   // 0x4198a0
+void    SetMusicLevel(int volume);                            // 0x4198f0  0-100
 
-extern int      g_nMusicLevel;             // 0x453c48  0-100, 0 = music off
-extern bool     g_bMusicPlaying;            // 0x49bf24
-extern int      g_bMusicPaused;             // 0x49bf2c
-extern MMRESULT g_mmrMusic;                 // 0x49bf38  last MIDI error
-extern DWORD    g_dwProgressBytes;          // 0x49bb08
-extern int      g_nEmptyBuffers;            // 0x49bed4
+extern int      g_nMusicLevel;             // 0x455ca8  0-100, 0 = music off
+extern bool     g_bMusicPlaying;            // 0x49e1a4
+extern int      g_bMusicPaused;             // 0x49e1ac
+extern MMRESULT g_mmrMusic;                 // 0x49e1b8  last MIDI error
+extern DWORD    g_dwProgressBytes;          // 0x49dd88
+extern int      g_nEmptyBuffers;            // 0x49e154
 
-int     CountFiles(LPCSTR pattern);                             // 0x419170
-bool    NthFile(LPCSTR pattern, int i, char* name);             // 0x4191d0
-bool    RandomFile(LPCSTR pattern, char* name);                 // 0x419280
+int     CountFiles(LPCSTR pattern);                             // 0x419930
+bool    NthFile(LPCSTR pattern, int i, char* name);             // 0x419990
+bool    RandomFile(LPCSTR pattern, char* name);                 // 0x419a40
 
 #endif

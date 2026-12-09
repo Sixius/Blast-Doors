@@ -1,4 +1,4 @@
-"""Find every function start in the game code of Blast.exe 2.01 (0x401000-0x43bd30).
+"""Find every function start in the game code of Blast.exe 2.03 (0x401000-0x43bd30).
 
 Ghidra misses functions that are only reached through vtables, static initializers or
 tables. This combines:

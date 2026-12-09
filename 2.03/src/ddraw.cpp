@@ -1,4 +1,4 @@
-// ddraw.cpp - the DirectDraw environment, bitmap loading and sprites (original 0x419f30-0x41b96f).
+// ddraw.cpp - the DirectDraw environment, bitmap loading and sprites (original 0x41a6e0-0x41c10f).
 //
 // 2.01 keeps every picture in an 8-bit system-memory DirectDraw surface and draws with Blt; a
 // Sprite names a rectangle of such a surface. In full screen the game flips a primary chain; in
@@ -7,23 +7,23 @@
 #include "blast.h"
 #include <string.h>
 
-IDirectDraw2*        g_lpDD;                // 0x49bfb4
-IDirectDrawSurface*  g_lpDDSPrimary;        // 0x49bfb8
-IDirectDrawClipper*  g_lpDDClipper;         // 0x49bfbc
-DDSURFACEDESC        g_ddsdPrimary;         // 0x49bf48
-IDirectDrawSurface*  g_lpDDSBack;           // 0x49e3ec
-IDirectDrawSurface*  g_lpDDSBlend;          // 0x49e488
-BITMAPINFO*          g_lpScreenBmi;         // 0x49bfc4
-BYTE*                g_pLockBits;           // 0x49bfec
-int                  g_nLockPitch;          // 0x49bff0
-int g_nRedShift, g_nRedLevels;              // 0x49bfe8, 0x49bfe0
-int g_nGreenShift, g_nGreenLevels;          // 0x49bfe4, 0x49bff4
-int g_nBlueShift, g_nBlueLevels;            // 0x49bfdc, 0x49bfd8
+IDirectDraw2*        g_lpDD;                // 0x49e234
+IDirectDrawSurface*  g_lpDDSPrimary;        // 0x49e238
+IDirectDrawClipper*  g_lpDDClipper;         // 0x49e23c
+DDSURFACEDESC        g_ddsdPrimary;         // 0x49e1c8
+IDirectDrawSurface*  g_lpDDSBack;           // 0x4a09d4
+IDirectDrawSurface*  g_lpDDSBlend;          // 0x4a0a70
+BITMAPINFO*          g_lpScreenBmi;         // 0x49e244
+BYTE*                g_pLockBits;           // 0x49e26c
+int                  g_nLockPitch;          // 0x49e270
+int g_nRedShift, g_nRedLevels;              // 0x49e268, 0x49e260
+int g_nGreenShift, g_nGreenLevels;          // 0x49e264, 0x49e274
+int g_nBlueShift, g_nBlueLevels;            // 0x49e25c, 0x49e258
 
-static const GUID s_IID_IDirectDraw2 =      // 0x44c618
+static const GUID s_IID_IDirectDraw2 =      // 0x44d688
     { 0xB3A6F3E0, 0x2B43, 0x11CF, { 0xA2, 0xDE, 0x00, 0xAA, 0x00, 0xB9, 0x33, 0x56 } };
 
-// 0x419f30
+// 0x41a6e0
 bool InitDirectDraw(void)
 {
     IDirectDraw* lpDD1;
@@ -33,7 +33,7 @@ bool InitDirectDraw(void)
     return lpDD1->QueryInterface(s_IID_IDirectDraw2, (void**)&g_lpDD) == DD_OK;
 }
 
-// 0x419f70
+// 0x41a720
 void FreeDirectDraw(void)
 {
     if (g_lpDD != NULL) {
@@ -47,7 +47,7 @@ void FreeDirectDraw(void)
     FreePaletteTables();
 }
 
-// 0x419fb0
+// 0x41a760
 bool InitDDEnvironment(void)
 {
     if (!g_bFullScreen) {
@@ -80,7 +80,7 @@ bool InitDDEnvironment(void)
     return true;
 }
 
-// 0x41a080  after DDERR_SURFACELOST
+// 0x41a830  after DDERR_SURFACELOST
 void RestorePrimarySurface(void)
 {
     Trace("RestorePrimarySurface");
@@ -89,7 +89,7 @@ void RestorePrimarySurface(void)
     g_lpDDSPrimary->SetPalette(g_lpDDPalette);
 }
 
-// 0x41a0c0
+// 0x41a870
 // For a 16-bit back buffer: where each channel sits and how many levels it has. Used when a
 // bitmap is loaded into such a surface. (The game's own surfaces are always 8-bit.)
 void ReadPixelFormat(void)
@@ -126,7 +126,7 @@ void ReadPixelFormat(void)
     g_nBlueLevels = (b >> g_nBlueShift) + 1;
 }
 
-// 0x41a190
+// 0x41a940
 bool CreatePrimarySurface(void)
 {
     DDSURFACEDESC ddsd;
@@ -174,7 +174,7 @@ bool CreatePrimarySurface(void)
     return true;
 }
 
-// 0x41a380
+// 0x41ab30
 // An 8-bit palettised system-memory surface with colour key 0.
 HRESULT CreateOffscreen(IDirectDrawSurface** pp, int w, int h)
 {
@@ -205,7 +205,7 @@ HRESULT CreateOffscreen(IDirectDrawSurface** pp, int w, int h)
     return hr;
 }
 
-// 0x41a430
+// 0x41abe0
 HRESULT LockSurface(IDirectDrawSurface* s, DDSURFACEDESC* d)
 {
     memset(d, 0, sizeof *d);
@@ -218,7 +218,7 @@ HRESULT LockSurface(IDirectDrawSurface* s, DDSURFACEDESC* d)
     return LockRect(s, d, rc);
 }
 
-// 0x41a4a0
+// 0x41ac50
 HRESULT LockRect(IDirectDrawSurface* s, DDSURFACEDESC* d, RECT rc)
 {
     memset(d, 0, sizeof *d);
@@ -226,13 +226,13 @@ HRESULT LockRect(IDirectDrawSurface* s, DDSURFACEDESC* d, RECT rc)
     return s->Lock(&rc, d, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL);
 }
 
-// 0x41a4d0 (static initialiser; 0x41a520 is its empty destructor, registered with atexit)
-RECT g_rcClip = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };     // 0x49bfc8
+// 0x41ac80 (static initialiser: 0x41ac90 sets it, 0x41acc0 registers the empty destructor 0x414600 with atexit)
+RECT g_rcClip = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };     // 0x49e248
 
 // ---------------------------------------------------------------------------
 // Sprite
 
-// 0x41a530
+// 0x41acd0
 Sprite::Sprite(IDirectDrawSurface** s, int x_, int y_, int w_, int h_)
 {
     surface = s;
@@ -243,7 +243,7 @@ Sprite::Sprite(IDirectDrawSurface** s, int x_, int y_, int w_, int h_)
     key = 5;
 }
 
-// 0x41a570
+// 0x41ad10
 // QUIRK: clipped only against the right and bottom of g_rcClip; the left and top are taken as 0.
 HRESULT Sprite::Draw(IDirectDrawSurface* dst, int dx, int dy)
 {
@@ -267,7 +267,7 @@ HRESULT Sprite::Draw(IDirectDrawSurface* dst, int dx, int dy)
     return dst->Blt(&rd, *surface, &rs, DDBLT_WAIT | DDBLT_ASYNC, NULL);
 }
 
-// 0x41a670
+// 0x41ae10
 HRESULT Sprite::DrawStretch(IDirectDrawSurface* dst, RECT rc)
 {
     if (*surface == NULL)
@@ -278,7 +278,7 @@ HRESULT Sprite::DrawStretch(IDirectDrawSurface* dst, RECT rc)
     return dst->Blt(&rc, *surface, &rs, DDBLT_WAIT | DDBLT_ASYNC, NULL);
 }
 
-// 0x41a6f0
+// 0x41ae90
 HRESULT Sprite::DrawSized(IDirectDrawSurface* dst, int dx, int dy, int dw, int dh)
 {
     if (*surface == NULL)
@@ -290,7 +290,7 @@ HRESULT Sprite::DrawSized(IDirectDrawSurface* dst, int dx, int dy, int dw, int d
     return dst->Blt(&rd, *surface, &rs, DDBLT_WAIT | DDBLT_ASYNC, NULL);
 }
 
-// 0x41a7d0
+// 0x41af70
 // Any rectangle of the sprite's surface (not relative to the sprite) to (dx, dy).
 HRESULT Sprite::DrawPart(IDirectDrawSurface* dst, RECT src, int dx, int dy)
 {
@@ -302,7 +302,7 @@ HRESULT Sprite::DrawPart(IDirectDrawSurface* dst, RECT src, int dx, int dy)
     return dst->Blt(&rd, *surface, &src, DDBLT_WAIT | DDBLT_ASYNC, NULL);
 }
 
-// 0x41a870
+// 0x41b010
 HRESULT Sprite::DrawKeyed(IDirectDrawSurface* dst, int dx, int dy)
 {
     if (*surface == NULL)
@@ -330,7 +330,7 @@ HRESULT Sprite::DrawKeyed(IDirectDrawSurface* dst, int dx, int dy)
     return dst->Blt(&rd, *surface, &rs, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE | DDBLT_ASYNC, &fx);
 }
 
-// 0x41a9b0  (not clipped)
+// 0x41b150  (not clipped)
 HRESULT Sprite::DrawKeyedCentred(IDirectDrawSurface* dst, int cx, int cy)
 {
     if (*surface == NULL)
@@ -349,16 +349,16 @@ HRESULT Sprite::DrawKeyedCentred(IDirectDrawSurface* dst, int cx, int cy)
     return dst->Blt(&rd, *surface, &rs, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE | DDBLT_ASYNC, &fx);
 }
 
-// 0x41aa90
+// 0x41b230
 HRESULT Sprite::DrawTranslucent(IDirectDrawSurface* dst, int dx, int dy)
 {
     return DrawTranslucentImpl(dst, dx, dy, 0);
 }
 
-// 0x41aab0
+// 0x41b250
 // Mixes the sprite into what is already at (dx, dy) through the blend table: the rectangle is
 // copied to the scratch surface, blended there, and copied back. Rows above firstRow are left
-// alone: Panel::Animate (0x404cb0) uses this to blend a panel in and out.
+// alone: Panel::Animate (0x405390) uses this to blend a panel in and out.
 HRESULT Sprite::DrawTranslucentImpl(IDirectDrawSurface* dst, int dx, int dy, int firstRow)
 {
     if (*surface == NULL)
@@ -392,7 +392,7 @@ HRESULT Sprite::DrawTranslucentImpl(IDirectDrawSurface* dst, int dx, int dy, int
     return DD_OK;
 }
 
-// 0x41acb0
+// 0x41b450
 // Copies the sprite to (dx, dy) of dst with colours 2, 7 and 0xf7 rotated (2->7, 7->0xf7,
 // 0xf7->2). Not clipped and not keyed.
 HRESULT Sprite::DrawSwapped(IDirectDrawSurface* dst, int dx, int dy)
@@ -435,30 +435,30 @@ HRESULT Sprite::DrawSwapped(IDirectDrawSurface* dst, int dx, int dy)
 // ---------------------------------------------------------------------------
 // Bitmap files
 
-// 0x41ae50
+// 0x41b5f0
 IDirectDrawSurface* LoadBitmapFile(LPCSTR name)
 {
     return LoadBitmapSurface(name, NULL, 0);
 }
 
-// 0x41ae70
+// 0x41b610
 IDirectDrawSurface* LoadBitmapIdentity(LPCSTR name, int identity)
 {
     return LoadBitmapSurface(name, NULL, identity);
 }
 
-// 0x41ae90
+// 0x41b630
 IDirectDrawSurface* LoadBitmapInto(LPCSTR name, IDirectDrawSurface* s)
 {
     return LoadBitmapSurface(name, s, 0);
 }
 
-static void Blit8To8(const BYTE* pal, const BYTE* bits, int w, int h, char identity);   // 0x41b1e0
-static void Blit24To8(const BYTE* bits, int w, int h);                                 // 0x41b2a0
-static void Blit8To16(const DWORD* pal, const BYTE* bits, int w, int h);               // 0x41b370
-static void Blit24To16(const BYTE* bits, int w, int h);                                // 0x41b490
+static void Blit8To8(const BYTE* pal, const BYTE* bits, int w, int h, char identity);   // 0x41b980
+static void Blit24To8(const BYTE* bits, int w, int h);                                 // 0x41ba40
+static void Blit8To16(const DWORD* pal, const BYTE* bits, int w, int h);               // 0x41bb10
+static void Blit24To16(const BYTE* bits, int w, int h);                                // 0x41bc30
 
-// 0x41aeb0
+// 0x41b650
 // Reads an 8- or 24-bit .bmp (Windows or OS/2 header) into s, or into a new surface of its size.
 // 8-bit pictures are mapped to the game palette by nearest colour, unless identity is set.
 IDirectDrawSurface* LoadBitmapSurface(LPCSTR name, IDirectDrawSurface* s, int identity)
@@ -534,7 +534,7 @@ IDirectDrawSurface* LoadBitmapSurface(LPCSTR name, IDirectDrawSurface* s, int id
     return s;
 }
 
-// 0x41b1e0
+// 0x41b980
 static void Blit8To8(const BYTE* pal, const BYTE* bits, int w, int h, char identity)
 {
     BYTE map[256];
@@ -554,7 +554,7 @@ static void Blit8To8(const BYTE* pal, const BYTE* bits, int w, int h, char ident
     }
 }
 
-// 0x41b2a0
+// 0x41ba40
 static void Blit24To8(const BYTE* bits, int w, int h)
 {
     BYTE* dst = g_pLockBits;
@@ -567,7 +567,7 @@ static void Blit24To8(const BYTE* bits, int w, int h)
     }
 }
 
-// 0x41b370
+// 0x41bb10
 static void Blit8To16(const DWORD* pal, const BYTE* bits, int w, int h)
 {
     WORD map[256];
@@ -587,7 +587,7 @@ static void Blit8To16(const DWORD* pal, const BYTE* bits, int w, int h)
     }
 }
 
-// 0x41b490
+// 0x41bc30
 static void Blit24To16(const BYTE* bits, int w, int h)
 {
     WORD* dst = (WORD*)g_pLockBits;

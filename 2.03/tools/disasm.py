@@ -1,4 +1,4 @@
-"""Disassemble Blast.exe 2.01 by virtual address (needs capstone: pip install capstone, or set BD_PYLIB to a folder holding it).
+"""Disassemble Blast.exe 2.03 by virtual address (needs capstone: pip install capstone, or set BD_PYLIB to a folder holding it).
 
 Usage: python disasm.py ADDR [END|+N]     from ADDR to END (or N bytes; default: to the next RET)
        python disasm.py ADDR -g PATTERN   only lines matching PATTERN, with 3 lines before them

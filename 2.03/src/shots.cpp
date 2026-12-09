@@ -1,5 +1,5 @@
 // shots.cpp - the shot list, flight, the edge of the map, screen positions, and the craters
-// (original 0x405e40-0x4071cf). See shots.h.
+// (original 0x4065b0-0x40793f). See shots.h.
 //
 // Craters are made in two passes over the cells a blast covers (BlastArea): a plan pass when the
 // shot lands works out each cell's newHeight, and the burst pass copies it into height (and
@@ -9,20 +9,20 @@
 #include "blast.h"
 #include "sound.h"
 
-Shot*    g_pShot[NUM_SHOTS];            // 0x4593a8
-int      g_nShots;                      // 0x459538
-BlastLog g_Blasts[NUM_BLASTS];          // 0x459540
-int      g_nBlasts;                     // 0x45a800
-int      g_nGameSpeed = 1;              // 0x450400
+Shot*    g_pShot[NUM_SHOTS];            // 0x45b628
+int      g_nShots;                      // 0x45b7b8
+BlastLog g_Blasts[NUM_BLASTS];          // 0x45b7c0
+int      g_nBlasts;                     // 0x45ca80
+int      g_nGameSpeed = 1;              // 0x452460
 
 // What the cell callbacks of BlastArea work with.
-static int s_nAreaOwner;                // 0x45a804  set, never read
-static int s_nAreaRadius;               // 0x45a808  the weapon's radius
-static int s_nAreaBase;                 // 0x45a80c  the blast's height in cells
+static int s_nAreaOwner;                // 0x45ca84  set, never read
+static int s_nAreaRadius;               // 0x45ca88  the weapon's radius
+static int s_nAreaBase;                 // 0x45ca8c  the blast's height in cells
 
-static const char s_szBuildDamage[] = "Build Damage";          // 0x4503f0
+static const char s_szBuildDamage[] = "Build Damage";          // 0x452450
 
-// 0x405e40  a blast where o is (mines, crates); it does not fly
+// 0x4065b0  a blast where o is (mines, crates); it does not fly
 Shot::Shot(Object* o, int nWeapon, int nOwner)
 {
     owner = nOwner;
@@ -40,7 +40,7 @@ Shot::Shot(Object* o, int nWeapon, int nOwner)
     age = 0;
 }
 
-// 0x405ee0  QUIRK: every Shot leaves the list when it is destroyed, the copies on the stack too
+// 0x406650  QUIRK: every Shot leaves the list when it is destroyed, the copies on the stack too
 // (LaunchShot's and DrawTrail's), which are never in it and find nothing.
 Shot::~Shot()
 {
@@ -54,7 +54,7 @@ Shot::~Shot()
     }
 }
 
-// 0x405f20  out of t's barrel
+// 0x406690  out of t's barrel
 void Shot::LaunchFrom(Tank* t, int power, int tilt, int angle)
 {
     owner = t->index;
@@ -73,7 +73,7 @@ void Shot::LaunchFrom(Tank* t, int power, int tilt, int angle)
     age = 0;
 }
 
-// 0x406010  QUIRK: with the list full the shot is neither added nor freed.
+// 0x406780  QUIRK: with the list full the shot is neither added nor freed.
 void AddShot(Shot* s)
 {
     int i;
@@ -87,7 +87,7 @@ void AddShot(Shot* s)
     }
 }
 
-// 0x406070  QUIRK: forgets the shots without freeing them.
+// 0x4067e0  QUIRK: forgets the shots without freeing them.
 void ClearShots(void)
 {
     for (int i = 0; i < NUM_SHOTS; i++)
@@ -95,14 +95,14 @@ void ClearShots(void)
     g_nShots = 0;
 }
 
-// 0x406090
+// 0x406800
 void DrawShots(void)
 {
     for (int i = 0; i < NUM_SHOTS; i++)
         DrawShot(g_pShot[i]);
 }
 
-// 0x4060b0  is another napalm shot in the list? (only the last one to burst burns the tanks)
+// 0x406820  is another napalm shot in the list? (only the last one to burst burns the tanks)
 bool OtherNapalm(Shot* s)
 {
     for (int i = 0; i < NUM_SHOTS; i++) {
@@ -113,7 +113,7 @@ bool OtherNapalm(Shot* s)
     return false;
 }
 
-// 0x4060f0  one step of flight. True while it flies on (or is gone); false when it has hit the
+// 0x406860  one step of flight. True while it flies on (or is gone); false when it has hit the
 // ground, or a rock edge, and lands where it is.
 bool StepShot(Shot* s)
 {
@@ -170,7 +170,7 @@ bool StepShot(Shot* s)
     return false;                               // a Peace weapon bursts at the top of its flight
 }
 
-// 0x406330  a rock edge. The Mark I Decoy (0x24) and the two jumpers (0x22 Wobble Hopper, 0x23
+// 0x406aa0  a rock edge. The Mark I Decoy (0x24) and the two jumpers (0x22 Wobble Hopper, 0x23
 // Rocket Jumper) stop moving across and fly on (down); a jumper's tank loses half of each stat.
 // Anything else lands against the rock (false).
 bool HitWall(Shot* s)
@@ -193,7 +193,7 @@ bool HitWall(Shot* s)
     return false;
 }
 
-// 0x4063d0  off the round wall, about the middle of the map (0x4f6, 0x4f6)
+// 0x406b40  off the round wall, about the middle of the map (0x4f6, 0x4f6)
 void BounceShot(Shot* s)
 {
     int vy = s->vel.y;
@@ -220,7 +220,7 @@ void BounceShot(Shot* s)
     s->vel.y = vy - q;
 }
 
-// 0x4064a0  to the opposite side, keeping the place within the cell
+// 0x406c10  to the opposite side, keeping the place within the cell
 int WrapShot(Shot* s)
 {
     int y = s->pos.y;
@@ -229,7 +229,7 @@ int WrapShot(Shot* s)
     return y / CELL_UNITS;
 }
 
-// 0x406510  a world point in the battle view
+// 0x406c80  a world point in the battle view
 void WorldToScreen(int x, int y, int z, POINT* out)
 {
     int a = y / 5 - 0xfe;
@@ -239,7 +239,7 @@ void WorldToScreen(int x, int y, int z, POINT* out)
              z * g_nTiltZ / 0x5000 + g_nHorizonY;
 }
 
-// 0x4065b0  and its depth-buffer value
+// 0x406d20  and its depth-buffer value
 void WorldToScreenDepth(int x, int y, int z, POINT* out, int* depth)
 {
     int a = y / 5 - 0xfe;
@@ -250,7 +250,7 @@ void WorldToScreenDepth(int x, int y, int z, POINT* out, int* depth)
     out->y = (r * g_nTiltCos >> 10) - z * g_nTiltZ / 0x5000 + g_nHorizonY;
 }
 
-// 0x406670  out[0], out[1] the point; out[2] the row of the ground under it (the trail's shadow)
+// 0x406de0  out[0], out[1] the point; out[2] the row of the ground under it (the trail's shadow)
 void WorldToScreenGround(int x, int y, int z, int* out)
 {
     int a = y / 5 - 0xfe;
@@ -261,13 +261,13 @@ void WorldToScreenGround(int x, int y, int z, int* out)
     out[2] = row - CellAt(x, y).drawHeight;
 }
 
-// 0x406790
+// 0x406f00
 void ClearBlastLog(void)
 {
     g_nBlasts = 0;
 }
 
-// 0x4067a0  QUIRK: there is no check against NUM_BLASTS.
+// 0x406f10  QUIRK: there is no check against NUM_BLASTS.
 void LogBlast(Shot* s)
 {
     Weapon* w = g_pWeapon[s->weapon];
@@ -282,7 +282,7 @@ void LogBlast(Shot* s)
     g_nBattleDirty |= 0x80;
 }
 
-// 0x406850  calls fn for each cell under a ball of radius r round (x, y) (world units / 5;
+// 0x406fc0  calls fn for each cell under a ball of radius r round (x, y) (world units / 5;
 // 4 of them a cell), with the ball's height over it, 1..r.
 void BlastArea(int x, int y, int r, CellFn fn)
 {
@@ -315,7 +315,7 @@ void BlastArea(int x, int y, int r, CellFn fn)
     }
 }
 
-// 0x406a10  plan a crater: lower newHeight to the bottom of the ball, by at most 2a
+// 0x407180  plan a crater: lower newHeight to the bottom of the ball, by at most 2a
 static void PlanCrater(Cell* c, int a)
 {
     int h = c->newHeight;
@@ -334,7 +334,7 @@ static void PlanCrater(Cell* c, int a)
     SetHeight(&c->newHeight, h);
 }
 
-// 0x406a80  make it: the cells the ball reaches take their planned height and are scorched
+// 0x4071f0  make it: the cells the ball reaches take their planned height and are scorched
 // (more often near the middle), or turn to water at height 0
 static void MakeCrater(Cell* c, int a)
 {
@@ -351,7 +351,7 @@ static void MakeCrater(Cell* c, int a)
     }
 }
 
-// 0x406af0  an EMP: scorches without digging, and leaves towns, roads, strips and peaks alone
+// 0x407260  an EMP: scorches without digging, and leaves towns, roads, strips and peaks alone
 static void EmpCell(Cell* c, int a)
 {
     int r = s_nAreaRadius;
@@ -366,7 +366,7 @@ static void EmpCell(Cell* c, int a)
     }
 }
 
-// 0x406b70  plan a mound: raise newHeight to the top of the ball, by 2a under it
+// 0x4072e0  plan a mound: raise newHeight to the top of the ball, by 2a under it
 static void PlanMound(Cell* c, int a)
 {
     int h = c->newHeight;
@@ -377,7 +377,7 @@ static void PlanMound(Cell* c, int a)
     SetHeight(&c->newHeight, h);
 }
 
-// 0x406bc0
+// 0x407330
 static void MakeMound(Cell* c, int a)
 {
     c->height = c->newHeight;
@@ -385,7 +385,7 @@ static void MakeMound(Cell* c, int a)
     c->drawHeight = (BYTE)((int)(g_nTiltZ * c->newHeight) >> 10);
 }
 
-// 0x406bf0  a blast lands: log it and plan its crater
+// 0x407360  a blast lands: log it and plan its crater
 void PlanBlast(Shot* s)
 {
     LogBlast(s);
@@ -396,7 +396,7 @@ void PlanBlast(Shot* s)
     BlastArea(x / 5, y / 5, s_nAreaRadius, PlanCrater);
 }
 
-// 0x406c80
+// 0x4073f0
 void EmpBlast(Shot* s)
 {
     int x = s->pos.x, y = s->pos.y;
@@ -406,7 +406,7 @@ void EmpBlast(Shot* s)
     BlastArea(x / 5, y / 5, s_nAreaRadius, EmpCell);
 }
 
-// 0x406d00  the blast bursts
+// 0x407470  the blast bursts
 void CraterBlast(Shot* s)
 {
     int x = s->pos.x, y = s->pos.y;
@@ -416,7 +416,7 @@ void CraterBlast(Shot* s)
     BlastArea(x / 5, y / 5, s_nAreaRadius, MakeCrater);
 }
 
-// 0x406d80  QUIRK: earth is logged here and in PlanMoundBlast, so it adds radiation twice and
+// 0x4074f0  QUIRK: earth is logged here and in PlanMoundBlast, so it adds radiation twice and
 // a joining player raises its mound twice.
 void MoundBlast(Shot* s)
 {
@@ -428,7 +428,7 @@ void MoundBlast(Shot* s)
     BlastArea(x / 5, y / 5, s_nAreaRadius, MakeMound);
 }
 
-// 0x406e10  earth lands: from the shot or the ground under it, whichever is higher
+// 0x407580  earth lands: from the shot or the ground under it, whichever is higher
 void PlanMoundBlast(Shot* s)
 {
     LogBlast(s);
@@ -442,7 +442,7 @@ void PlanMoundBlast(Shot* s)
     BlastArea(x / 5, y / 5, s_nAreaRadius, PlanMound);
 }
 
-// 0x406ef0  a landmine lands: it becomes a Mine object
+// 0x407660  a landmine lands: it becomes a Mine object
 void MakeMine(Shot* s)
 {
     int x = s->pos.x, y = s->pos.y;
@@ -451,7 +451,7 @@ void MakeMine(Shot* s)
     g_nBattleDirty |= DIRTY_TANKS;
 }
 
-// 0x406fb0  a mine is hit: a blast of its weapon where it lies
+// 0x407720  a mine is hit: a blast of its weapon where it lies
 void MineBlast(Mine* m)
 {
     Shot* s = new Shot(m, m->weapon, m->owner);
@@ -461,7 +461,7 @@ void MineBlast(Mine* m)
     PlanBlast(s);
 }
 
-// 0x407030  PlanCrater and MakeCrater in one
+// 0x4077a0  PlanCrater and MakeCrater in one
 static void ReplayCrater(Cell* c, int a)
 {
     int h = c->newHeight;
@@ -488,7 +488,7 @@ static void ReplayCrater(Cell* c, int a)
         c->type = CT_WATER;
 }
 
-// 0x4070e0  PlanMound and MakeMound in one. QUIRK: unlike PlanMound it can lower a cell (to
+// 0x407850  PlanMound and MakeMound in one. QUIRK: unlike PlanMound it can lower a cell (to
 // the top of the ball) when the cell is already higher.
 static void ReplayMound(Cell* c, int a)
 {
@@ -502,7 +502,7 @@ static void ReplayMound(Cell* c, int a)
     c->type = CT_LAND;
 }
 
-// 0x407140  the log again, for a player who joins a network game (after BuildDamage)
+// 0x4078b0  the log again, for a player who joins a network game (after BuildDamage)
 void ReplayDamage(void)
 {
     Trace(s_szBuildDamage);

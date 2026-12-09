@@ -1,51 +1,51 @@
 // palette.cpp - the game palette, its shade and blend tables, and the GDI brushes and pens
-// (original 0x41b5b0-0x41c21f; the brush and pen globals are static initialisers).
+// (original 0x41bd50-0x41c9bf; the brush and pen globals are static initialisers).
 
 #include "blast.h"
 #include <string.h>
 
-HPALETTE             g_hPalette;            // 0x49c038
-IDirectDrawPalette*  g_lpDDPalette;         // 0x49c01c
-PALETTEENTRY         g_Palette[256];        // 0x49c048
-BYTE*                g_pShadeTable;         // 0x49c458
-BYTE*                g_pBlendTable;         // 0x49c454
+HPALETTE             g_hPalette;            // 0x49e2b8
+IDirectDrawPalette*  g_lpDDPalette;         // 0x49e29c
+PALETTEENTRY         g_Palette[256];        // 0x49e2c8
+BYTE*                g_pShadeTable;         // 0x49e6d8
+BYTE*                g_pBlendTable;         // 0x49e6d4
 
-// 0x453da0  colours of the brushes and pens below
-COLORREF        g_crBlack     = PALETTEINDEX(0);        // 0x453da0  (also used by the widgets)
-COLORREF        g_crWhite     = RGB(255, 255, 255);     // 0x453da4
-COLORREF        g_crGrey      = PALETTEINDEX(7);        // 0x453da8
-static COLORREF s_crDarkGreen = RGB(0, 128, 0);         // 0x453dac
-static COLORREF s_crGreen     = RGB(0, 255, 0);         // 0x453db0
-static COLORREF s_crRed       = RGB(255, 0, 0);         // 0x453db4
-static COLORREF s_crOrange    = RGB(255, 128, 0);       // 0x453db8
-COLORREF        g_crYellow    = RGB(255, 255, 0);       // 0x453dbc
-COLORREF g_crGreen2           = RGB(0, 255, 0);         // 0x453dc0
-COLORREF        g_crBlue      = RGB(0, 0, 255);         // 0x453dc4
-static COLORREF s_crCyan      = RGB(0, 255, 255);       // 0x453dc8
+// 0x455e00  colours of the brushes and pens below
+COLORREF        g_crBlack     = PALETTEINDEX(0);        // 0x455e00  (also used by the widgets)
+COLORREF        g_crWhite     = RGB(255, 255, 255);     // 0x455e04
+COLORREF        g_crGrey      = PALETTEINDEX(7);        // 0x455e08
+static COLORREF s_crDarkGreen = RGB(0, 128, 0);         // 0x455e0c
+static COLORREF s_crGreen     = RGB(0, 255, 0);         // 0x455e10
+static COLORREF s_crRed       = RGB(255, 0, 0);         // 0x455e14
+static COLORREF s_crOrange    = RGB(255, 128, 0);       // 0x455e18
+COLORREF        g_crYellow    = RGB(255, 255, 0);       // 0x455e1c
+COLORREF g_crGreen2           = RGB(0, 255, 0);         // 0x455e20
+COLORREF        g_crBlue      = RGB(0, 0, 255);         // 0x455e24
+static COLORREF s_crCyan      = RGB(0, 255, 255);       // 0x455e28
 
-// Static initialisers 0x41b5b0-0x41b940, in this order.
-HBRUSH g_hbrBlack      = CreateSolidBrush(g_crBlack);      // 0x49c030
-HBRUSH g_hbrWhite      = CreateSolidBrush(g_crWhite);      // 0x49c000
-HBRUSH g_hbrGrey       = CreateSolidBrush(g_crGrey);       // 0x49bffc
-HBRUSH g_hbrDarkGreen  = CreateSolidBrush(s_crDarkGreen);  // 0x49c450
-HBRUSH g_hbrGreen      = CreateSolidBrush(s_crGreen);      // 0x49bff8
-HBRUSH g_hbrRed        = CreateSolidBrush(s_crRed);        // 0x49c010
-HBRUSH g_hbrOrange     = CreateSolidBrush(s_crOrange);     // 0x49c020
-HBRUSH g_hbrYellow     = CreateSolidBrush(g_crYellow);     // 0x49c02c
-HBRUSH g_hbrGreen2     = CreateSolidBrush(g_crGreen2);     // 0x49c014
-HBRUSH g_hbrBlue       = CreateSolidBrush(g_crBlue);       // 0x49c03c
-HBRUSH g_hbrCyan       = CreateSolidBrush(s_crCyan);       // 0x49c040
-HPEN   g_hpenBlack1     = CreatePen(PS_SOLID, 1, g_crBlack);     // 0x49c448
-HPEN   g_hpenBlack2     = CreatePen(PS_SOLID, 2, g_crBlack);     // 0x49c44c
-HPEN   g_hpenRed1       = CreatePen(PS_SOLID, 1, s_crRed);       // 0x49c018
-HPEN   g_hpenGrey1      = CreatePen(PS_SOLID, 1, g_crGrey);      // 0x49c004
-HPEN   g_hpenGrey2      = CreatePen(PS_SOLID, 2, g_crGrey);      // 0x49c008
-HPEN   g_hpenGrey3      = CreatePen(PS_SOLID, 3, g_crGrey);      // 0x49c00c
-HPEN   g_hpenDarkGreen1 = CreatePen(PS_SOLID, 1, s_crDarkGreen); // 0x49c034
-HPEN   g_hpenGreen1     = CreatePen(PS_SOLID, 1, s_crGreen);     // 0x49c024
-HPEN   g_hpenGreen3     = CreatePen(PS_SOLID, 3, s_crGreen);     // 0x49c028
+// Static initialisers 0x41bd50-0x41c0f0, in this order.
+HBRUSH g_hbrBlack      = CreateSolidBrush(g_crBlack);      // 0x49e2b0
+HBRUSH g_hbrWhite      = CreateSolidBrush(g_crWhite);      // 0x49e280
+HBRUSH g_hbrGrey       = CreateSolidBrush(g_crGrey);       // 0x49e27c
+HBRUSH g_hbrDarkGreen  = CreateSolidBrush(s_crDarkGreen);  // 0x49e6d0
+HBRUSH g_hbrGreen      = CreateSolidBrush(s_crGreen);      // 0x49e278
+HBRUSH g_hbrRed        = CreateSolidBrush(s_crRed);        // 0x49e290
+HBRUSH g_hbrOrange     = CreateSolidBrush(s_crOrange);     // 0x49e2a0
+HBRUSH g_hbrYellow     = CreateSolidBrush(g_crYellow);     // 0x49e2ac
+HBRUSH g_hbrGreen2     = CreateSolidBrush(g_crGreen2);     // 0x49e294
+HBRUSH g_hbrBlue       = CreateSolidBrush(g_crBlue);       // 0x49e2bc
+HBRUSH g_hbrCyan       = CreateSolidBrush(s_crCyan);       // 0x49e2c0
+HPEN   g_hpenBlack1     = CreatePen(PS_SOLID, 1, g_crBlack);     // 0x49e6c8
+HPEN   g_hpenBlack2     = CreatePen(PS_SOLID, 2, g_crBlack);     // 0x49e6cc
+HPEN   g_hpenRed1       = CreatePen(PS_SOLID, 1, s_crRed);       // 0x49e298
+HPEN   g_hpenGrey1      = CreatePen(PS_SOLID, 1, g_crGrey);      // 0x49e284
+HPEN   g_hpenGrey2      = CreatePen(PS_SOLID, 2, g_crGrey);      // 0x49e288
+HPEN   g_hpenGrey3      = CreatePen(PS_SOLID, 3, g_crGrey);      // 0x49e28c
+HPEN   g_hpenDarkGreen1 = CreatePen(PS_SOLID, 1, s_crDarkGreen); // 0x49e2b4
+HPEN   g_hpenGreen1     = CreatePen(PS_SOLID, 1, s_crGreen);     // 0x49e2a4
+HPEN   g_hpenGreen3     = CreatePen(PS_SOLID, 3, s_crGreen);     // 0x49e2a8
 
-// 0x41b970
+// 0x41c110
 bool LoadGamePalette(void)
 {
     if (!CreateGamePalette("BLASTCOLORS"))
@@ -62,7 +62,7 @@ bool LoadGamePalette(void)
     return true;
 }
 
-// 0x41b9d0
+// 0x41c170
 void SelectGamePalette(void)
 {
     if (g_lpDDSPrimary == NULL)
@@ -75,7 +75,7 @@ void SelectGamePalette(void)
     g_lpDDSPrimary->SetPalette(g_lpDDPalette);
 }
 
-// 0x41ba30
+// 0x41c1d0
 void FreePaletteTables(void)
 {
     if (g_pShadeTable != NULL) {
@@ -89,7 +89,7 @@ void FreePaletteTables(void)
     }
 }
 
-// 0x41ba70
+// 0x41c210
 // A malloc'd copy of a PALETTE resource. QUIRK: *size is set before the copy can fail.
 BYTE* LoadPaletteResource(LPCSTR name, DWORD* size)
 {
@@ -112,7 +112,7 @@ BYTE* LoadPaletteResource(LPCSTR name, DWORD* size)
     return copy;
 }
 
-// 0x41baf0
+// 0x41c290
 // Builds the logical palette from a RIFF .pal resource: the 20 Windows static colours stay,
 // the 236 others are the game's (marked PC_RESERVED where they duplicate a static colour).
 bool CreateGamePalette(LPCSTR name)
@@ -182,13 +182,13 @@ bool CreateGamePalette(LPCSTR name)
     return hr == DD_OK;
 }
 
-// 0x41bca0
+// 0x41c440
 int NearestColorRef(COLORREF c)
 {
     return NearestColor(c & 0xff, (c >> 8) & 0xff, (c >> 16) & 0xff);
 }
 
-// 0x41bcd0  index of the closest palette colour; an exact match ends the search
+// 0x41c470  index of the closest palette colour; an exact match ends the search
 int NearestColor(int r, int g, int b)
 {
     int best = 0x30000;
@@ -208,7 +208,7 @@ int NearestColor(int r, int g, int b)
     return found;
 }
 
-// 0x41bd40
+// 0x41c4e0
 // table[level * 256 + colour]: levels 0-15 fade the colour to black, 16-31 towards white.
 void BuildShadeTable(void)
 {
@@ -237,7 +237,7 @@ void BuildShadeTable(void)
     }
 }
 
-// 0x41be70
+// 0x41c610
 // table[under * 256 + over] for translucent sprites. Over a mid-palette colour the result keeps
 // the under colour's 32-entry (16-191) or 16-entry (192-239) ramp and takes the summed
 // brightness; elsewhere it is the nearest colour to the average. Some over colours are special:
@@ -283,7 +283,7 @@ void BuildBlendTable(void)
     }
 }
 
-// 0x41c140  BITMAPINFO for drawing the 640x480 back buffer with StretchDIBits
+// 0x41c8e0  BITMAPINFO for drawing the 640x480 back buffer with StretchDIBits
 void BuildScreenBmi(void)
 {
     g_lpScreenBmi = (BITMAPINFO*)malloc(0x428);

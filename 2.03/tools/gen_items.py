@@ -1,4 +1,4 @@
-# gen_items.py - print the supply, upgrade and weapon table builders of Blast.exe 2.01 as C++
+# gen_items.py - print the supply, upgrade and weapon table builders of Blast.exe 2.03 as C++
 # (the bodies of InitSupplies 0x40b2f0, InitUpgrades 0x40b810 and InitWeapons 0x40d7d0 in src/items.cpp
 # and src/weapons.cpp). The original fills each table entry by entry with `new` and a constructor,
 # so the arguments are read from the pushes before each constructor call.

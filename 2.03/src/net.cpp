@@ -1,4 +1,4 @@
-// net.cpp - network play (original 0x4353c0-0x439d8f). See net.h.
+// net.cpp - network play (original module 0x430920-0x43558f). See net.h.
 //
 // Two DirectPlay 3 objects. g_lpDP is the game session ("lobby" in the original's names): the
 // host creates it (NetCreateSession), the others join it, and every game message goes through
@@ -20,8 +20,8 @@
 #include "dplay.h"
 #include "sound.h"
 
-int        g_tScreenChange;         // 0x49d5ac  time() when the entry or battle screen was last left (SetScreenMode)
-Container* g_pScreen;               // 0x49dcc8  root container of the current screen (set by each screen)
+int        g_tScreenChange;         // 0x49f964  time() when the entry or battle screen was last left (SetScreenMode)
+Container* g_pScreen;               // 0x4a08d8  root container of the current screen (set by each screen)
 
 // game messages (the first int of each)
 enum {
@@ -31,56 +31,76 @@ enum {
 };
 // Blast Net server messages: to the server, and from it
 enum {
-    SRV_VERSION = 0x2000, SRV_PICK = 0x2010, SRV_LIST = 0x2011, SRV_HOST = 0x2012,
-    SRV_ISHOST = 0x2020, SRV_MAXPLAYERS = 0x2021,
-    SRV_TEXT = 0x1000, SRV_LISTBEGIN = 0x1010, SRV_LISTITEM = 0x1011, SRV_JOIN = 0x1020
+    SRV_VERSION = 0x2000, SRV_CHAT = 0x2008, SRV_RANKING = 0x2009, SRV_PICK = 0x2010,
+    SRV_LIST = 0x2011, SRV_HOST = 0x2012, SRV_ISHOST = 0x2020, SRV_MAXPLAYERS = 0x2021,
+    SRV_SCORES = 0x2023,
+    SRV_TEXT = 0x1000, SRV_CLOSE = 0x1001, SRV_CHATLINE = 0x1008, SRV_RANKLIST = 0x1009,
+    SRV_LISTBEGIN = 0x1010, SRV_LISTITEM = 0x1011, SRV_JOIN = 0x1020
 };
+// 2.03: SRV_CHAT..SRV_SCORES and SRV_CLOSE..SRV_RANKLIST are new (Blast Net chat region,
+// rankings, the scores of each finished round).
 
-static const GUID CLSID_DirectPlay_ = { 0xd1eb6d20, 0x8923, 0x11d0, { 0x9d, 0x97, 0x00, 0xa0, 0xc9, 0x0a, 0x43, 0xcb } };   // 0x44c6c8
-static const GUID IID_IDirectPlay3A_ = { 0x133efe41, 0x32dc, 0x11d0, { 0x9c, 0xfb, 0x00, 0xa0, 0xc9, 0x0a, 0x43, 0xcb } };  // 0x44c6b8
-static const GUID IID_IDirectPlayLobby2A_ = { 0x1bb4af80, 0xa303, 0x11d0, { 0x9c, 0x4f, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } }; // 0x44c758
-static const GUID DPAID_ServiceProvider_ = { 0x07d916c0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } }; // 0x44c7c8
-static const GUID DPAID_INet_ = { 0xc4a54da0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };            // 0x44c828
-static const GUID DPAID_Phone_ = { 0x78ec89a0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };           // 0x44c7e8
-static const GUID DPSPGUID_TCPIP_ = { 0x36e95ee0, 0x8577, 0x11cf, { 0x96, 0x0c, 0x00, 0x80, 0xc7, 0x53, 0x4e, 0x82 } };        // 0x44c6e8
-static const GUID DPSPGUID_MODEM_ = { 0x44eaa760, 0xcb68, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };        // 0x44c708
-static const GUID s_guidBlastNet = { 0x5d1258e0, 0x2826, 0x11d2, { 0x9e, 0xc0, 0x00, 0x80, 0x5f, 0xbd, 0x9b, 0xe5 } };         // 0x44c868  the server's application
-static const GUID s_guidNull = { 0 };                                                                                           // 0x44c888
+// Entry-screen widgets this module marks for redrawing (entry.cpp). 2.03 addresses.
+#define CHAT_LOG         g_pEntryText[3]    // 0x49f604  the session's chat log (Text)
+#define CHAT_EDIT        g_pEntryField[6]   // 0x49f630  the line being typed, g_szChatIn (TextField)
+#define SERVER_CHAT_LOG  g_pEntryText[4]    // 0x49f608  the Blast Net chat region's log (Text)
+#define SERVER_CHAT_EDIT g_pEntryField[7]   // 0x49f634  its input line, also g_szChatIn (TextField)
+#define RANK_PAGE       g_pEntryPage[40]    // 0x49f6d8  the rankings list (ServerRankLine)
 
-static const int s_nVersion = 2001;     // 0x4556d4  sent to the server
+static const GUID CLSID_DirectPlay_ = { 0xd1eb6d20, 0x8923, 0x11d0, { 0x9d, 0x97, 0x00, 0xa0, 0xc9, 0x0a, 0x43, 0xcb } };   // 0x44d738
+static const GUID IID_IDirectPlay3A_ = { 0x133efe41, 0x32dc, 0x11d0, { 0x9c, 0xfb, 0x00, 0xa0, 0xc9, 0x0a, 0x43, 0xcb } };  // 0x44d728
+static const GUID IID_IDirectPlayLobby2A_ = { 0x1bb4af80, 0xa303, 0x11d0, { 0x9c, 0x4f, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } }; // 0x44d7c8
+static const GUID DPAID_ServiceProvider_ = { 0x07d916c0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } }; // 0x44d838
+static const GUID DPAID_INet_ = { 0xc4a54da0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };            // 0x44d898
+static const GUID DPAID_Phone_ = { 0x78ec89a0, 0xe0af, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };           // 0x44d858
+static const GUID DPSPGUID_TCPIP_ = { 0x36e95ee0, 0x8577, 0x11cf, { 0x96, 0x0c, 0x00, 0x80, 0xc7, 0x53, 0x4e, 0x82 } };        // 0x44d758
+static const GUID DPSPGUID_MODEM_ = { 0x44eaa760, 0xcb68, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };        // 0x44d778
+static const GUID s_guidBlastNet = { 0x5d1258e0, 0x2826, 0x11d2, { 0x9e, 0xc0, 0x00, 0x80, 0x5f, 0xbd, 0x9b, 0xe5 } };         // 0x44d8d8  the server's application
+static const GUID s_guidNull = { 0 };                                                                                           // 0x44d8f8
 
-GUID    g_guidApp = { 0x2b203b20, 0x350b, 0x11d1, { 0xa4, 0x0f, 0x00, 0x80, 0x29, 0xe7, 0x41, 0xb1 } };    // 0x44c858
-bool    g_bHost = true;                 // 0x455b88
-IDirectPlay3A* g_lpDP;                  // 0x49dd6c
-DWORD   g_idLocalPlayer;                // 0x49de1c
-bool    g_bNetGame;                     // 0x49de20
-bool    g_bLobby;                       // 0x49de24
-void*   g_pConn[4];                     // 0x49de38  IPX, TCP/IP, modem, serial
+static const int s_nVersion = 2003;     // 0x458194  sent to the server (2001 in 2.01)
 
-static IClassFactory* s_pFactory;       // 0x49de34  makes the DirectPlay objects
-static HANDLE s_hLobbyEvent[2];         // 0x49de28  [0] a message is waiting, [1] stop
-static HANDLE s_hLobbyThread;           // 0x49de30
-static DWORD  s_idLobbyThread;          // 0x49dd70
-static int    s_nMenuY;                 // 0x49de18  where the network page's next button goes
-static GUID   s_guidSession[7];         // 0x49dd78  the games listed on page 29
-static GUID   s_guidLobby;              // 0x49dde8  the "Lobby Session" found by JoinLobbySession
-static int    s_bSessionStale[7];       // 0x49ddf8  not seen by the running enumeration
-static bool   s_bSessionsDone = true;   // 0x455bb8  the enumeration has timed out: start another
-static IDirectPlay3A* s_lpServer;       // 0x49de84  the Blast Net connection
-static HANDLE s_hServerEvent[2];        // 0x49de88
-static HANDLE s_hServerThread;          // 0x49de90
-static DWORD  s_idServerThread;         // 0x49de80
-static DPID   s_idServerLocal;          // 0x49de68  our player in the server's session
-static DPID   s_idServer;               // 0x49de6c  the server's player
-static GUID   s_guidServer;             // 0x49de70  the server's session
-static char*  s_szServerText;           // 0x49deb0  heading of the server's list
-static char** s_ppszServerGame;         // 0x49deb4  the list
-static int    s_nServerGames;           // 0x49deb8
-static int    s_nServerRoom;            // 0x49debc
-static int*   s_pidServerGame;          // 0x49dec0  the server's id of each
-static int    s_nServerMode;            // 0x49dec4  0 no buttons, 1 refresh, 2 games to join (page 20)
-static bool   s_bServerDirty;           // 0x49dec8  ServerListPoll rebuilds the page
-static int    s_nServerPage;            // 0x49decc  5 games a page
+GUID    g_guidApp = { 0x2b203b20, 0x350b, 0x11d1, { 0xa4, 0x0f, 0x00, 0x80, 0x29, 0xe7, 0x41, 0xb1 } };    // 0x44d8c8
+bool    g_bHost = true;                 // 0x4575d8
+IDirectPlay3A* g_lpDP;                  // 0x4a01fc
+DWORD   g_idLocalPlayer;                // 0x4a02ac
+bool    g_bNetGame;                     // 0x4a02b0
+bool    g_bLobby;                       // 0x4a02b4
+void*   g_pConn[4];                     // 0x4a02c8  IPX, TCP/IP, modem, serial
+
+static IClassFactory* s_pFactory;       // 0x4a02c4  makes the DirectPlay objects
+static HANDLE s_hLobbyEvent[2];         // 0x4a02b8  [0] a message is waiting, [1] stop
+static HANDLE s_hLobbyThread;           // 0x4a02c0
+static DWORD  s_idLobbyThread;          // 0x4a0200
+static int    s_nMenuY;                 // 0x4a02a8  where the network page's next button goes
+static GUID   s_guidSession[7];         // 0x4a0208  the games listed on page 29
+static GUID   s_guidLobby;              // 0x4a0278  the "Lobby Session" found by JoinLobbySession
+static int    s_bSessionStale[7];       // 0x4a0288  not seen by the running enumeration
+static bool   s_bSessionsDone = true;   // 0x457608  the enumeration has timed out: start another
+static IDirectPlay3A* s_lpServer;       // 0x4a0314  the Blast Net connection
+static HANDLE s_hServerEvent[2];        // 0x4a0318
+static HANDLE s_hServerThread;          // 0x4a0320
+static DWORD  s_idServerThread;         // 0x4a0310
+static DPID   s_idServerLocal;          // 0x4a02f8  our player in the server's session
+static DPID   s_idServer;               // 0x4a02fc  the server's player
+static GUID   s_guidServer;             // 0x4a0300  the server's session
+static char*  s_szServerText;           // 0x4a0570  heading of the server's list
+static char** s_ppszServerGame;         // 0x4a0574  the list
+static int    s_nServerGames;           // 0x4a0578
+static int    s_nServerRoom;            // 0x4a057c
+static int*   s_pidServerGame;          // 0x4a0580  the server's id of each
+// 2.03: the list's kind is only kept as "not 0" (2.01 kept the int: 0 no buttons, 1 refresh,
+// 2 games to join).
+static bool   s_bServerRefresh;         // 0x4a0584  Refresh button and page 19 (else page 20)
+static bool   s_bServerDirty;           // 0x4a0588  ServerListPoll rebuilds the page
+static int    s_nServerPage;            // 0x4a0590  5 games a page
+
+// The rankings (2.03), shown by entry.cpp's list on page 40 (ServerRankLine 0x4229a0)
+int     g_nRankMode = 9;                // 0x4578a8  which list (heading 0-8; 9 "Waiting For Server...")
+int     g_nRanks;                       // 0x4a058c  entries
+int     g_nRankNumber[20];              // 0x4a0338  QUIRK: the name's first 4 bytes, see RecvRankList
+int     g_nRankValue[20];               // 0x4a0390  the record's first int
+char    g_szRankName[20][20];           // 0x4a03e0
 
 // inlined in the original wherever a posted message is done with
 static void FreeMessage(void* p)
@@ -115,8 +135,9 @@ static void ServerSendList(void);
 static void ServerSendHost(void);
 static void ServerSendMaxPlayers(int n);
 static void ServerListFree(void);
+void InitPages(bool keep);          // 0x4223e0 (entry.cpp; must not be static there)
 
-// 0x4353c0  the Blast Net server asked us to host: a TCP/IP session for the others to join
+// 0x430920  the Blast Net server asked us to host: a TCP/IP session for the others to join
 void NetLobbyHost(void)
 {
     Trace("***LOBBY HOST***");
@@ -125,7 +146,7 @@ void NetLobbyHost(void)
         JoinedMenu();
 }
 
-// 0x435410  leave the game for the server's list (quits when there is no server)
+// 0x430970  leave the game for the server's list (quits when there is no server)
 void NetLeaveLobby(void)
 {
     g_bLobby = false;
@@ -138,7 +159,7 @@ void NetLeaveLobby(void)
     ServerSendList();
 }
 
-// 0x435440  the server named the game to join
+// 0x4309a0  the server named the game to join
 void NetLobbyJoin(char* addr)
 {
     Trace("***LOBBY JOIN***");
@@ -151,7 +172,7 @@ void NetLobbyJoin(char* addr)
     }
 }
 
-// 0x4354a0  the game is over or abandoned. QUIRK: a game that came through Blast Net and
+// 0x430a00  the game is over or abandoned. QUIRK: a game that came through Blast Net and
 // lost the server quits the program.
 void NetLeaveGame(void)
 {
@@ -166,7 +187,7 @@ void NetLeaveGame(void)
     }
 }
 
-// 0x4354d0  the host starts the game
+// 0x430a30  the host starts the game
 void NetStartGame(void)
 {
     if (g_lpDP == NULL)
@@ -176,7 +197,7 @@ void NetStartGame(void)
     NetSendSettings();
 }
 
-// 0x435500  the player limit: to the server, and into the session's description
+// 0x430a60  the player limit: to the server, and into the session's description
 void NetUpdateSettings(void)
 {
     if (g_lpDP == NULL)
@@ -196,13 +217,13 @@ void NetUpdateSettings(void)
     free(desc);
 }
 
-// 0x435590  DPSYS_CREATEPLAYERORGROUP: id at +8, short name at +0x20
+// 0x430af0  DPSYS_CREATEPLAYERORGROUP: id at +8, short name at +0x20
 static void OnCreatePlayer(BYTE* msg)
 {
     PlayerJoins(*(DPID*)(msg + 8), *(char**)(msg + 0x20));
 }
 
-// 0x4355b0  a player has joined the session: give them a slot, or send them away
+// 0x430b10  a player has joined the session: give them a slot, or send them away
 static bool PlayerJoins(DPID id, char* name)
 {
     Trace("JOINS-->%d", id);
@@ -232,7 +253,7 @@ static bool PlayerJoins(DPID id, char* name)
     return true;
 }
 
-// 0x435680  set-up: the first empty slot; 1 if there is none
+// 0x430be0  set-up: the first empty slot; 1 if there is none
 static int JoinEntry(DPID id)
 {
     for (int i = 0; i < 8; i++) {
@@ -244,13 +265,13 @@ static int JoinEntry(DPID id)
     return 1;
 }
 
-// 0x4356c0  store or results: a computer's tank is taken over
+// 0x430c20  store or results: a computer's tank is taken over
 static bool JoinStore(DPID id, char* name)
 {
     return !TakeOverSlot(id, name);
 }
 
-// 0x4356e0  the newcomer takes over a random computer tank and gets everybody's tank
+// 0x430c40  the newcomer takes over a random computer tank and gets everybody's tank
 static bool TakeOverSlot(DPID id, char* name)
 {
     char buf[256];
@@ -282,7 +303,7 @@ static bool TakeOverSlot(DPID id, char* name)
     return true;
 }
 
-// 0x435800  joining a battle: as TakeOverSlot, then the map, the objects, the queue, and
+// 0x430d60  joining a battle: as TakeOverSlot, then the map, the objects, the queue, and
 // the shot in the air
 static int JoinBattle(DPID id, char* name)
 {
@@ -326,13 +347,13 @@ static int JoinBattle(DPID id, char* name)
     return 0;
 }
 
-// 0x4359d0  DPSYS_DESTROYPLAYERORGROUP: id at +8, short name at +0x24
+// 0x430f30  DPSYS_DESTROYPLAYERORGROUP: id at +8, short name at +0x24
 static void OnDestroyPlayer(BYTE* msg)
 {
     PlayerDrops(*(DPID*)(msg + 8), *(char**)(msg + 0x24));
 }
 
-// 0x4359f0  a player has left: free the slot, and a computer takes the tank over
+// 0x430f50  a player has left: free the slot, and a computer takes the tank over
 static void PlayerDrops(DPID id, char* name)
 {
     Trace("DROPS-->%d", id);
@@ -356,14 +377,14 @@ static void PlayerDrops(DPID id, char* name)
     NetSendHostState(false);
 }
 
-// 0x435b00  they were still setting up
+// 0x431060  they were still setting up
 static void DropEntry(int slot)
 {
     if (g_nScreenMode != SCREEN_ENTRY)
         g_Round.control[slot] = g_nScreenMode;
 }
 
-// 0x435b20  they were shopping: if the battle waits for nobody else, it starts
+// 0x431080  they were shopping: if the battle waits for nobody else, it starts
 static void DropStore(int slot, char* name)
 {
     AiTakesOver(slot, name);
@@ -377,13 +398,13 @@ static void DropStore(int slot, char* name)
     }
 }
 
-// 0x435b80
+// 0x4310e0
 static void DropBattle(int slot, char* name)
 {
     AiTakesOver(slot, name);
 }
 
-// 0x435ba0  the tank becomes a computer's, named "AI <name>"
+// 0x431100  the tank becomes a computer's, named "AI <name>"
 static void AiTakesOver(int slot, char* name)
 {
     char buf[256];
@@ -404,7 +425,7 @@ static void AiTakesOver(int slot, char* name)
     NetSendName(slot);
 }
 
-// 0x435c40  DPSYS_HOST: the host has gone and DirectPlay picked this computer
+// 0x4311a0  DPSYS_HOST: the host has gone and DirectPlay picked this computer
 static void BecomeHost(void)
 {
     Trace("Player-->HOST");
@@ -427,7 +448,7 @@ static void BecomeHost(void)
     NetSendHostUpdate();
 }
 
-// 0x435d00  on the set-up pages: the host's pages
+// 0x431260  on the set-up pages: the host's pages
 static void BecomeHostEntry(int oldSlot)
 {
     char buf[256];
@@ -447,7 +468,7 @@ static void BecomeHostEntry(int oldSlot)
     ShowMessageFor(buf, 60);
 }
 
-// 0x435d90  the round state to everybody. changed: they move on with the host's screen.
+// 0x4312f0  the round state to everybody. changed: they move on with the host's screen.
 void NetSendHostState(bool changed)
 {
     struct { int type, changed, time; RoundState round; } msg;
@@ -466,7 +487,7 @@ void NetSendHostState(bool changed)
         g_nBattleDirty |= 0x3ff;
 }
 
-// 0x435e60
+// 0x4313c0
 static void RecvHostState(int* msg, DWORD size)
 {
     if (size < 0x90)
@@ -494,7 +515,7 @@ static void RecvHostState(int* msg, DWORD size)
         g_nBattleDirty |= 0x3ff;
 }
 
-// 0x435f80  every screen change. Alone: the battle's queue. On the network the host keeps
+// 0x4314e0  every screen change. Alone: the battle's queue. On the network the host keeps
 // each player's screen in g_Round.control and tells everybody; a client tells the host.
 void SetScreenMode(int mode)
 {
@@ -529,7 +550,7 @@ void SetScreenMode(int mode)
     NetSendLoadout(g_nLocalTank);
 }
 
-// 0x4360b0  a client changed screens. QUIRK: an unknown id writes control[-1].
+// 0x431610  a client changed screens. QUIRK: an unknown id writes control[-1].
 static void RecvClientScreen(int* msg, DWORD size)
 {
     if (size < 0x10)
@@ -547,7 +568,7 @@ static void RecvClientScreen(int* msg, DWORD size)
     NetSendHostState(false);
 }
 
-// 0x436120  send a player away with a message
+// 0x431680  send a player away with a message
 void NetSendEject(DWORD to, const char* text)
 {
     struct { int type; char text[252]; } msg;
@@ -560,7 +581,7 @@ void NetSendEject(DWORD to, const char* text)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, &msg, (DWORD)n + 4);
 }
 
-// 0x4361b0
+// 0x431710
 static void RecvEject(int* msg, DWORD size)
 {
     if ((int)size < 4) {
@@ -572,7 +593,7 @@ static void RecvEject(int* msg, DWORD size)
     PostMessageA(g_hWnd, WM_BD_QUITGAME, 0, 0);
 }
 
-// 0x436200  ask the clients for their tanks (after a change of host)
+// 0x431760  ask the clients for their tanks (after a change of host)
 void NetSendHostUpdate(void)
 {
     int msg[64];
@@ -583,7 +604,7 @@ void NetSendHostUpdate(void)
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, msg, 4);
 }
 
-// 0x436260
+// 0x4317c0
 static void RecvHostUpdate(int* msg, DWORD size)
 {
     (void)msg;
@@ -600,7 +621,7 @@ static void RecvHostUpdate(int* msg, DWORD size)
         NetSendTurnDone();
 }
 
-// 0x4362f0  a message for everybody (shown here too). Only in a network game.
+// 0x431850  a message for everybody (shown here too). Only in a network game.
 void NetGlobalText(const char* text)
 {
     struct { int type; char text[0x3fc]; } msg;
@@ -614,7 +635,7 @@ void NetGlobalText(const char* text)
     ShowMessageFor(text, 30);
 }
 
-// 0x436380
+// 0x4318e0
 static void RecvGlobalText(int* msg, DWORD size)
 {
     Trace(">net<GlobalText");
@@ -625,7 +646,7 @@ static void RecvGlobalText(int* msg, DWORD size)
     ShowMessageFor((char*)(msg + 1), 30);
 }
 
-// 0x4363c0  the game set-up (the ten ints from g_nTanks on)
+// 0x431920  the game set-up (the ten ints from g_nTanks on)
 void NetSendSettings(void)
 {
     int msg[64];
@@ -646,7 +667,7 @@ void NetSendSettings(void)
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, msg, 0x2c);
 }
 
-// 0x436430
+// 0x431990
 static void RecvSettings(int* msg, DWORD size)
 {
     if (size < 0x2c)
@@ -666,7 +687,7 @@ static void RecvSettings(int* msg, DWORD size)
 
 static void AddChat(int* msg, int size);
 
-// 0x436460  the chat line, as "<callsign>text", to everybody and into our own log
+// 0x4319c0  the chat line, as "<callsign>text", to everybody and into our own log
 void NetSendChat(void)
 {
     struct { int type; char text[252]; } msg;
@@ -679,12 +700,12 @@ void NetSendChat(void)
     sprintf(msg.text, "<%s>%s", g_szOwnerCallsign, g_szChatIn);
     int size = (int)strlen(msg.text) + 1 + 4;
     g_szChatIn[0] = 0;
-    g_pEntryLabel[10]->dirty = 1;
+    CHAT_EDIT->dirty = 1;
     AddChat((int*)&msg, size);
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, &msg, size);
 }
 
-// 0x436510  a chat line goes on top of the log; the oldest text falls off the end
+// 0x431a70  a chat line goes on top of the log; the oldest text falls off the end
 static void AddChat(int* msg, int size)
 {
     Trace(">net<EntryChat");
@@ -696,16 +717,16 @@ static void AddChat(int* msg, int size)
     g_szChat[0x3ff] = 0;
     memcpy(g_szChat, msg + 1, n);
     g_szChat[n] = '\n';
-    g_pEntryLabel[9]->dirty = 1;
+    CHAT_LOG->dirty = 1;
 }
 
-// 0x436580
+// 0x431ae0
 void NetSendTurns(void)
 {
     NetSendTurnsTo(DPID_ALLPLAYERS);
 }
 
-// 0x436590  the turn queue
+// 0x431af0  the turn queue
 void NetSendTurnsTo(DWORD to)
 {
     int msg[64];
@@ -717,7 +738,7 @@ void NetSendTurnsTo(DWORD to)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, msg, 0x5c);
 }
 
-// 0x436600
+// 0x431b60
 static void RecvTurns(int* msg, DWORD size)
 {
     Trace(">net<Queue");
@@ -726,7 +747,7 @@ static void RecvTurns(int* msg, DWORD size)
     memcpy(&g_Turns, msg + 1, 0x58);
 }
 
-// 0x436630  this computer has seen the turn through (the host waits for everybody)
+// 0x431b90  this computer has seen the turn through (the host waits for everybody)
 void NetSendTurnDone(void)
 {
     if (!g_bNetGame)
@@ -741,7 +762,7 @@ void NetSendTurnDone(void)
     g_lpDP->Send(g_idLocalPlayer, g_Round.localId, DPSEND_GUARANTEED, msg, 0xc);
 }
 
-// 0x4366d0
+// 0x431c30
 static void RecvTurnDone(int* msg, DWORD size)
 {
     Trace(">net<EventDone=%d", size >= 0xc ? msg[2] : 0);
@@ -753,7 +774,7 @@ static void RecvTurnDone(int* msg, DWORD size)
     NetSendHostState(false);
 }
 
-// 0x436720  what a tank says. A quip that starts with a slot digit ("1".."8") goes to that
+// 0x431c80  what a tank says. A quip that starts with a slot digit ("1".."8") goes to that
 // slot's player only.
 void NetSendQuip(int tank)
 {
@@ -773,7 +794,7 @@ void NetSendQuip(int tank)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, &msg, (DWORD)strlen(msg.text) + 1 + 0xc);
 }
 
-// 0x4367f0
+// 0x431d50
 static void RecvQuip(int* msg, DWORD size)
 {
     if ((int)size < 0xd) {
@@ -788,13 +809,13 @@ static void RecvQuip(int* msg, DWORD size)
     }
 }
 
-// 0x436850
+// 0x431db0
 void NetSendLoadout(int tank)
 {
     NetSendLoadoutTo(tank, DPID_ALLPLAYERS);
 }
 
-// 0x436860  what a tank owns
+// 0x431dc0  what a tank owns
 void NetSendLoadoutTo(int tank, DWORD to)
 {
     int msg[256];
@@ -810,7 +831,7 @@ void NetSendLoadoutTo(int tank, DWORD to)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, msg, 400);
 }
 
-// 0x4368f0  QUIRK: the tank is not checked
+// 0x431e50  QUIRK: the tank is not checked
 static void RecvLoadout(int* msg, DWORD size)
 {
     Trace(">net<TankBody");
@@ -822,13 +843,13 @@ static void RecvLoadout(int* msg, DWORD size)
     memcpy(t->loadout, msg + 2, 0x188);
 }
 
-// 0x436940
+// 0x431ea0
 void NetSendStatus(int tank)
 {
     NetSendStatusTo(tank, DPID_ALLPLAYERS);
 }
 
-// 0x436950  flags, colour, prestige, cash, damage, kills
+// 0x431eb0  flags, colour, prestige, cash, damage, kills
 void NetSendStatusTo(int tank, DWORD to)
 {
     int msg[8];
@@ -849,7 +870,7 @@ void NetSendStatusTo(int tank, DWORD to)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, msg, 0x20);
 }
 
-// 0x4369f0
+// 0x431f50
 static void RecvStatus(int* msg, DWORD size)
 {
     Trace(">net<TankStatus");
@@ -868,13 +889,13 @@ static void RecvStatus(int* msg, DWORD size)
     }
 }
 
-// 0x436a60
+// 0x431fc0
 void NetSendName(int tank)
 {
     NetSendNameTo(tank, DPID_ALLPLAYERS);
 }
 
-// 0x436a70  the tank's name (the host's say)
+// 0x431fd0  the tank's name (the host's say)
 void NetSendNameTo(int tank, DWORD to)
 {
     int msg[64];
@@ -890,7 +911,7 @@ void NetSendNameTo(int tank, DWORD to)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, msg, 0x1c);
 }
 
-// 0x436b00
+// 0x432060
 static void RecvName(int* msg, DWORD size)
 {
     Trace(">net<TankStatus");
@@ -903,7 +924,7 @@ static void RecvName(int* msg, DWORD size)
         memcpy(t->name, msg + 2, sizeof t->name);
 }
 
-// 0x436b50  a tank fires: its aim
+// 0x4320b0  a tank fires: its aim
 void NetSendFire(int tank)
 {
     Tank* t = GetTank(tank);
@@ -911,7 +932,7 @@ void NetSendFire(int tank)
         NetSendFireTo(tank, t->aim, DPID_ALLPLAYERS);
 }
 
-// 0x436b80
+// 0x4320e0
 void NetSendFireTo(int tank, Aim* aim, DWORD to)
 {
     struct { int type, tank; BYTE aim[0xf8]; } msg;
@@ -924,7 +945,7 @@ void NetSendFireTo(int tank, Aim* aim, DWORD to)
     g_lpDP->Send(g_idLocalPlayer, to, DPSEND_GUARANTEED, &msg, 0x21);
 }
 
-// 0x436bf0  only the aim is stored here: the battle fires it
+// 0x432150  only the aim is stored here: the battle fires it
 static void RecvFire(int* msg, DWORD size)
 {
     Trace(">net<TankFires");
@@ -937,7 +958,7 @@ static void RecvFire(int* msg, DWORD size)
         memcpy(t->aim, msg + 2, 0x19);
 }
 
-// 0x436c50  a tank uses a supply, here and everywhere
+// 0x4321b0  a tank uses a supply, here and everywhere
 void NetUseSupply(int tank, int supply)
 {
     Tank* t = GetTank(tank);
@@ -950,7 +971,7 @@ void NetUseSupply(int tank, int supply)
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, msg, 0xc);
 }
 
-// 0x436cd0
+// 0x432230
 static void RecvUseSupply(int* msg, DWORD size)
 {
     Trace(">net<TankRepair");
@@ -963,7 +984,7 @@ static void RecvUseSupply(int* msg, DWORD size)
         t->UseSupply(msg[2]);
 }
 
-// 0x436d20  a tank is killed: marked dying, and the host tells the players
+// 0x432280  a tank is killed: marked dying, and the host tells the players
 void NetSendKill(int tank)
 {
     Tank* t = GetTank(tank);
@@ -976,7 +997,7 @@ void NetSendKill(int tank)
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, msg, 8);
 }
 
-// 0x436d90
+// 0x4322f0
 static void RecvKill(int* msg, DWORD size)
 {
     Trace(">net<TankKilled");
@@ -989,7 +1010,7 @@ static void RecvKill(int* msg, DWORD size)
         t->flags |= TANK_DYING;
 }
 
-// 0x436dd0  the attacker's score for a hit: kills and damage dealt
+// 0x432330  the attacker's score for a hit: kills and damage dealt
 void NetSendDamage(int tank, int kills, int damage)
 {
     Tank* t = GetTank(tank);
@@ -1004,7 +1025,7 @@ void NetSendDamage(int tank, int kills, int damage)
     g_lpDP->Send(g_idLocalPlayer, DPID_ALLPLAYERS, DPSEND_GUARANTEED, msg, 0x10);
 }
 
-// 0x436e70
+// 0x4323d0
 static void RecvDamage(int* msg, DWORD size)
 {
     Trace(">net<TankScore");
@@ -1019,7 +1040,7 @@ static void RecvDamage(int* msg, DWORD size)
     }
 }
 
-// 0x436ed0  the map for a joining player: its seed and style, and the crater log
+// 0x432430  the map for a joining player: its seed and style, and the crater log
 void NetSendMap(DWORD to)
 {
     if (!g_bNetGame || !g_bHost)
@@ -1040,7 +1061,7 @@ void NetSendMap(DWORD to)
     free(msg);
 }
 
-// 0x436fa0  joining on the set-up pages: build the round's map as the host has it
+// 0x432500  joining on the set-up pages: build the round's map as the host has it
 static void RecvMap(int* msg, DWORD size)
 {
     Trace(">net<MapBuild");
@@ -1072,7 +1093,7 @@ struct NetObject {                  // 10 bytes
 };
 #pragma pack(pop)
 
-// 0x437030  the object table. QUIRK: records it does not fill (an early end of the table,
+// 0x432590  the object table. QUIRK: records it does not fill (an early end of the table,
 // a and b of the other types) go out as they were in the fresh buffer.
 void NetSendObjects(DWORD to)
 {
@@ -1110,7 +1131,7 @@ void NetSendObjects(DWORD to)
     free(msg);
 }
 
-// 0x437160  joining on the set-up pages: make the objects. Tanks exist already and are
+// 0x4326c0  joining on the set-up pages: make the objects. Tanks exist already and are
 // only placed. QUIRK: a type it does not make (a line) reuses the previous record's object,
 // and a failed new is written through.
 static void RecvObjects(BYTE* msg, DWORD size)
@@ -1157,7 +1178,7 @@ static void RecvObjects(BYTE* msg, DWORD size)
 // ===========================================================================
 // DirectPlay: the game session
 
-// 0x437360  start COM and get DirectPlay's class factory
+// 0x4328c0  start COM and get DirectPlay's class factory
 bool NetInitCom(void)
 {
     CoInitialize(NULL);
@@ -1165,7 +1186,7 @@ bool NetInitCom(void)
                             (LPVOID*)&s_pFactory) == 0;
 }
 
-// 0x437390
+// 0x4328f0
 void NetFreeCom(void)
 {
 #ifndef BD_ORIGINAL
@@ -1177,7 +1198,7 @@ void NetFreeCom(void)
 
 static DWORD WINAPI LobbyThread(LPVOID);
 
-// 0x4373b0  a session object, its events and its receiving thread
+// 0x432910  a session object, its events and its receiving thread
 bool NetOpen(void)
 {
 #ifndef BD_ORIGINAL
@@ -1199,7 +1220,7 @@ bool NetOpen(void)
     return true;
 }
 
-// 0x437450  stop the thread, free the session
+// 0x4329b0  stop the thread, free the session
 void NetClose(void)
 {
     if (s_hLobbyThread != NULL) {
@@ -1223,7 +1244,7 @@ void NetClose(void)
     g_bHost = true;
 }
 
-// 0x4374f0  each received message goes to the main window in a GlobalAlloc block, which
+// 0x432a50  each received message goes to the main window in a GlobalAlloc block, which
 // the handler frees: from DPID_SYSMSG as WM_NET_LOBBY_SYSTEM, else WM_NET_LOBBY_MESSAGE
 static DWORD WINAPI LobbyThread(LPVOID)
 {
@@ -1255,13 +1276,13 @@ static DWORD WINAPI LobbyThread(LPVOID)
     ExitThread(0);
 }
 
-// 0x437620  WM_NET_LOBBY_SYSTEM
+// 0x432b80  WM_NET_LOBBY_SYSTEM
 void NetLobbySystemMessage(WPARAM wParam, LPARAM)
 {
     BYTE* msg = (BYTE*)wParam;
     if (msg == NULL)
         return;
-    Trace("NPSM=%d", *(DWORD*)msg);
+    // 2.03: no trace here (2.01: Trace("NPSM=%d"))
     switch (*(DWORD*)msg) {
     case DPSYS_CREATEPLAYERORGROUP:  OnCreatePlayer(msg); break;
     case DPSYS_DESTROYPLAYERORGROUP: OnDestroyPlayer(msg); break;
@@ -1270,7 +1291,7 @@ void NetLobbySystemMessage(WPARAM wParam, LPARAM)
     FreeMessage(msg);
 }
 
-// 0x437690  WM_NET_LOBBY_MESSAGE: a game message
+// 0x432be0  WM_NET_LOBBY_MESSAGE: a game message
 void NetLobbyMessage(WPARAM wParam, LPARAM lParam)
 {
     int* msg = (int*)wParam;
@@ -1320,7 +1341,7 @@ static HRESULT DirectPlayLobbyCreateA_(LPGUID g, IDirectPlayLobbyA** pp, IUnknow
     return fn(g, pp, u, d, n);
 }
 
-// 0x437850  build a DirectPlay address and connect the session object with it. QUIRK: the
+// 0x432da0  build a DirectPlay address and connect the session object with it. QUIRK: the
 // address block is not freed after a success.
 static bool ConnectAddress(DPCOMPOUNDADDRESSELEMENT* el, DWORD count)
 {
@@ -1356,7 +1377,7 @@ static bool ConnectAddress(DPCOMPOUNDADDRESSELEMENT* el, DWORD count)
     return true;
 }
 
-// 0x437970  TCP/IP; an address joins, none hosts. QUIRK: the address's size leaves out
+// 0x432ec0  TCP/IP; an address joins, none hosts. QUIRK: the address's size leaves out
 // the terminating 0.
 bool NetConnectTcp(char* addr)
 {
@@ -1372,7 +1393,7 @@ bool NetConnectTcp(char* addr)
     return ConnectAddress(el, (addr != NULL) + 1);
 }
 
-// 0x437a10  the modem; a number dials, none answers
+// 0x432f60  the modem; a number dials, none answers
 bool NetConnectModem(char* phone)
 {
     DPCOMPOUNDADDRESSELEMENT el[2];
@@ -1387,21 +1408,21 @@ bool NetConnectModem(char* phone)
     return ConnectAddress(el, (phone != NULL) + 1);
 }
 
-// 0x437ac0  the text under the network page's buttons
-static Label* s_pNetInfo = new Label(0x13c, 0x96, 0x80, 200, NULL);    // 0x49dd68
+// 0x433010  the text under the network page's buttons
+static Text* s_pNetInfo = new Text(0x13c, 0x96, 0x80, 200, NULL);      // 0x4a01f8
 
-static const char* s_szUnregistered =   // 0x455b8c
+static const char* s_szUnregistered =   // 0x4575dc
     "This unregistered copy of Blast Doors will not fully support Network play. Visit: "
     "www.FFIends.com for information on how to purchase a Registration Key.";
-static const char* s_szNoDirectPlay =   // 0x455b90
+static const char* s_szNoDirectPlay =   // 0x4575e0
     "You need DirectPlay 5.0 to play Network Blast Doors.  Check the 'ReadMe.txt' for more "
     "detailed info on networking.";
-static const char* s_szConnName[4] = {  // 0x455b98  DirectPlay's service providers
+static const char* s_szConnName[4] = {  // 0x4575e8  DirectPlay's service providers
     "IPX Connection For DirectPlay", "Internet TCP/IP Connection For DirectPlay",
     "Modem Connection For DirectPlay", "Serial Connection For DirectPlay",
 };
 
-// 0x437b40  the network page (28) as for an unregistered copy: the poll redoes it within a
+// 0x433090  the network page (28) as for an unregistered copy: the poll redoes it within a
 // second when the key is good
 void NetMenuInit(void)
 {
@@ -1418,13 +1439,12 @@ void NetMenuInit(void)
     }
     page->AddChild(s_pNetInfo);
     s_pNetInfo->color = g_crGreen2;
-    s_pNetInfo->SetText((char*)s_szUnregistered);
-    s_pNetInfo->flags |= LABEL_CENTRE;
+    s_pNetInfo->SetText((char*)s_szUnregistered);   // 2.03: no longer sets LABEL_CENTRE itself
     s_pNetInfo->x = 0x13c;
     s_pNetInfo->y = s_nMenuY + 0x41;
 }
 
-// 0x437c20  EnumConnections: a button for each known service provider. TCP/IP also brings
+// 0x433160  EnumConnections: a button for each known service provider. TCP/IP also brings
 // the Blast Net button.
 static BOOL PASCAL EnumConnectionsCb(const GUID*, LPVOID conn, DWORD size, LPCDPNAME name,
                                      DWORD, LPVOID)
@@ -1448,7 +1468,7 @@ static BOOL PASCAL EnumConnectionsCb(const GUID*, LPVOID conn, DWORD size, LPCDP
     return TRUE;
 }
 
-// 0x437d20  page 28: once a second, see whether the registration changed, and rebuild
+// 0x433260  page 28: once a second, see whether the registration changed, and rebuild
 bool NetMenuPoll(Container* c)
 {
     DWORD now = timeGetTime();
@@ -1473,7 +1493,6 @@ bool NetMenuPoll(Container* c)
         page->AddChild(s_pNetInfo);
         s_pNetInfo->color = g_crGreen2;
         s_pNetInfo->SetText((char*)s_szUnregistered);
-        s_pNetInfo->flags |= LABEL_CENTRE;
         s_pNetInfo->x = 0x13c;
         s_pNetInfo->y = s_nMenuY + 0x41;
         return true;
@@ -1482,7 +1501,6 @@ bool NetMenuPoll(Container* c)
         page->AddChild(s_pNetInfo);
         s_pNetInfo->color = g_crGreen2;
         s_pNetInfo->SetText((char*)s_szNoDirectPlay);
-        s_pNetInfo->flags |= LABEL_CENTRE;
         s_pNetInfo->x = 0x13c;
         s_pNetInfo->y = s_nMenuY + 0x3c;
         return true;
@@ -1492,18 +1510,18 @@ bool NetMenuPoll(Container* c)
     return true;
 }
 
-// 0x437ed0-0x438050  the games of page 29
-static void SessionClick0(Button*) { SessionJoin(s_guidSession[0]); }  // 0x437ed0
-static void SessionClick1(Button*) { SessionJoin(s_guidSession[1]); }  // 0x437f10
-static void SessionClick2(Button*) { SessionJoin(s_guidSession[2]); }  // 0x437f50
-static void SessionClick3(Button*) { SessionJoin(s_guidSession[3]); }  // 0x437f90
-static void SessionClick4(Button*) { SessionJoin(s_guidSession[4]); }  // 0x437fd0
-static void SessionClick5(Button*) { SessionJoin(s_guidSession[5]); }  // 0x438010
-static void SessionClick6(Button*) { SessionJoin(s_guidSession[6]); }  // 0x438050
+// 0x433400-0x433580  the games of page 29
+static void SessionClick0(Button*) { SessionJoin(s_guidSession[0]); }  // 0x433400
+static void SessionClick1(Button*) { SessionJoin(s_guidSession[1]); }  // 0x433440
+static void SessionClick2(Button*) { SessionJoin(s_guidSession[2]); }  // 0x433480
+static void SessionClick3(Button*) { SessionJoin(s_guidSession[3]); }  // 0x4334c0
+static void SessionClick4(Button*) { SessionJoin(s_guidSession[4]); }  // 0x433500
+static void SessionClick5(Button*) { SessionJoin(s_guidSession[5]); }  // 0x433540
+static void SessionClick6(Button*) { SessionJoin(s_guidSession[6]); }  // 0x433580
 
-// 0x4380a0, 0x438130
-static Sprite* s_sprSession = new Sprite(&g_lpDDSPlates, 0x240, 0x1b8, 0x7d, 0x37);   // 0x49de14
-static Button* s_pSessionBtn[7] = {     // 0x49de48
+// 0x4335d0, 0x433660
+static Sprite* s_sprSession = new Sprite(&g_lpDDSPlates, 0x240, 0x1b8, 0x7d, 0x37);   // 0x4a02a4
+static Button* s_pSessionBtn[7] = {     // 0x4a02d8
     new Button(s_sprSession, 0x13b, 0x23,  SessionClick0),
     new Button(s_sprSession, 0x13b, 0x5a,  SessionClick1),
     new Button(s_sprSession, 0x13b, 0x91,  SessionClick2),
@@ -1513,7 +1531,7 @@ static Button* s_pSessionBtn[7] = {     // 0x49de48
     new Button(s_sprSession, 0x13b, 0x16d, SessionClick6),
 };
 
-// 0x438330  page 29 is shown: forget the list
+// 0x433860  page 29 is shown: forget the list
 void SessionListInit(void)
 {
     s_bSessionsDone = true;
@@ -1526,7 +1544,7 @@ void SessionListInit(void)
 
 static BOOL PASCAL EnumSessionsCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID);
 
-// 0x438370  page 29: when an enumeration has run out, drop the games it did not see and
+// 0x4338a0  page 29: when an enumeration has run out, drop the games it did not see and
 // start the next one
 bool SessionListPoll(Container*)
 {
@@ -1550,7 +1568,7 @@ bool SessionListPoll(Container*)
     return true;
 }
 
-// 0x438470  a game: known, or a button in a free place
+// 0x4339a0  a game: known, or a button in a free place
 static BOOL PASCAL EnumSessionsCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID)
 {
     if (flags & DPESC_TIMEDOUT) {
@@ -1576,7 +1594,7 @@ static BOOL PASCAL EnumSessionsCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LP
     return TRUE;
 }
 
-// 0x438580  host a game. lobby: it was asked for by the Blast Net server.
+// 0x433ab0  host a game. lobby: it was asked for by the Blast Net server.
 bool NetCreateSession(char* name, int lobby)
 {
     if (g_lpDP == NULL)
@@ -1606,7 +1624,7 @@ bool NetCreateSession(char* name, int lobby)
 
 static BOOL PASCAL FindLobbySessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID);
 
-// 0x4386b0  join the "Lobby Session" at the address the server gave
+// 0x433be0  join the "Lobby Session" at the address the server gave
 static bool JoinLobbySession(void)
 {
     DPSESSIONDESC2 desc;
@@ -1619,7 +1637,7 @@ static bool JoinLobbySession(void)
     return JoinSession(s_guidLobby);
 }
 
-// 0x438780
+// 0x433cb0
 static BOOL PASCAL FindLobbySessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID)
 {
     if (flags & DPESC_TIMEDOUT)
@@ -1631,14 +1649,14 @@ static BOOL PASCAL FindLobbySessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags
     return TRUE;
 }
 
-// 0x4387e0  a game of page 29 was clicked
+// 0x433d10  a game of page 29 was clicked
 static void SessionJoin(GUID guid)
 {
     if (JoinSession(guid))
         ClientMenu();
 }
 
-// 0x438820
+// 0x433d50
 static bool JoinSession(GUID guid)
 {
     if (memcmp(&guid, &s_guidNull, sizeof guid) == 0)
@@ -1664,7 +1682,7 @@ static bool JoinSession(GUID guid)
 
 static DWORD WINAPI ServerThread(LPVOID);
 
-// 0x438900  connect to the server at g_szBlastNet and say who we are
+// 0x433e30  connect to the server at g_szBlastNet and say who we are
 bool NetOpenServer(void)
 {
     Trace("Open Server");
@@ -1684,24 +1702,22 @@ bool NetOpenServer(void)
     s_hServerThread = CreateThread(NULL, 0, ServerThread, NULL, 0, &s_idServerThread);
     if (s_hServerThread == NULL)
         return false;
-    Trace("InitServer");
+    // 2.03: the step traces of 2.01 (InitServer, JoinServer, FindServer, Version) are gone
     if (!ConnectServer())
         return false;
-    Trace("JoinServer");
     if (!JoinServer())
         return false;
-    Trace("FindServer");
     if (!FindServer())
         return false;
-    Trace("Version");
     ServerSendVersion();
     Trace("Open Blast Net-done");
     return true;
 }
 
-// 0x438a10
+// 0x433f00
 void NetCloseServer(void)
 {
+    Trace("Cleanup Server\n");      // 2.03
     if (s_hServerThread != NULL) {
         SetEvent(s_hServerEvent[1]);
         WaitForSingleObject(s_hServerThread, INFINITE);
@@ -1726,7 +1742,7 @@ void NetCloseServer(void)
     s_idServerLocal = (DPID)-1;
 }
 
-// 0x438aa0  as LobbyThread, for the server: WM_NET_SERVER_SYSTEM / WM_NET_SERVER_MESSAGE
+// 0x433fa0  as LobbyThread, for the server: WM_NET_SERVER_SYSTEM / WM_NET_SERVER_MESSAGE
 static DWORD WINAPI ServerThread(LPVOID)
 {
     void* buf = NULL;
@@ -1756,7 +1772,7 @@ static DWORD WINAPI ServerThread(LPVOID)
     ExitThread(0);
 }
 
-// 0x438bc0  WM_NET_SERVER_SYSTEM: ignored
+// 0x4340c0  WM_NET_SERVER_SYSTEM: ignored
 void NetServerSystemMessage(WPARAM wParam, LPARAM)
 {
     void* msg = (void*)wParam;
@@ -1768,8 +1784,11 @@ void NetServerSystemMessage(WPARAM wParam, LPARAM)
 
 static void ServerListBegin(int n, int mode, char* text);
 static void ServerListAdd(int id, char* text);
+static void RecvServerClose(void);
+static void RecvServerChat(char* text);
+static void RecvRankList(int* msg, int size);
 
-// 0x438c00  WM_NET_SERVER_MESSAGE
+// 0x434100  WM_NET_SERVER_MESSAGE
 void NetServerMessage(WPARAM wParam, LPARAM lParam)
 {
     int* msg = (int*)wParam;
@@ -1781,6 +1800,17 @@ void NetServerMessage(WPARAM wParam, LPARAM lParam)
     case SRV_TEXT:
         if (size > 4)
             ShowMessageModal((char*)(msg + 1));
+        break;
+    case SRV_CLOSE:                 // 2.03
+        RecvServerClose();
+        break;
+    case SRV_CHATLINE:              // 2.03
+        if (size > 4)
+            RecvServerChat((char*)(msg + 1));
+        break;
+    case SRV_RANKLIST:              // 2.03
+        if (size > 4)
+            RecvRankList(msg + 1, (int)size - 4);
         break;
     case SRV_LISTBEGIN:
         if (size > 0xc)
@@ -1798,7 +1828,7 @@ void NetServerMessage(WPARAM wParam, LPARAM lParam)
     FreeMessage(msg);
 }
 
-// 0x438cf0  the server's object over TCP/IP to g_szBlastNet. QUIRK: a failed malloc keeps
+// 0x434230  the server's object over TCP/IP to g_szBlastNet. QUIRK: a failed malloc keeps
 // the lobby object; the address block is not freed after a success.
 static bool ConnectServer(void)
 {
@@ -1838,7 +1868,7 @@ static bool ConnectServer(void)
 
 static BOOL PASCAL FindServerSessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID);
 
-// 0x438e60  find the server's session and join it with our callsign
+// 0x4343a0  find the server's session and join it with our callsign
 static bool JoinServer(void)
 {
     DPSESSIONDESC2 desc;
@@ -1862,7 +1892,7 @@ static bool JoinServer(void)
     return s_lpServer->CreatePlayer(&s_idServerLocal, &pn, s_hServerEvent[0], NULL, 0, 0) == 0;
 }
 
-// 0x438fd0  the first session found
+// 0x434510  the first session found
 static BOOL PASCAL FindServerSessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flags, LPVOID)
 {
     if (!(flags & DPESC_TIMEDOUT))
@@ -1872,7 +1902,7 @@ static BOOL PASCAL FindServerSessionCb(LPCDPSESSIONDESC2 sd, LPDWORD, DWORD flag
 
 static BOOL PASCAL FindServerPlayerCb(DPID id, DWORD type, LPCDPNAME, DWORD flags, LPVOID);
 
-// 0x439010  the server's player in that session. QUIRK: g_guidApp is passed as the session
+// 0x434550  the server's player in that session. QUIRK: g_guidApp is passed as the session
 // instance (DirectPlay ignores it without DPENUMPLAYERS_SESSION).
 static bool FindServer(void)
 {
@@ -1881,7 +1911,7 @@ static bool FindServer(void)
     return s_idServer != (DPID)-1;
 }
 
-// 0x439050
+// 0x434590
 static BOOL PASCAL FindServerPlayerCb(DPID id, DWORD type, LPCDPNAME, DWORD flags, LPVOID)
 {
     if (type == DPPLAYERTYPE_PLAYER && (flags & DPENUMPLAYERS_SERVERPLAYER)) {
@@ -1891,36 +1921,35 @@ static BOOL PASCAL FindServerPlayerCb(DPID id, DWORD type, LPCDPNAME, DWORD flag
     return TRUE;
 }
 
-// 0x439080  the game's version and the registration key (its first 20 chars)
+// 0x4345c0  the game's version, the registration key and (2.03) the callsign. 2.03 copies
+// each with StrCopyN, so only 19 characters of the 20-character key go (the last is a dash).
 static void ServerSendVersion(void)
 {
-    struct { int type, version; char key[20]; BYTE end; BYTE pad[0xe3]; } msg;
+    struct { int type, version; char key[20]; char callsign[20]; BYTE pad[0xd0]; } msg;
     msg.type = SRV_VERSION;
     msg.version = s_nVersion;
-    strncpy(msg.key, g_szOwnerRegkey, sizeof msg.key);
-    msg.end = 0;
-    s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, &msg, 0x1c);
+    StrCopyN(msg.key, g_szOwnerRegkey, 0x14);
+    StrCopyN(msg.callsign, g_szOwnerCallsign, 0x14);
+    s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, &msg, 0x30);
 }
 
-// 0x4390e0  a game of the list was picked. For games to join, wait up to 20 s for the
-// server's answer.
+// 0x434630  a game of the list was picked: wait up to 20 s for the server's answer (2.01
+// only waited for lists of games to join).
 static void ServerPick(int i)
 {
     if (i < 0 || i >= s_nServerGames) {
         PlayBoing();
         return;
     }
-    if (s_nServerMode == 2) {
-        SetCursor(g_hCurWait);
-        g_dwEntryBusyUntil = GetTickCount() + 20000;
-    }
+    SetCursor(g_hCurWait);
+    g_dwEntryBusyUntil = GetTickCount() + 20000;
     int msg[64];
     msg[0] = SRV_PICK;
     msg[1] = s_pidServerGame[i];
     s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, 8);
 }
 
-// 0x439170  ask for the list again
+// 0x4346c0  ask for the list again
 static void ServerSendList(void)
 {
     int msg[64];
@@ -1928,13 +1957,11 @@ static void ServerSendList(void)
     s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, 4);
 }
 
-// 0x4391b0  offer a game, named as HostClick names one. Only while the server lists games
-// to join.
+// 0x434700  offer a game, named as HostClick names one. 2.03 always sends it (2.01 only while
+// the server listed games to join).
 bool NetServerHost(void)
 {
     struct { int type, tanks; char name[0xf8]; } msg;
-    if (s_nServerMode != 2)
-        return false;
     msg.type = SRV_HOST;
     msg.tanks = g_nTanks;
     sprintf(msg.name, "%s's %s", g_szOwnerCallsign, g_szPlaces[(bd_rand() & 0x7fffffff) % 12]);
@@ -1942,7 +1969,7 @@ bool NetServerHost(void)
                             (DWORD)strlen(msg.name) + 1 + 8) == 0;
 }
 
-// 0x439250  we host the game now
+// 0x434790  we host the game now
 static void ServerSendHost(void)
 {
     int msg[64];
@@ -1950,14 +1977,77 @@ static void ServerSendHost(void)
     s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, 4);
 }
 
-// 0x439290
+// 0x4347d0
 static void ServerSendMaxPlayers(int n)
 {
     int msg[2] = { SRV_MAXPLAYERS, n };
     s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, 8);
 }
 
-// 0x4392e0  room for n games
+// 0x434820  (2.03) the round is over (the results screen opens): the host sends each
+// player's DirectPlay id, dead flag, kills and damage to the server, for its rankings.
+// QUIRK: tests only g_bHost, which is also 1 in a game with no network at all, and calls
+// s_lpServer without a NULL check: every single-player or hot-seat round end goes through a
+// NULL interface pointer (2.04 adds a "connected" test). WIN11: skipped without a server.
+void NetReportResults(void)
+{
+    int msg[64];
+    if (!g_bHost)
+        return;
+    msg[0] = SRV_SCORES;
+    int n = 1;
+    for (int i = 0; i < g_nTanks; i++) {
+        if (g_Round.slotId[i] == -1)
+            continue;
+        msg[n] = g_Round.slotId[i];
+        Tank* t = GetTank(i);
+        msg[n + 1] = !(t->flags & TANK_ALIVE);
+        msg[n + 2] = t->kills;
+        msg[n + 3] = t->damage;
+        n += 4;
+    }
+#ifndef BD_ORIGINAL
+    if (s_lpServer == NULL)
+        return;
+#endif
+    s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, n * 4);
+}
+
+// 0x4348e0  (2.03) the chat region's input line (g_szChatIn) to the server, which sends it
+// back to everybody in the region as SRV_CHATLINE; the line is cleared.
+void ServerSendChat(void)
+{
+    struct { int type; char text[0xfc]; } msg;
+    if (g_szChatIn[0] == 0)
+        return;
+    msg.type = SRV_CHAT;
+    int n = StrCopyN(msg.text, g_szChatIn, 0xfc);
+    g_szChatIn[0] = 0;
+    SERVER_CHAT_EDIT->dirty = 1;
+#ifndef BD_ORIGINAL
+    if (s_lpServer == NULL)     // WIN11: no server (the original does not test)
+        return;
+#endif
+    s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, &msg, n + 5);
+}
+
+// 0x434950  (2.03) ask for a ranking list: 0 players in the chat region, 1-4 most kills
+// today/week/month/year, 5-8 top score today/week/month/year (headings at 0x4562d8)
+void ServerAskRanking(int list)
+{
+    int msg[64];
+    if (list < 0 || list >= 9)
+        return;
+    msg[0] = SRV_RANKING;
+    msg[1] = list;
+#ifndef BD_ORIGINAL
+    if (s_lpServer == NULL)     // WIN11: no server (the original does not test)
+        return;
+#endif
+    s_lpServer->Send(s_idServerLocal, s_idServer, DPSEND_GUARANTEED, msg, 8);
+}
+
+// 0x4349a0  room for n games
 static void ServerListAlloc(int n)
 {
     ServerListFree();
@@ -1973,7 +2063,7 @@ static void ServerListAlloc(int n)
     memset(s_ppszServerGame, 0, n * 4);
 }
 
-// 0x439370
+// 0x434a30
 static void ServerListFree(void)
 {
     if (s_szServerText != NULL) {
@@ -1995,17 +2085,17 @@ static void ServerListFree(void)
     s_nServerGames = 0;
 }
 
-// 0x439400  a new list: its size, kind and heading
+// 0x434ac0  a new list: its size, kind and heading
 static void ServerListBegin(int n, int mode, char* text)
 {
     ServerListAlloc(n);
     s_szServerText = StrDup(text);
     s_bServerDirty = true;
-    s_nServerMode = mode;
+    s_bServerRefresh = mode != 0;
     g_dwEntryBusyUntil = 0;
 }
 
-// 0x439440
+// 0x434b00
 static void ServerListAdd(int id, char* text)
 {
     if (s_nServerGames < s_nServerRoom) {
@@ -2016,34 +2106,93 @@ static void ServerListAdd(int id, char* text)
     }
 }
 
-static void RefreshClick(Button*)  { ServerSendList(); }                       // 0x439490
-static void PrevPageClick(Button*) { s_bServerDirty = true; s_nServerPage--; }  // 0x4394a0
-static void NextPageClick(Button*) { s_bServerDirty = true; s_nServerPage++; }  // 0x4394c0
+// 0x434b50  (2.03) SRV_CLOSE: the server closes our game session; on the set-up screen
+// back to the main menu
+static void RecvServerClose(void)
+{
+    NetClose();
+    if (g_nScreenMode == SCREEN_ENTRY)
+        InitPages(true);
+}
 
-// 0x4394f0, 0x439580  the heading, and "page/pages"
-static Label* s_pServerInfo = new Label(0x13c, 0x23, 0x80, 0x4b, NULL);    // 0x49dea8
-static Label* s_pServerPage = new Label(0x15f, 0x16d, 0x3a, 0x19, NULL);   // 0x49dea0
+// 0x434b70  (2.03) SRV_CHATLINE: a line for the chat region's log, on top
+// QUIRK: the line is used as the format of StrInsertf, so a '%' in it is a conversion.
+static void RecvServerChat(char* text)
+{
+    char line[256];
+    if (text == NULL || *text == 0)
+        return;
+    int n = StrCopyN(line, text, 0x100);
+    if (n > 0xfe)
+        n = 0xfe;
+    line[n] = '\n';
+    line[n + 1] = 0;
+#ifdef BD_ORIGINAL
+    StrInsertf(g_szChat, 0x400, line);
+#else
+    StrInsertf(g_szChat, 0x400, "%s", line);    // WIN11: a '%' from the network is not a format
+#endif
+    SERVER_CHAT_LOG->dirty = 1;
+}
 
-static void GameClick0(Button*) { ServerPick(s_nServerPage * 5); }       // 0x439600
-static void GameClick1(Button*) { ServerPick(s_nServerPage * 5 + 1); }   // 0x439620
-static void GameClick2(Button*) { ServerPick(s_nServerPage * 5 + 2); }   // 0x439640
-static void GameClick3(Button*) { ServerPick(s_nServerPage * 5 + 3); }   // 0x439660
-static void GameClick4(Button*) { ServerPick(s_nServerPage * 5 + 4); }   // 0x439680
+// 0x434bf0  (2.03) SRV_RANKLIST: { list, count, count records of 0x1c bytes: int value,
+// char name[20], int (never read) }. The heading becomes "Waiting For Server..." (9) while
+// the size is checked.
+// QUIRK: g_nRankNumber is read from record+4, the first 4 bytes of the name, and the count is
+// not checked against the 20 entries (WIN11: bounded).
+static void RecvRankList(int* msg, int size)
+{
+    if (size < 8)
+        return;
+    g_nRankMode = 9;
+    int n = msg[1];
+    if (n * 0x1c + 8 > size)
+        return;
+    g_nRankMode = msg[0];
+    g_nRanks = n;
+#ifndef BD_ORIGINAL
+    if (n > 20)
+        n = g_nRanks = 20;
+#endif
+    BYTE* rec = (BYTE*)(msg + 2);
+    for (int i = 0; i < n; i++, rec += 0x1c) {
+        memcpy(g_szRankName[i], rec + 4, 20);
+        g_nRankValue[i] = *(int*)rec;
+        g_nRankNumber[i] = *(int*)(rec + 4);
+    }
+    RANK_PAGE->dirty = 1;
+}
 
-// 0x4396b0, 0x439740, 0x4398d0, 0x439990, 0x439a50
-static Sprite* s_sprServerGame = new Sprite(&g_lpDDSPlates, 0x398, 0, 0x82, 0x37);     // 0x49deac
-static Button* s_pServerBtn[5] = {      // 0x49ded0
+static void RefreshClick(Button*)  { ServerSendList(); }                       // 0x434cb0
+static void PrevPageClick(Button*) { s_bServerDirty = true; s_nServerPage--; }  // 0x434cc0
+static void NextPageClick(Button*) { s_bServerDirty = true; s_nServerPage++; }  // 0x434ce0
+
+// 0x434d10, 0x434da0  the heading, and "page/pages"
+static Text* s_pServerInfo = new Text(0x13c, 0x23, 0x80, 0x4b, NULL);      // 0x4a0388
+static Text* s_pServerPage = new Text(0x15f, 0x16d, 0x3a, 0x19, NULL);     // 0x4a0330
+
+static void GameClick0(Button*) { ServerPick(s_nServerPage * 5); }       // 0x434e20
+static void GameClick1(Button*) { ServerPick(s_nServerPage * 5 + 1); }   // 0x434e40
+static void GameClick2(Button*) { ServerPick(s_nServerPage * 5 + 2); }   // 0x434e60
+static void GameClick3(Button*) { ServerPick(s_nServerPage * 5 + 3); }   // 0x434e80
+static void GameClick4(Button*) { ServerPick(s_nServerPage * 5 + 4); }   // 0x434ea0
+
+// 0x434ed0, 0x434f60, 0x4350f0, 0x4351b0, 0x435270
+static Sprite* s_sprServerGame = new Sprite(&g_lpDDSPlates, 0x398, 0, 0x82, 0x37);     // 0x4a038c
+static Button* s_pServerBtn[5] = {      // 0x4a0598
     new Button(s_sprServerGame, 0x13b, 0x50, GameClick0),
     new Button(s_sprServerGame, 0x13b, 0x87, GameClick1),
     new Button(s_sprServerGame, 0x13b, 0xbe, GameClick2),
     new Button(s_sprServerGame, 0x13b, 0xf5, GameClick3),
     new Button(s_sprServerGame, 0x13b, 300,  GameClick4),
 };
-static Button* s_pRefreshBtn = new Button(new Sprite(&g_lpDDSPlates, 0x3d9, 0x37, 0x41, 0x1e), RefreshClick);   // 0x49de98
-static Button* s_pPrevBtn = new Button(new Sprite(&g_lpDDSPlates, 0x398, 0x55, 0x23, 0x23), PrevPageClick);     // 0x49dea4
-static Button* s_pNextBtn = new Button(new Sprite(&g_lpDDSPlates, 0x3bb, 0x55, 0x23, 0x23), NextPageClick);     // 0x49de9c
+static Button* s_pRefreshBtn = new Button(new Sprite(&g_lpDDSPlates, 0x3d9, 0x37, 0x41, 0x1e), RefreshClick);   // 0x4a0328
+static Button* s_pPrevBtn = new Button(new Sprite(&g_lpDDSPlates, 0x398, 0x55, 0x23, 0x23), PrevPageClick);     // 0x4a0334
+static Button* s_pNextBtn = new Button(new Sprite(&g_lpDDSPlates, 0x3bb, 0x55, 0x23, 0x23), NextPageClick);     // 0x4a032c
 
-// 0x439b00  the server's page (31) is shown
+static const char* s_szServerWait = "Waiting for Blast Net Server to Respond.";   // 0x4578ac
+
+// 0x435320  the server's page (31) is shown
 void ServerMenuInit(void)
 {
     Trace("Prepare Server");
@@ -2053,17 +2202,15 @@ void ServerMenuInit(void)
         s_pServerBtn[i]->color = g_crWhite;
     }
     s_pServerInfo->color = g_crGreen2;
-    s_pServerInfo->font = g_hfFixedsys9;
-    s_pServerInfo->flags |= LABEL_CENTRE;
+    s_pServerInfo->font = g_hfFixedsys9;      // 2.03: no LABEL_CENTRE set here any more
     s_pServerPage->color = g_crGreen2;
     s_pServerPage->font = g_hfFixedsys9;
-    s_pServerPage->flags |= LABEL_CENTRE;
     s_bServerDirty = true;
     s_nServerPage = 0;
 }
 
-// 0x439bb0  page 31: rebuild after a change. A list of games to join shows page 20's
-// buttons, else page 19's.
+// 0x4353b0  page 31: rebuild after a change. 2.03: a list with a Refresh button (kind not 0)
+// shows page 19's buttons, any other page 20's (2.01: kind 2, games to join, showed page 20).
 bool ServerListPoll(Container*)
 {
     char buf[32];
@@ -2074,8 +2221,7 @@ bool ServerListPoll(Container*)
     Container* page = g_pEntryPage[31];
     page->Clear();
     page->AddChild(s_pServerInfo);
-    s_pServerInfo->SetText(s_szServerText != NULL ? s_szServerText
-                                                  : (char*)"Waiting for Blast Net Server to Respond.");
+    s_pServerInfo->SetText(s_szServerText != NULL ? s_szServerText : (char*)s_szServerWait);
     if (s_nServerGames > 5) {
         page->AddChild(s_pServerPage);
         sprintf(buf, "%d/%d", s_nServerPage + 1, (s_nServerGames + 4) / 5);
@@ -2093,12 +2239,11 @@ bool ServerListPoll(Container*)
         page->AddChild(s_pPrevBtn, 0x13c, 0x163);
     if (s_nServerPage < (s_nServerGames - 1) / 5)
         page->AddChild(s_pNextBtn, 0x199, 0x163);
-    if (s_nServerMode != 0)
+    if (s_bServerRefresh) {
         page->AddChild(s_pRefreshBtn, 0x156, 0x19a);
-    if (s_nServerMode == 2) {
-        EntrySetPage(20);
+        EntrySetPage(19);
         return true;
     }
-    EntrySetPage(19);
+    EntrySetPage(20);
     return true;
 }
