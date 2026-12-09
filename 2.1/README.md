@@ -20,14 +20,16 @@ There's more if you want it: the mouse wheel works on lists and the aim dials, y
 
 ## Installing
 
-You need your own copy of Blast Doors 2.04. None of its files are included here.
+You need your own copy of Blast Doors 2.04. The download contains only the new `Blast.exe`, not the game's pictures, sounds and music.
 
-You can either:
+1. Download `BlastDoors-2.1.zip` from the [Releases page](https://github.com/Sixius/Blast-Doors/releases) and unzip it.
+2. Copy your Blast Doors 2.04 folder somewhere you can easily find it, such as your Desktop or Documents. Avoid `C:\Program Files`, because the game saves into its own folder.
+3. In that folder, rename the old `Blast.exe` to `Blast 2.04.exe` if you want to keep it.
+4. Copy the new `Blast.exe` into the folder, and double-click it.
 
-- **Play from this folder.** Copy `Art`, `Music`, `Quips`, `Text`, `Waves` and `Blast.ini` from your 2.04 folder into this one, then run `build.bat` (see Building). It puts `Blast.exe` here.
-- **Or use your own game folder.** Put the 2.1 `Blast.exe` in a copy of your 2.04 folder, in place of the original. Rename the original first if you want to keep it.
+The zip also has a `How to play.txt` with the same steps and the main keys.
 
-Everything the game writes stays in its folder: `Blast.ini`, `Saves` and `Screenshots`. So put it somewhere you can write to, not under `C:\Program Files`. To back up or move a game, copy the folder. It finds its files even when started from a shortcut, and the folder can have any name.
+Everything the game writes stays in its folder: `Blast.ini`, `Saves` and `Screenshots`. To back up or move a game, copy the folder. The game finds its files even when started from a shortcut, and the folder can have any name.
 
 ### "Windows protected your PC"
 
@@ -106,7 +108,7 @@ You need the Visual Studio Build Tools (C++ for x86) and a Windows SDK, and the 
 build.bat
 ```
 
-That builds `build\Blast.exe` and copies it here, so the folder can double as the game folder. With `BD_OUT` set, it builds into that folder instead and doesn't copy.
+That builds `build\Blast.exe` and packs the player download, `build\BlastDoors-2.1.zip`. If you keep a game folder for testing, it copies the exe there too. That's the folder named in `BD_GAME`, or else a folder called `Blast Doors 2.1` next to the repository. With `BD_OUT` set, it only builds the exe, into that folder.
 
 The source is the 2.04 reconstruction plus the patch. Changes are marked `FAN:`. Most of the new code (window, scaling, options, screenshots, wheel, keys) is in `src/fan.cpp`. The reconstruction's `WIN11:` fixes are always on here. For the untouched 2.04, and for the original full-screen build, use [`../2.04`](../2.04).
 

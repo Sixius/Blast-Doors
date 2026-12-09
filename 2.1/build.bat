@@ -1,7 +1,8 @@
 @echo off
 rem Build the Blast Doors 2.1 fan patch (32-bit Windows exe).
-rem   build.bat           -> build\Blast.exe
-rem   set BD_OUT=build\x first to build into another folder
+rem   build.bat           -> build\Blast.exe and build\BlastDoors-2.1.zip (the player download),
+rem                          and a copy in your game folder (see the end of this file)
+rem   set BD_OUT=build\x first to build only the exe, into another folder
 rem   set BD_COMPILE_ONLY=1 first to only compile the sources (no resources, no link; used by CI)
 rem For the unpatched game, build ..\2.04 instead (build.bat original there gives the
 rem original full-screen behaviour).
@@ -27,11 +28,19 @@ cl /nologo /O2 /MT /EHsc /W3 /GS- /D_CRT_SECURE_NO_WARNINGS /Fo%OUT%\ /Fe%OUT%\B
 
 echo Built %OUT%\Blast.exe
 
-rem This folder doubles as the game folder: with the game data next to it (Art, Music, Quips,
-rem Text, Waves, Blast.ini), the default build is copied here, ready to play.
 if /i not "%OUT%"=="build" exit /b 0
-copy /y build\Blast.exe Blast.exe >nul || exit /b 1
-if exist Art\bigbomb.bmp (echo Copied to Blast.exe: ready to play) else (echo Copied to Blast.exe; add the game data from Blast Doors 2.04 to play)
+
+rem The download for players: the exe, the plain-text instructions and the licence.
+powershell -NoProfile -Command "Compress-Archive -Force -Path 'build\Blast.exe','How to play.txt','..\LICENSE','..\NOTICE' -DestinationPath 'build\BlastDoors-2.1.zip'" || exit /b 1
+echo Packed build\BlastDoors-2.1.zip
+
+rem Copy the exe into a game folder, if there is one: %BD_GAME%, or else a folder named
+rem "Blast Doors 2.1" next to the repository folder.
+if not defined BD_GAME if exist "..\..\Blast Doors 2.1\" set "BD_GAME=..\..\Blast Doors 2.1"
+if not defined BD_GAME exit /b 0
+copy /y build\Blast.exe "%BD_GAME%\Blast.exe" >nul || (echo Could not copy to %BD_GAME%: is the game running? & exit /b 1)
+copy /y "How to play.txt" "%BD_GAME%\How to play.txt" >nul
+echo Copied to %BD_GAME%\Blast.exe
 exit /b 0
 
 :compile
