@@ -6,7 +6,7 @@ rem   set BD_COMPILE_ONLY=1 first to only compile the sources (no resources, no 
 rem Run it from the game folder: it loads Art\*.bmp from there.
 setlocal
 cd /d "%~dp0"
-call "%~dp0..\vcenv.bat" || exit /b 1
+call "..\vcenv.bat" || exit /b 1
 set OUT=build
 set DEFS=
 if /i "%1"=="original" (
