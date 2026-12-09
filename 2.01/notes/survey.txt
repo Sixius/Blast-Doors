@@ -1,0 +1,177 @@
+0x401000 195 |  | '0123456789abcdefABCDEF'
+0x401810 64 | CreateFileA, GetLastError | 
+0x401850 64 | CreateFileA, GetLastError | 
+0x401890 42 | CloseHandle, CreateFileA | 
+0x4018c0 19 | CreateDirectoryA | 
+0x4018e0 12 | CloseHandle | 
+0x4018f0 14 | GetFileSize | 
+0x401900 21 | SetFilePointer | 
+0x401920 33 | ReadFile | 
+0x401950 33 | WriteFile | 
+0x402900 133 | DispatchMessageA, PeekMessageA, TranslateMessage | 
+0x402990 64 | GetTickCount | 
+0x405a80 175 | DrawTextA, SetBkMode, SetTextColor | 
+0x405b30 111 | SetBkMode, SetTextAlign, SetTextColor, TextOutA | 
+0x405ba0 42 | TextOutA | 
+0x4080b0 100 |  | 'art/bigbomb.bmp'
+0x408120 101 | GlobalFree | 
+0x408210 268 | GlobalAlloc | 
+0x4083e0 136 | GlobalAlloc | 
+0x408470 184 | GlobalAlloc | 
+0x4092f0 579 | PostMessageA | 
+0x409560 384 |  | '%s suffers Critical Damage!' ; '%s\n%s\n%d %s Gone!' ; '%s\n%s\n%s Destroyed!' ; '%s\n%s\n'
+0x4096e0 276 |  | 'Militech Credit Chit!\n%s Wins $%d' ; 'Militech Special Coverage!\n%s Prestige +%d'
+0x409840 130 | GetTickCount | 
+0x40b2f0 1286 |  | 'Steel' ; 'Steel Panels are a quick fix for structural damag ; 'Titanium' ; 'Titanium was designed to withstand enormous heat 
+0x40b810 2588 |  | 'Optical Ranging' ; 'The cheapest method of improving your aim is an o ; 'Shimmer Emitter' ; 'A minor component added to the bases shields, wil
+0x40cc90 125 | GetTickCount | 
+0x40d7d0 4201 |  | 'Tracer' ; 'TRACERS are used primarily for ranging your shots ; '20" Shell' ; '20" Artillery Shells trace their origins all the 
+0x40f360 90 |  | 'no damage' ; 'dmg %d  emp %d  crit %%%d'
+0x40fd10 96 | GetTickCount | 
+0x4122f0 357 | PtInRect | 
+0x412900 81 |  | 'Player %d'
+0x412bc0 256 | GetDC, RealizePalette, ReleaseDC, SelectPalette, StretchDIBits | 
+0x412cc0 473 | ClientToScreen, GetDC, RealizePalette, ReleaseDC, SelectPalette | 
+0x412ea0 269 | ClientToScreen, SetRect | 
+0x412fb0 181 | ClientToScreen, SetRect | 
+0x414280 429 | FrameRect, SelectObject | 
+0x417b20 847 | CreateFileA, GetActiveWindow, GetFileSize, GlobalAlloc, GlobalLock | 'Could not open "%s" for read.\n' ; 'File system error on input file.\n' ; 'Insufficient memory for track buffer allocation\n ; 'Out of memory.\n'
+0x417e70 49 | ReadFile | 
+0x417eb0 166 | CloseHandle, GlobalFree, GlobalHandle, GlobalUnlock | 
+0x4181a0 308 | GetActiveWindow, MessageBoxA, ReadFile, SetFilePointer | 'Blast Doors' ; 'Read error on input file or file is corrupt.\n'
+0x418650 200 | GetActiveWindow, MessageBoxA, ReadFile, SetFilePointer | 'Blast Doors' ; 'Unable to seek to track buffer location in Refill ; 'Read operation failed prematurely!!'
+0x418720 616 |  | 'dwBufferTickLength = %lu\n'
+0x4189a0 127 | GlobalFree, GlobalHandle, GlobalUnlock | 
+0x418a20 494 | GlobalAlloc, GlobalLock | 
+0x418ec0 23 | CreateEventA | 'Wait For Buffer Return'
+0x418f50 232 | WaitForSingleObject | 
+0x419060 44 |  | 'Music\\*.mid'
+0x419090 70 |  | 'StreamPlay\n' ; 'Music/%s'
+0x4190e0 67 | CloseHandle | 
+0x4192c0 66 | DirectSoundCreate | 
+0x4193a0 5 | FreeResource, GlobalFree, GlobalHandle, GlobalUnlock | 
+0x4193d0 685 | FindResourceA, FreeLibrary, GetModuleFileNameA, GlobalAlloc, GlobalLock | 'Waves/%s.wav' ; '../Waves/%s.wav' ; '../%s' ; 'WAVE'
+0x419b30 222 | GlobalAlloc, GlobalLock | 
+0x419c10 136 | FreeResource, GlobalFree, GlobalHandle, GlobalUnlock | 
+0x419d10 148 | GetFileSize | 
+0x419e30 47 | CloseHandle | 
+0x419e60 80 | ReadFile | 
+0x419eb0 30 | CreateFileA | 
+0x419ed0 30 | CreateFileA | 
+0x419ef0 30 | CreateFileA | 
+0x419f30 49 | DirectDrawCreate | 
+0x419fb0 193 | GetSystemMetrics, MoveWindow, SetActiveWindow | 
+0x41a430 110 | SetRect | 
+0x41a570 247 | SetRect | 
+0x41a870 315 | SetRect | 
+0x41aab0 504 | SetRect | 
+0x41b970 86 |  | 'BLASTCOLORS'
+0x41b9d0 87 | RealizePalette, SelectPalette | 
+0x41ba70 122 | FindResourceA, LoadResource, LockResource, SizeofResource | 'PALETTE'
+0x41baf0 431 | CreatePalette, GetDC, GetSystemPaletteEntries, ReleaseDC | 
+0x41c600 745 |  | 'Default.sav' ; 'Art/LoadDlg.bmp'
+0x41c8f0 745 |  | 'Default.sav' ; 'Art/LoadDlg.bmp'
+0x41cbe0 304 | FindClose, FindFirstFileA, FindNextFileA | 'Saves/*.sav'
+0x41d490 1232 | GetTickCount | 'Art/OptsDlg.bmp'
+0x41e610 45 |  | 'Art/OkayDlg.bmp'
+0x41e9c0 611 |  | 'Art/AddrDlg.bmp'
+0x41ed60 80 |  | 'Text/death.txt' ; 'Text/news.txt' ; 'Text/quip.txt'
+0x41edb0 93 | GlobalFree | 
+0x41ee90 257 | GlobalAlloc | 
+0x41efe0 391 | FindClose, FindFirstFileA, FindNextFileA | 'Quips/*.wav' ; 'Quips/%s'
+0x41f170 97 | FindClose, FindFirstFileA, FindNextFileA | 'Quips/*.wav'
+0x41f3f0 196 | SetTimer | 'Art/entry.bmp' ; 'Art/plates.bmp'
+0x41f4c0 52 | KillTimer | 
+0x41f500 94 | SelectObject | 
+0x41f560 761 | DefWindowProcA, GetTickCount, SetCursor, SetTimer, ValidateRect | 
+0x4201c0 552 |  | 'Player #1' ; 'Player #2' ; 'Player #3' ; 'Player #4'
+0x424c60 39 |  | 'Please set your Online Callsign.\nBlank names suc
+0x4257b0 136 | SetTimer | 'Art/final.bmp' ; 'Art/waste.bmp'
+0x425840 74 | KillTimer | 
+0x425890 547 | DefWindowProcA, SetCursor, SetTimer, ValidateRect | 
+0x425e20 307 | SetRect | 
+0x426360 220 | SetTimer | 'Art/garage.bmp' ; 'Art/board.bmp' ; 'Art/store.bmp' ; 'Art/shop.bmp'
+0x426440 124 | KillTimer | 
+0x426690 117 |  | "You don't have any Weapons.\nAre you sure you are ; "You don't have Any Supplies.\nAre you sure you ar ; 'You still have loads of Cash.\nAre you sure you a
+0x426710 523 | DefWindowProcA, SetCursor, ValidateRect | 
+0x42cba0 219 |  | '%3d [%d] %s' ; '%s - Need Prestige'
+0x42cd50 341 |  | '%s %s' ; 'Yes ' ; ' No ' ; '%s%s'
+0x42d500 110 |  | ' #%d-**EMPTY**' ; ' %d-%s'
+0x42df20 157 | SetTimer | 'tiger3.mid' ; 'Art/logo.bmp'
+0x42dfc0 93 |  | 'Art/waste.bmp' ; 'Art/title.bmp' ; 'Art/bunker.bmp'
+0x42e020 91 | KillTimer | 
+0x42e080 233 | SetTimer | 
+0x42e180 161 | DefWindowProcA, SetCursor, ValidateRect | 
+0x42e230 423 | SelectObject | 
+0x42ea40 244 | SelectObject | 'SCAN' ; 'Score[%d] Kills[%d]' ; '**DEAD**' ; 'Error %%%d'
+0x42eb40 392 | FillRect, FrameRect | 
+0x42ecd0 712 |  | 'Resources:' ; '%s???' ; '%s$%d'
+0x42f260 778 | Ellipse, LineTo, MoveToEx, SelectObject | 'Bearing:'
+0x42f570 676 | Ellipse, LineTo, MoveToEx, SelectObject | 'Elevation: '
+0x42f820 126 |  | 'Charge: '
+0x42fa10 532 | LineTo, MoveToEx, SelectObject | 
+0x42fd10 532 | SelectObject | 'DamageLevels: %d%%' ; 'Heal+%d%%'
+0x42ff30 296 | FillRect, FrameRect, SetRect | 
+0x430060 92 | SetRect | 
+0x4300c0 827 | LineTo, MoveToEx, SelectObject | 
+0x4304b0 51 |  | '+%d%%'
+0x430880 441 | GetTickCount | 
+0x430ae0 346 | GetTickCount, PostMessageA | 
+0x4311a0 469 | SelectObject, SetBkColor, SetTextAlign, SetTextColor | 
+0x4315b0 782 | SelectObject, SetBkMode, SetTextAlign, SetTextColor | '*** Empty ***' ; '(%d) %s'
+0x4318c0 328 | GetTickCount | 
+0x431b10 575 | GetTickCount, SelectObject, SetBkMode, SetTextAlign, SetTextColor | '---DEAD---' ; 'YOUR TURN!' ; 'Waiting...' ; '(%d) %s'
+0x431df0 43 | GetTickCount | 
+0x431e40 560 | FillRect, GetTickCount, SelectObject, SetRect | 
+0x432080 45 | Pie | 
+0x4320b0 46 | Pie | 
+0x4320e0 45 | Pie | 
+0x432110 129 | DispatchMessageA, PeekMessageA, TranslateMessage, WaitMessage | 
+0x4321a0 173 | SetTimer | 
+0x432250 295 | KillTimer | 
+0x432380 324 |  | 'Art/sprites.bmp' ; 'Art/toolbar.bmp' ; 'Art/damage.bmp' ; 'Art/gmain.bmp'
+0x4324d0 485 | DefWindowProcA, DestroyWindow, GetDC, PostQuitMessage, RealizePalette | 
+0x4326e0 703 | DefWindowProcA, GetCursorPos, PostMessageA, ScreenToClient, SetCursor | 
+0x4353c0 68 |  | 'Lobby Session'
+0x435410 40 | PostQuitMessage | 
+0x435440 96 | SetCursor | 
+0x4354a0 46 | PostQuitMessage | 
+0x4355b0 189 |  | 'Game Closed During Combat' ; 'Sorry, Game Full'
+0x4356e0 282 |  | '%s joins the game.\n%s is retired.'
+0x435800 457 |  | '%s joins the game.\n%s is retired.'
+0x435ba0 156 |  | '%s has left the game.\nAI %s takes over.'
+0x435c40 172 |  | "'Host'"
+0x435d00 143 |  | "'Host'" ; '%s has left the game.\nYou are now the Host.'
+0x435e60 274 | PostMessageA | 
+0x4361b0 76 | PostMessageA | 
+0x437360 43 | CoGetClassObject, CoInitialize | 
+0x437390 17 | CoUninitialize | 
+0x4373b0 147 | CreateEventA, CreateThread | 
+0x437450 146 | CloseHandle, SetEvent, WaitForSingleObject | 
+0x437620 98 | GlobalFree, GlobalHandle, GlobalUnlock | 
+0x437690 359 | GlobalFree, GlobalHandle, GlobalUnlock | 
+0x437850 276 | DirectPlayLobbyCreateA | 
+0x437b40 217 |  | 'Shareware\n\n'
+0x438900 260 | CreateEventA, CreateThread | 
+0x438a10 140 | CloseHandle, SetEvent, WaitForSingleObject | 
+0x438bc0 55 | GlobalFree, GlobalHandle, GlobalUnlock | 
+0x438c00 183 | GlobalFree, GlobalHandle, GlobalUnlock | 
+0x438cf0 360 | DirectPlayLobbyCreateA | 
+0x4390e0 139 | GetTickCount, SetCursor | 
+0x4391b0 158 |  | "%s's %s"
+0x439d90 736 | GetCommandLineA, GetComputerNameA | 'Player'
+0x43a070 463 | GetComputerNameA | '[Blast]\r\n' ; '%s%s\r\n' ; '%s=%s\r\n' ; '%s%d\r\n'
+0x43a240 678 |  | '0x9e5cafa75d' ; '0xeeba8363a9' ; 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+0x43a510 89 |  | '.exe'
+0x43a570 166 |  | '[%s]\n'
+0x43a690 77 |  | 'Saves\\%s' ; '%s.sav'
+0x43a6e0 155 |  | 'Saves'
+0x43a780 120 |  | 'Saves\\%s'
+0x43a950 745 |  | 'Waiting for %s\n%s'
+0x43ac40 219 |  | 'Waiting for %s\n%s'
+0x43ade0 1476 |  | 'laser666' ; 'laser999'
+0x43b3b0 299 |  | 'shotfile.txt' ; '\n%s %d %s %d\n' ; 'XYZ: %d %d %d\n' ; 'DXYZ: %d %d %d\n'
+0x43b7b0 205 | SetActiveWindow, SetCursor | 
+0x43b8c0 62 | MessageBoxA | 'ERROR: %s' ; 'ERROR - EXIT'
+0x43b900 306 | AdjustWindowRectEx, CreateWindowExA, GetStockObject, LoadIconA, RegisterClassA | 'MAIN CLASS' ; 'Blast Doors'
+0x43ba40 83 | LoadCursorA | 'BD_ARROW' ; 'BD_DRAG' ; 'BD_SCAN' ; 'BD_WAIT'
