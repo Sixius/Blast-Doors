@@ -1,0 +1,2043 @@
+{
+ "_comment": "Address -> name for Blast.exe 1.1b. Source of truth for naming; status: confirmed (code read) | likely (strong evidence) | guess.",
+ "functions": {
+  "0x401000": {
+   "name": "InitDirectDraw",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401020": {
+   "name": "ReleaseDirectDraw",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401040": {
+   "name": "GetPrimaryDesc",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401060": {
+   "name": "CreatePrimaryFullScreen",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4010b0": {
+   "name": "CreatePrimaryWindowed",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401140": {
+   "name": "CreatePrimary",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4011a0": {
+   "name": "CreateOffscreenSurface",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401250": {
+   "name": "RestorePrimary",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401270": {
+   "name": "CreateScreenBitmapInfo",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401350": {
+   "name": "PrepareDDrawEnviron",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4014a0": {
+   "name": "LockSurfaceBits",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4014d0": {
+   "name": "ShowHelpDialog",
+   "status": "likely",
+   "note": "BDtext\\help.txt, dialog helpDlog",
+   "source": "src/blast.cpp"
+  },
+  "0x401620": {
+   "name": "HelpDlgProc",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4017c0": {
+   "name": "DrawHelpPage",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401a70": {
+   "name": "DrawQuarterDIB",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401ad0": {
+   "name": "HelpClick",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401b90": {
+   "name": "LoadHelpText",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401d70": {
+   "name": "InitEnvironment",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401e80": {
+   "name": "Game_Init",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401f90": {
+   "name": "Game_Shutdown",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x401fb0": {
+   "name": "FatalError",
+   "status": "confirmed",
+   "note": "MessageBox 'ERROR: %s' / 'ERROR - EXIT'",
+   "source": "src/blast.cpp"
+  },
+  "0x401ff0": {
+   "name": "CreateMainWindow",
+   "status": "confirmed",
+   "note": "class 'MAIN CLASS', title 'Blast Doors'",
+   "source": "src/blast.cpp"
+  },
+  "0x402130": {
+   "name": "LoadCursors",
+   "status": "confirmed",
+   "note": "BD_ARROW, BD_DRAG, BD_SCAN",
+   "source": "src/blast.cpp"
+  },
+  "0x402180": {
+   "name": "LoadBitmapBits",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x402270": {
+   "name": "LoadFonts",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4024a0": {
+   "name": "GetBit",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4024d0": {
+   "name": "LoadSounds",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x402550": {
+   "name": "InitSubsystems",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x402560": {
+   "name": "FreeScreenBitmapInfo",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x402580": {
+   "name": "FreeSounds",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x4025e0": {
+   "name": "FreeFonts",
+   "status": "confirmed",
+   "source": "src/blast.cpp"
+  },
+  "0x402610": {
+   "name": "ResetBattle",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402710": {
+   "name": "StartTicks",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402730": {
+   "name": "WriteBytes",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402760": {
+   "name": "ReadBytes",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402790": {
+   "name": "SaveGameData",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402860": {
+   "name": "LoadGameData",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402930": {
+   "name": "InitFileDialog",
+   "status": "confirmed",
+   "source": "src/game.cpp"
+  },
+  "0x402970": {
+   "name": "SaveGameDialog",
+   "status": "likely",
+   "source": "src/game.cpp"
+  },
+  "0x402a40": {
+   "name": "LoadGameDialog",
+   "status": "likely",
+   "source": "src/game.cpp"
+  },
+  "0x402b10": {
+   "name": "Debug_LogShot",
+   "status": "likely",
+   "note": "appends to shotfile.txt",
+   "source": "src/game.cpp"
+  },
+  "0x402c20": {
+   "name": "ConverterInit",
+   "status": "confirmed",
+   "note": "MSTRCONV.C sample code region starts here",
+   "source": "src/music.cpp"
+  },
+  "0x402f80": {
+   "name": "ReadFileExact",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x402fc0": {
+   "name": "ConverterCleanup",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403070": {
+   "name": "ConvertToBuffer",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x4032b0": {
+   "name": "RewindConverter",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x4033f0": {
+   "name": "GetTrackVDWord",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403460": {
+   "name": "GetTrackEvent",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403730": {
+   "name": "GetTrackByte",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403770": {
+   "name": "RefillTrackBuffer",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403840": {
+   "name": "AddEventToStreamBuffer",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403ab0": {
+   "name": "Music_NoError",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403ac0": {
+   "name": "StreamBufferCleanup",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403b50": {
+   "name": "StreamBufferSetup",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x403d80": {
+   "name": "MidiProc",
+   "status": "confirmed",
+   "source": "src/music.cpp",
+   "note": "not a function in Ghidra: only referenced as the midiStreamOpen callback"
+  },
+  "0x403f90": {
+   "name": "SetAllChannelVolumes",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404000": {
+   "name": "SetChannelVolume",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404050": {
+   "name": "CreateBufferEvent",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404070": {
+   "name": "Music_Start",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x4040f0": {
+   "name": "Music_Stop",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x4041e0": {
+   "name": "Music_Resume",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404200": {
+   "name": "Music_Play",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404240": {
+   "name": "Music_Shutdown",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404290": {
+   "name": "Music_SetVolume",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x4042d0": {
+   "name": "Music_PlayRandom",
+   "status": "confirmed",
+   "source": "src/music.cpp"
+  },
+  "0x404300": {
+   "name": "ShowOptions",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404340": {
+   "name": "OptionsDlgProc",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x4048f0": {
+   "name": "DrawOptions",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404960": {
+   "name": "DrawSlider",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x4049e0": {
+   "name": "OptionsPress",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404b40": {
+   "name": "InArea",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404b80": {
+   "name": "SliderValue",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404bc0": {
+   "name": "SetVolume",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404c80": {
+   "name": "OptionsRelease",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x404e70": {
+   "name": "OptionsDrag",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x405020": {
+   "name": "PaintOptions",
+   "status": "confirmed",
+   "source": "src/options.cpp"
+  },
+  "0x4050e0": {
+   "name": "LoadTexts",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x405130": {
+   "name": "FreeTexts",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x4051b0": {
+   "name": "PickLastWords",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x405200": {
+   "name": "LoadTextLines",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x405350": {
+   "name": "PickQuip",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x4054b0": {
+   "name": "CountQuipWaves",
+   "status": "confirmed",
+   "source": "src/text.cpp"
+  },
+  "0x405510": {
+   "name": "Sound_Init",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405560": {
+   "name": "Sound_Release",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405590": {
+   "name": "Sound_Shutdown",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4055d0": {
+   "name": "Sound::Load",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4058b0": {
+   "name": "Sound::CreateBuffers",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405980": {
+   "name": "Sound::Fill",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4059f0": {
+   "name": "Sound::Play",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405b10": {
+   "name": "Sound::StopAll",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405b70": {
+   "name": "Sound::Restore",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405ba0": {
+   "name": "Sound::GetFormat",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405c60": {
+   "name": "Sound::GetDataSize",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405d00": {
+   "name": "Sound::ReadData",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405de0": {
+   "name": "Sound::Free",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405e60": {
+   "name": "Sound_Free",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405e70": {
+   "name": "DiskFile",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405eb0": {
+   "name": "DiskFile::~DiskFile",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405ec0": {
+   "name": "DiskFile::Open",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405f60": {
+   "name": "DiskFile::Open",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x405fe0": {
+   "name": "DiskFile::Close",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x406010": {
+   "name": "DiskFile::Read",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x406060": {
+   "name": "DiskFile_CreateRead",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x406080": {
+   "name": "DiskFile_CreateWrite",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4060a0": {
+   "name": "DiskFile_CreateReadWrite",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4060c0": {
+   "name": "OpenMemoryWave (mmioOpen wrapper)",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x4060e0": {
+   "name": "ComputerTurn",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x4062c0": {
+   "name": "LastShot",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x406360": {
+   "name": "UseItem",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x406400": {
+   "name": "PickTarget",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x4064d0": {
+   "name": "AimAt",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x4066a0": {
+   "name": "AimAnywhere",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x406850": {
+   "name": "TraceShot",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x4069f0": {
+   "name": "InitPlayers",
+   "status": "likely",
+   "note": "places tanks, names computer players; stubbed",
+   "source": "src/player.cpp"
+  },
+  "0x406c90": {
+   "name": "RandomOrder",
+   "status": "confirmed",
+   "note": "computer shopping; modulo by cash left",
+   "source": "src/player.cpp"
+  },
+  "0x406ee0": {
+   "name": "DefaultOrder",
+   "status": "confirmed",
+   "note": "balanced shopping",
+   "source": "src/player.cpp"
+  },
+  "0x407100": {
+   "name": "DrawTank",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x407550": {
+   "name": "DrawShot",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x4076e0": {
+   "name": "DrawShield",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x407960": {
+   "name": "DrawSpark",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x407b60": {
+   "name": "DrawFlame",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x407da0": {
+   "name": "DrawBlast",
+   "status": "confirmed",
+   "source": "src/player.cpp"
+  },
+  "0x407f80": {
+   "name": "CreateClock",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x407fe0": {
+   "name": "Clock_Init",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x407ff0": {
+   "name": "Clock_Elapsed",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408000": {
+   "name": "Clock_FrameTime",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408010": {
+   "name": "Clock_Since",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408020": {
+   "name": "Clock_Tick",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408040": {
+   "name": "Clock_Reset",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408060": {
+   "name": "Angle",
+   "status": "confirmed",
+   "source": "src/clock.cpp"
+  },
+  "0x408120": {
+   "name": "PanelClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x4081c0": {
+   "name": "SeeClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408240": {
+   "name": "PickClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x4082c0": {
+   "name": "AimClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408510": {
+   "name": "WeaponClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408700": {
+   "name": "ItemClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x4087a0": {
+   "name": "PlayerBarClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408880": {
+   "name": "ToolClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408bd0": {
+   "name": "WorldClick",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408ca0": {
+   "name": "PanelDrag",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408e00": {
+   "name": "CameraDrag",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x408f10": {
+   "name": "AimDrag",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x409020": {
+   "name": "BattleKey",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x409150": {
+   "name": "PresentTool",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x409180": {
+   "name": "PressTool",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x4092e0": {
+   "name": "ReleaseTool",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x409400": {
+   "name": "DrawTools",
+   "status": "confirmed",
+   "source": "src/input.cpp"
+  },
+  "0x409430": {
+   "name": "FireShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x4097a0": {
+   "name": "FadeBlast",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409800": {
+   "name": "GrowBlast",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409860": {
+   "name": "ShrinkBlast",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x4098d0": {
+   "name": "MoveShots",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409bd0": {
+   "name": "Explode",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409ce0": {
+   "name": "ShakeIfNear",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409d70": {
+   "name": "DrawFlyingShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x409ee0": {
+   "name": "DrawJumper",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a060": {
+   "name": "ProjectShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a100": {
+   "name": "RewindShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a180": {
+   "name": "StepShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a3f0": {
+   "name": "CatchUpShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a470": {
+   "name": "BounceShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a550": {
+   "name": "LaunchShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a7d0": {
+   "name": "CrowdPleaser",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a8c0": {
+   "name": "AddShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a940": {
+   "name": "RemoveShot",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40a980": {
+   "name": "InitShots",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40aa50": {
+   "name": "FreeShots",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40aa90": {
+   "name": "BuildDome",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40ab50": {
+   "name": "BuildBigDome",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40abe0": {
+   "name": "BuildRamps",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40aca0": {
+   "name": "BuildShieldDepth",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40adb0": {
+   "name": "SetBlastColors",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40aec0": {
+   "name": "CycleSparkle",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40aef0": {
+   "name": "DrawPuff",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b190": {
+   "name": "FlowNapalm",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b2c0": {
+   "name": "StartNapalm",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b2e0": {
+   "name": "CoolNapalm",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b310": {
+   "name": "BuildWobble",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b390": {
+   "name": "BuildSphere",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b4a0": {
+   "name": "DrawFireball",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40b7b0": {
+   "name": "DrawGlowball",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40bb00": {
+   "name": "DrawMudball",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40bda0": {
+   "name": "DrawFireball2",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40c0c0": {
+   "name": "LaserDefence",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40c440": {
+   "name": "ApplyCrater",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40c730": {
+   "name": "DigCrater",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40c970": {
+   "name": "RaiseMud",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40caf0": {
+   "name": "DigMud",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40cc70": {
+   "name": "BurnTanks",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40cd50": {
+   "name": "Damage",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40cf10": {
+   "name": "LandJumper",
+   "status": "confirmed",
+   "source": "src/shot.cpp"
+  },
+  "0x40ea10": {
+   "name": "BuildTrigTables",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40ead0": {
+   "name": "PresentRect",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40ec90": {
+   "name": "PresentScreen",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40ecf0": {
+   "name": "PresentScreen (jump thunk)",
+   "status": "confirmed",
+   "source": "src/present.cpp",
+   "note": "5-byte JMP to 0x40ec90; the title code calls through it"
+  },
+  "0x40ed00": {
+   "name": "PresentShake",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40edf0": {
+   "name": "PresentArea",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40ee80": {
+   "name": "BuildCircleTable",
+   "status": "confirmed",
+   "source": "src/present.cpp"
+  },
+  "0x40ef20": {
+   "name": "DrawWorld",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x40f540": {
+   "name": "DrawFrame",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x40f770": {
+   "name": "DrawTankName",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x40f8e0": {
+   "name": "DrawTrailDot",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x410290": {
+   "name": "DrawTrail",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x410320": {
+   "name": "DrawBlastShot",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x4103b0": {
+   "name": "DrawShotFrame",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x410440": {
+   "name": "TankAt",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x4104e0": {
+   "name": "InWorldView",
+   "status": "confirmed",
+   "source": "src/view.cpp"
+  },
+  "0x410570": {
+   "name": "NewWorld",
+   "status": "likely",
+   "note": "srand(g_dwGameSeed), builds terrain; stubbed",
+   "source": "src/world.cpp"
+  },
+  "0x4105a0": {
+   "name": "MakeHeights",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410740": {
+   "name": "DiamondStep",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410880": {
+   "name": "SquareStep",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x4109a0": {
+   "name": "Roughen",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410a00": {
+   "name": "Smooth",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410af0": {
+   "name": "MarkArena",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410bc0": {
+   "name": "PlantGrowth",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410cd0": {
+   "name": "BuildTown",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x410f10": {
+   "name": "BuildRoad",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x411020": {
+   "name": "MakeShading",
+   "status": "confirmed",
+   "source": "src/world.cpp"
+  },
+  "0x4110d0": {
+   "name": "CreatePaletteObject",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411130": {
+   "name": "SameRGB",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411160": {
+   "name": "Palette",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411180": {
+   "name": "Palette::Load",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411490": {
+   "name": "Palette::LoadBitmapSurface",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411870": {
+   "name": "Palette::NearestColor",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411920": {
+   "name": "Palette::Attach",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411930": {
+   "name": "Palette::LoadView",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x4119b0": {
+   "name": "Palette::LoadViewLocked",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411a50": {
+   "name": "Palette::LoadInto",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x411af0": {
+   "name": "BuildColorTables",
+   "status": "confirmed",
+   "source": "src/palette.cpp"
+  },
+  "0x412190": {
+   "name": "DrawInfoPanel",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x4122d0": {
+   "name": "PanelBackground",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x4123e0": {
+   "name": "PlayersPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x412920": {
+   "name": "WeaponsPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x412d90": {
+   "name": "AimPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413640": {
+   "name": "RadarDot",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x4137b0": {
+   "name": "StructurePage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x4137d0": {
+   "name": "ShieldPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x4137f0": {
+   "name": "ComputerPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413810": {
+   "name": "CoolantPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413830": {
+   "name": "StatPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413c70": {
+   "name": "HidePanel",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413ca0": {
+   "name": "ShowPanelPage",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413cf0": {
+   "name": "BlitStuff",
+   "status": "confirmed",
+   "source": "src/infopanel.cpp"
+  },
+  "0x413e00": {
+   "name": "Surface::Clear",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413e20": {
+   "name": "Surface::Create",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413e60": {
+   "name": "Surface",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413eb0": {
+   "name": "Surface",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413f40": {
+   "name": "Surface::~Surface",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413f90": {
+   "name": "Surface::Release",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413fb0": {
+   "name": "Surface::GetDesc",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x413fd0": {
+   "name": "Surface::SetBitsPointer",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414000": {
+   "name": "Surface::Lock",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414040": {
+   "name": "Surface::Unlock",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414090": {
+   "name": "View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x4140c0": {
+   "name": "View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x4140f0": {
+   "name": "View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414140": {
+   "name": "View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414180": {
+   "name": "View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x4141c0": {
+   "name": "View::InitFromDDS",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414250": {
+   "name": "View::InitNew",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x4142e0": {
+   "name": "View::InitSub",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414340": {
+   "name": "View::Reset",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414360": {
+   "name": "View::~View",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414380": {
+   "name": "View::BltTo",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x4144a0": {
+   "name": "View::DrawTo",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414510": {
+   "name": "View::DrawPartTo",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414580": {
+   "name": "View::Fill",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414640": {
+   "name": "View::BltFrom",
+   "status": "confirmed",
+   "source": "src/surface.cpp"
+  },
+  "0x414670": {
+   "name": "PixButton",
+   "status": "confirmed",
+   "source": "src/pixbutton.cpp"
+  },
+  "0x4148c0": {
+   "name": "PixButton::~PixButton",
+   "status": "confirmed",
+   "source": "src/pixbutton.cpp",
+   "note": "does not free the pressed picture (original leak)"
+  },
+  "0x414900": {
+   "name": "RegisterPixButtonClass",
+   "status": "confirmed",
+   "source": "src/pixbutton.cpp"
+  },
+  "0x414970": {
+   "name": "PixButton::Draw",
+   "status": "confirmed",
+   "source": "src/pixbutton.cpp"
+  },
+  "0x414aa0": {
+   "name": "PixButtonWndProc",
+   "status": "confirmed",
+   "source": "src/pixbutton.cpp",
+   "note": "not a function in Ghidra: only referenced from the window class"
+  },
+  "0x414c90": {
+   "name": "ClipRect",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414d00": {
+   "name": "Pen::Init",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414d40": {
+   "name": "Pen",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414d50": {
+   "name": "Pen",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414d90": {
+   "name": "Pen::MoveRel",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414db0": {
+   "name": "Pen::MoveTo",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414dd0": {
+   "name": "Pen::LineTo",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414df0": {
+   "name": "Pen::LineRel",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414f40": {
+   "name": "Pen::LineTo2",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x414f60": {
+   "name": "Pen::LineRel2",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4150c0": {
+   "name": "Pen::LineTo3",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4150e0": {
+   "name": "Pen::LineRel3",
+   "status": "confirmed",
+   "source": "src/pen.cpp",
+   "note": "shrinks the clip rectangle by 1 on each side every call and never restores it (original bug)"
+  },
+  "0x4152d0": {
+   "name": "Pen::FillRect",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4153a0": {
+   "name": "Pen::FrameRect",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415400": {
+   "name": "Pen::InvertMono",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415460": {
+   "name": "Pen::FrameRect2",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4154c0": {
+   "name": "Pen::XorRect",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415550": {
+   "name": "Pen::GradientRect",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4155f0": {
+   "name": "Pen::FillEllipse",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415740": {
+   "name": "Pen::QuarterRight",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415800": {
+   "name": "Pen::QuarterDown",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4158e0": {
+   "name": "Pen::QuarterUp",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4159c0": {
+   "name": "Pen::DrawString",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x4159f0": {
+   "name": "Pen::DrawNumber",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415a50": {
+   "name": "Pen::StringWidth",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415a90": {
+   "name": "Pen::NumberWidth",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415b20": {
+   "name": "Pen::CharWidth",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415b60": {
+   "name": "Pen::DrawChar",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415c60": {
+   "name": "Pen::DrawDigit",
+   "status": "confirmed",
+   "source": "src/pen.cpp"
+  },
+  "0x415f70": {
+   "name": "SaveScreenshot",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x416160": {
+   "name": "DrawToolPanel",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x416240": {
+   "name": "DrawGauges",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x4164a0": {
+   "name": "DrawPlayerBar",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x416690": {
+   "name": "DrawTurnLights",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x4167b0": {
+   "name": "DrawStatus",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x4169e0": {
+   "name": "DrawSprite",
+   "status": "confirmed",
+   "source": "src/panel.cpp",
+   "note": "opaque copy of g_rcSprites[i] (0x430c30) from sprites; screen rows stepped by 640"
+  },
+  "0x416ad0": {
+   "name": "DrawSpritePressed",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x416bd0": {
+   "name": "DrawGaugeAnim",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x416d20": {
+   "name": "ShowGameOver",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x417160": {
+   "name": "DrawWarning",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x417200": {
+   "name": "LoadToolAnim",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x417240": {
+   "name": "PanelOverlay",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x4173b0": {
+   "name": "PresentWorld",
+   "status": "confirmed",
+   "source": "src/panel.cpp"
+  },
+  "0x4174d0": {
+   "name": "EnterEntryScreen",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x417630": {
+   "name": "LeaveEntryScreen",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x4176d0": {
+   "name": "DrawVersion",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x4177e0": {
+   "name": "CreateEntryButtons",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x417940": {
+   "name": "DestroyEntryButtons",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x417970": {
+   "name": "EntryWndProc",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x417dd0": {
+   "name": "TypeNameChar",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x417ec0": {
+   "name": "DrawEntryScreen",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x4181a0": {
+   "name": "SwitchPanels",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418250": {
+   "name": "EnableEntryButtons",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418330": {
+   "name": "Frame3D",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418390": {
+   "name": "DrawMarker",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418400": {
+   "name": "DrawOpponents",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418490": {
+   "name": "DrawMoney",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418530": {
+   "name": "DrawTerrainEdge",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418670": {
+   "name": "DrawRounds",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x4187b0": {
+   "name": "DrawBrains",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418850": {
+   "name": "DrawTeamwork",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x4188f0": {
+   "name": "DrawPlayerName",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418ac0": {
+   "name": "EntryClick",
+   "status": "confirmed",
+   "source": "src/entry.cpp"
+  },
+  "0x418d30": {
+   "name": "EndRound",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x418e70": {
+   "name": "CreateResultsButtons",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x418fd0": {
+   "name": "FreeResults",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x419030": {
+   "name": "DestroyResultsButtons",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x419090": {
+   "name": "SpiralWipe",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x419200": {
+   "name": "ScoreRound",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x419430": {
+   "name": "ResultsWndProc",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x4195b0": {
+   "name": "DrawResults",
+   "status": "confirmed",
+   "source": "src/results.cpp"
+  },
+  "0x419940": {
+   "name": "StartGame",
+   "status": "confirmed",
+   "note": "seed + turn order, new world, InitPlayers, store/board views, loads order from blast.cfg on a new game",
+   "source": "src/store.cpp"
+  },
+  "0x419cb0": {
+   "name": "OrderDone",
+   "status": "confirmed",
+   "note": "three yes/no checks, flags from upgrades, SaveOrder, picks terrain edge, starts battle",
+   "source": "src/store.cpp"
+  },
+  "0x419dd0": {
+   "name": "FreeStore",
+   "status": "confirmed",
+   "note": "frees store and board views",
+   "source": "src/store.cpp"
+  },
+  "0x419e30": {
+   "name": "StoreWndProc",
+   "status": "confirmed",
+   "note": "screen mode 3; board slides 0..10 on a 50 ms timer",
+   "source": "src/store.cpp"
+  },
+  "0x419f60": {
+   "name": "StoreClick",
+   "status": "confirmed",
+   "note": "buttons, buy (left) / sell (right) by row",
+   "source": "src/store.cpp"
+  },
+  "0x41a2e0": {
+   "name": "DrawStore",
+   "status": "confirmed",
+   "note": "order board pages 1-4; leaves the board locked",
+   "source": "src/store.cpp"
+  },
+  "0x41b0d0": {
+   "name": "PresentStore",
+   "status": "confirmed",
+   "note": "board over store, colour 0 transparent, 640-byte rows",
+   "source": "src/store.cpp"
+  },
+  "0x41b280": {
+   "name": "LoadOrder",
+   "status": "confirmed",
+   "note": "blast.cfg: ammo[20], items[12], upgrades",
+   "source": "src/store.cpp"
+  },
+  "0x41b2e0": {
+   "name": "SaveOrder",
+   "status": "confirmed",
+   "note": "blast.cfg: ammo[20], items[12], upgrades",
+   "source": "src/store.cpp"
+  },
+  "0x41b380": {
+   "name": "ShowTitle",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41b400": {
+   "name": "StartTitleDoors",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41b5c0": {
+   "name": "FreeTitleView",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41b600": {
+   "name": "TitleWndProc",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41b7e0": {
+   "name": "DrawTitleFrame",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41bac0": {
+   "name": "FadeOut",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41bb70": {
+   "name": "FadeIn",
+   "status": "confirmed",
+   "source": "src/title.cpp"
+  },
+  "0x41bc20": {
+   "name": "WinMain",
+   "status": "confirmed",
+   "note": "PeekMessage loop until WM_QUIT; init 0x401e80, shutdown 0x401f90",
+   "source": "src/main.cpp"
+  },
+  "0x41bca0": {
+   "name": "StartBattle",
+   "status": "likely",
+   "note": "screen mode 4; stubbed as FUN_0041bca0 (smoke screen)",
+   "source": "src/battle.cpp"
+  },
+  "0x41beb0": {
+   "name": "FreeBattleViews",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41bf60": {
+   "name": "MainWndProc",
+   "status": "confirmed",
+   "source": "src/main.cpp"
+  },
+  "0x41c140": {
+   "name": "BattleWndProc",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c300": {
+   "name": "SlidePanel",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c3a0": {
+   "name": "HumanBackIn",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c3c0": {
+   "name": "HumanOut",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c3e0": {
+   "name": "KillPlayer",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c470": {
+   "name": "BattleFrame",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c910": {
+   "name": "BattleClick",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41c9c0": {
+   "name": "BattleMouseMove",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41ca30": {
+   "name": "PlaySfx",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41ca50": {
+   "name": "ChatChar",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41cb20": {
+   "name": "ChatCommand",
+   "status": "confirmed",
+   "source": "src/battle.cpp"
+  },
+  "0x41d0e0": {
+   "name": "operator_delete",
+   "status": "confirmed",
+   "crt": true,
+   "note": "free"
+  },
+  "0x41d0f0": {
+   "name": "operator_new",
+   "status": "confirmed",
+   "crt": true,
+   "note": "_nh_malloc(size,1)"
+  },
+  "0x41d7f0": {
+   "name": "bd_srand",
+   "status": "confirmed",
+   "crt": true,
+   "source": "src/crt.cpp"
+  },
+  "0x41d800": {
+   "name": "bd_rand",
+   "status": "confirmed",
+   "crt": true,
+   "note": "MSVC LCG: s = s*214013 + 2531011; return (s>>16)&0x7fff. Seed at 0x4321e8",
+   "source": "src/crt.cpp"
+  },
+  "0x41d830": {
+   "name": "sprintf",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41d8a0": {
+   "name": "fclose",
+   "status": "likely",
+   "crt": true
+  },
+  "0x41d920": {
+   "name": "fprintf",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41d990": {
+   "name": "fopen",
+   "status": "confirmed",
+   "crt": true,
+   "note": "_fsopen(name, mode, _SH_DENYNO)"
+  },
+  "0x41d9b0": {
+   "name": "free",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41da00": {
+   "name": "malloc",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41da20": {
+   "name": "_nh_malloc",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41dad0": {
+   "name": "DDTrace",
+   "status": "confirmed",
+   "crt": true,
+   "note": "bare RET, called 24x from game code (debug trace, and empty destructors such as ~Pen folded onto it); drop in reconstruction",
+   "source": "src/crt.cpp"
+  },
+  "0x41db20": {
+   "name": "_ftol",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41db50": {
+   "name": "asin",
+   "status": "likely",
+   "crt": true,
+   "note": "x87 intrinsic: atan(x/sqrt((1+x)(1-x)))"
+  },
+  "0x41dc20": {
+   "name": "strncmp",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41dc60": {
+   "name": "WinMainCRTStartup",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x41f990": {
+   "name": "_close",
+   "status": "likely",
+   "crt": true
+  },
+  "0x422450": {
+   "name": "_write",
+   "status": "likely",
+   "crt": true
+  },
+  "0x422c80": {
+   "name": "_open",
+   "status": "confirmed",
+   "crt": true,
+   "note": "_sopen(name, flags, _SH_DENYNO, pmode)"
+  },
+  "0x423c50": {
+   "name": "strncpy",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x4241b0": {
+   "name": "_read",
+   "status": "likely",
+   "crt": true
+  },
+  "0x425b50": {
+   "name": "DiskFile_Sync",
+   "status": "confirmed",
+   "source": "src/sound.cpp"
+  },
+  "0x426170": {
+   "name": "_filelength",
+   "status": "confirmed",
+   "crt": true
+  },
+  "0x426200": {
+   "name": "_creat",
+   "status": "confirmed",
+   "crt": true,
+   "note": "_open(name, O_CREAT|O_TRUNC|O_RDWR, pmode)"
+  },
+  "0x42d678": {
+   "name": "void",
+   "status": "confirmed",
+   "source": "src/terrain.cpp"
+  }
+ }
+}

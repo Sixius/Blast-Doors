@@ -1,0 +1,10 @@
+{"functions": {"0x40d0a0": "DrawCell", "0x40d100": "DrawLand", "0x40d1e0": "DrawClipped",
+               "0x40d2b0": "DrawWater", "0x40d3b0": "DrawScorched", "0x40d5f0": "DrawBurning",
+               "0x40d8b0": "DrawGrowth", "0x40db60": "DrawGrowth2", "0x40de40": "DrawTown",
+               "0x40e0e0": "DrawRoad", "0x40e3a0": "FillColumn"},
+ "symbols": {"0x4421f0": "g_pDepthBits", "0x4421f4": "g_pTerrainBits",
+             "0x4421f8": "s_byFlameColor", "0x4421fc": "s_wFlameTop", "0x442200": "s_nFlameRow",
+             "0x489254": "g_nFrame"},
+ "offsets": {"0x4881d0": "g_nHorizon"},
+ "tables": {"0x42d678": "s_pfnDrawType"},
+ "skip": ["0x40e3a0"]}
