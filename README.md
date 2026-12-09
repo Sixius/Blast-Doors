@@ -6,6 +6,13 @@ This is a game preservation project. Old Windows games quietly stop working as t
 
 It's an unofficial fan effort, not affiliated with Fred's Friends, and made for love of the game rather than profit. Blast Doors was made by Elden Bishop and Fred Haslam (coding and design), Ted Galaday and Ami Witt (artwork) and Mike Clemmons (music), and published by Fred's Friends, Inc. See [Credits](#credits).
 
+<p align="center">
+  <img src="docs/order.png" width="49%" alt="The Ordering Form, where you buy weapons between rounds">
+  <img src="docs/battle.png" width="49%" alt="A battle: four tanks on a cratered 3D landscape, with the aiming panel below">
+</p>
+
+<p align="center"><em>The Ordering Form, and a battle in progress (2.1 fan patch)</em></p>
+
 | Folder | What it is |
 |---|---|
 | [`1.1b/`](1.1b/) | Blast Doors 1.1b, September 1997. The original shareware game, DirectX 3. |
@@ -14,11 +21,11 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 | [`2.04/`](2.04/) | Blast Doors 2.04, July 1999. The last official release. |
 | [`2.1/`](2.1/) | **The 2.1 fan patch**, built on 2.04. |
 
+The first four are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
+
 ## Just want to play?
 
 Download **`BlastDoors-2.1.zip`** from the [Releases page](https://github.com/Sixius/Blast-Doors/releases). It holds the new `Blast.exe` and a `How to play.txt`. Put `Blast.exe` in your Blast Doors 2.04 folder and double-click it. You need your own copy of Blast Doors 2.04, because the game's pictures, sounds and music aren't included. The [2.1 README](2.1/README.md#installing) has the details.
-
-The first four are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
 
 ## How it was done
 
