@@ -1,5 +1,5 @@
 // battle.cpp - WinMain, the main window procedure and the battle screen
-// (original 0x4392d0-0x43c57f).
+// (original 0x4394b0-0x43c76f).
 //
 // The battle screen is the 3D view of the map (the world container, drawn by render.cpp), the
 // toolbar around it, and a panel under the view that slides in one of seven pages: tank info,
@@ -15,9 +15,9 @@
 #include "widget.h"
 #include "sound.h"
 
-bool    g_bInactive;            // 0x4a084c
+bool    g_bInactive;            // 0x4a0f1c
 
-// 0x4392d0
+// 0x4394b0
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
     MSG msg;
@@ -39,7 +39,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     return (int)msg.wParam;
 }
 
-// 0x439690
+// 0x439870
 LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg) {
@@ -104,110 +104,110 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 // ---------------------------------------------------------------------------
 // The battle screen's surfaces and widgets
 
-bool                 g_bBattleReady;        // 0x4a0850  the opening is over: the fire button works
-bool                 g_bShakeScreen;        // 0x4a0854  the next frame is presented shaken (shots)
-IDirectDrawSurface* g_lpDDSPanel;           // 0x4a0858  the panel under the view (0x200 x 0x7e)
-IDirectDrawSurface*  g_lpDDSToolbar;        // 0x4a085c  Art/toolbar.bmp: the frame and its buttons
-static IDirectDrawSurface* s_lpDDSWorld;    // 0x4a0860  the finished view (g_ddsdWorld)
-static IDirectDrawSurface* s_lpDDSBackdrop; // 0x4a0864  Art/back1-4.bmp, by map style
-static IDirectDrawSurface* s_lpDDSTerrain;  // 0x4a0868  backdrop + terrain (g_ddsdTerrain)
-static IDirectDrawSurface* s_lpDDSDepth;    // 0x4a086c  depth per pixel, locked while shown (g_ddsdDepth)
-IDirectDrawSurface*  g_lpDDSSprites;        // 0x4a0870  Art/sprites.bmp (g_ddsdSprites)
-IDirectDrawSurface*  g_lpDDSDamage;         // 0x4a0874  Art/damage.bmp
-IDirectDrawSurface*  g_lpDDSGmain;          // 0x4a0878  Art/gmain.bmp
-IDirectDrawSurface*  g_lpDDSPeace;          // 0x4a087c  Art/peace.bmp
-IDirectDrawSurface*  g_lpDDSSkull;          // 0x4a0880  Art/skull.bmp
-static int           s_nCoverFrame;         // 0x4a088c  0 closed - 4 open
-static bool          s_bCoverOpen;          // 0x4a0890  the fire button is out
-static int           s_nDragX, s_nDragY;    // 0x4a089c  where a drag of the view started
-static int           s_nDragTilt;           // 0x4a08ac  ... and the tilt and angle then
-static int           s_nDragAngle;          // 0x4a08d0
-static int           s_nCoverStart;         // 0x4a08b0  g_nFrame when the cover started moving
-static int           s_nNextPage;           // 0x4a08c0  page to show after the current one
-int                  g_nPanelMode;          // 0x4a08c4  page shown, 1-7; 8 none
-Container*    g_pBattle;                    // 0x4a08d4  the root container
+bool                 g_bBattleReady;        // 0x4a0f20  the opening is over: the fire button works
+bool                 g_bShakeScreen;        // 0x4a0f24  the next frame is presented shaken (shots)
+IDirectDrawSurface* g_lpDDSPanel;           // 0x4a0f28  the panel under the view (0x200 x 0x7e)
+IDirectDrawSurface*  g_lpDDSToolbar;        // 0x4a0f2c  Art/toolbar.bmp: the frame and its buttons
+static IDirectDrawSurface* s_lpDDSWorld;    // 0x4a0f30  the finished view (g_ddsdWorld)
+static IDirectDrawSurface* s_lpDDSBackdrop; // 0x4a0f34  Art/back1-4.bmp, by map style
+static IDirectDrawSurface* s_lpDDSTerrain;  // 0x4a0f38  backdrop + terrain (g_ddsdTerrain)
+static IDirectDrawSurface* s_lpDDSDepth;    // 0x4a0f3c  depth per pixel, locked while shown (g_ddsdDepth)
+IDirectDrawSurface*  g_lpDDSSprites;        // 0x4a0f40  Art/sprites.bmp (g_ddsdSprites)
+IDirectDrawSurface*  g_lpDDSDamage;         // 0x4a0f44  Art/damage.bmp
+IDirectDrawSurface*  g_lpDDSGmain;          // 0x4a0f48  Art/gmain.bmp
+IDirectDrawSurface*  g_lpDDSPeace;          // 0x4a0f4c  Art/peace.bmp
+IDirectDrawSurface*  g_lpDDSSkull;          // 0x4a0f50  Art/skull.bmp
+static int           s_nCoverFrame;         // 0x4a0f5c  0 closed - 4 open
+static bool          s_bCoverOpen;          // 0x4a0f60  the fire button is out
+static int           s_nDragX, s_nDragY;    // 0x4a0f6c  where a drag of the view started
+static int           s_nDragTilt;           // 0x4a0f7c  ... and the tilt and angle then
+static int           s_nDragAngle;          // 0x4a0fa0
+static int           s_nCoverStart;         // 0x4a0f80  g_nFrame when the cover started moving
+static int           s_nNextPage;           // 0x4a0f90  page to show after the current one
+int                  g_nPanelMode;          // 0x4a0f94  page shown, 1-7; 8 none
+Container*    g_pBattle;                    // 0x4a0fa4  the root container
 
-DDSURFACEDESC        g_ddsdWorld;           // 0x4a0690
-DDSURFACEDESC        g_ddsdDepth;           // 0x4a0700
-DDSURFACEDESC        g_ddsdTerrain;         // 0x4a0770
-DDSURFACEDESC        g_ddsdSprites;         // 0x4a07e0
+DDSURFACEDESC        g_ddsdWorld;           // 0x4a0d60
+DDSURFACEDESC        g_ddsdDepth;           // 0x4a0dd0
+DDSURFACEDESC        g_ddsdTerrain;         // 0x4a0e40
+DDSURFACEDESC        g_ddsdSprites;         // 0x4a0eb0
 
-static RECT s_rcView  = { 0, 0, VIEW_W, VIEW_H };   // 0x4581b0
+static RECT s_rcView  = { 0, 0, VIEW_W, VIEW_H };   // 0x458860
 
-static const char* s_pszBackdrop[4] = {             // 0x4581a0
+static const char* s_pszBackdrop[4] = {             // 0x458850
     "Art/back1.bmp", "Art/back2.bmp", "Art/back3.bmp", "Art/back4.bmp"
 };
 
-static int s_nWeaponSel = -1;                       // 0x458270  row of the weapon list
-int g_nSupplySel[4] = { -1, -1, -1, -1 };    // 0x458278  supply chosen in each list
-static int s_nDialDrag = 2;                         // 0x4582a8  0 angle dial, 1 tilt dial, 2 none
+static int s_nWeaponSel = -1;                       // 0x458920  row of the weapon list
+int g_nSupplySel[4] = { -1, -1, -1, -1 };    // 0x458928  supply chosen in each list
+static int s_nDialDrag = 2;                         // 0x458958  0 angle dial, 1 tilt dial, 2 none
 
-static bool BattlePoll(Container*);         // 0x439b60
-static bool WorldPoll(Container*);          // 0x439c10
-static bool WorldDown(int x, int y);        // 0x43bbe0
-static bool WorldMove(int x, int y);        // 0x43bca0
-static bool AimDown(int x, int y);          // 0x43bdf0
-static bool AimUp(int x, int y);            // 0x43bf60
-static bool AimMove(int x, int y);          // 0x43bf70
-static int  WeaponText(int i, char* buf);   // 0x43b550
-static int  WeaponSelect(int i);            // 0x43b630
-static int  SupplyText(int i, char* buf);   // 0x43b6b0
-static int  SupplySelect(int i);            // 0x43b750
-static int  UpgradeText(int i, char* buf);  // 0x43b810
-static int  TiltSelect(int i);              // 0x43b950
-static int  PowerSelect(int i);             // 0x43b980
-static void SetPage(int page);              // 0x43c0a0
-static void PageShown(Container*);          // 0x43c030
-static void PageHidden(Container*);         // 0x43c050
-static void SupplyPage1(Button*);           // 0x43c1f0
-static void SupplyPage2(Button*);           // 0x43c200
-static void SupplyPage3(Button*);           // 0x43c210
-static void SupplyPage4(Button*);           // 0x43c220
-static void InfoPage(Button*);              // 0x43c230
-static void ArmPage(Button*);             // 0x43c240
-static void AimPage(Button*);               // 0x43c250
-static void NoPage(Button*);                // 0x43c260
-static void MenuClick(Button*);             // 0x43c270
-static void FireClick(Button*);             // 0x43c280
-static void CoverClick(Button*);            // 0x43c2c0
-static void AngleLess(Button*);             // 0x43c310
-static void AngleMore(Button*);             // 0x43c330
-static void TiltLess(Button*);              // 0x43c350
-static void TiltMore(Button*);              // 0x43c370
-static void PowerLess10(Button*);           // 0x43c390
-static void PowerMore10(Button*);           // 0x43c3e0
-static void PowerLess1(Button*);            // 0x43c430
-static void PowerMore1(Button*);            // 0x43c480
-static void MoveCover(void);                // 0x43c4d0
+static bool BattlePoll(Container*);         // 0x439d40
+static bool WorldPoll(Container*);          // 0x439df0
+static bool WorldDown(int x, int y);        // 0x43bdc0
+static bool WorldMove(int x, int y);        // 0x43be80
+static bool AimDown(int x, int y);          // 0x43bfd0
+static bool AimUp(int x, int y);            // 0x43c140
+static bool AimMove(int x, int y);          // 0x43c150
+static int  WeaponText(int i, char* buf);   // 0x43b730
+static int  WeaponSelect(int i);            // 0x43b810
+static int  SupplyText(int i, char* buf);   // 0x43b890
+static int  SupplySelect(int i);            // 0x43b930
+static int  UpgradeText(int i, char* buf);  // 0x43b9f0
+static int  TiltSelect(int i);              // 0x43bb30
+static int  PowerSelect(int i);             // 0x43bb60
+static void SetPage(int page);              // 0x43c280
+static void PageShown(Container*);          // 0x43c210
+static void PageHidden(Container*);         // 0x43c230
+static void SupplyPage1(Button*);           // 0x43c3d0
+static void SupplyPage2(Button*);           // 0x43c3e0
+static void SupplyPage3(Button*);           // 0x43c3f0
+static void SupplyPage4(Button*);           // 0x43c400
+static void InfoPage(Button*);              // 0x43c410
+static void ArmPage(Button*);             // 0x43c420
+static void AimPage(Button*);               // 0x43c430
+static void NoPage(Button*);                // 0x43c440
+static void MenuClick(Button*);             // 0x43c460
+static void FireClick(Button*);             // 0x43c470
+static void CoverClick(Button*);            // 0x43c4b0
+static void AngleLess(Button*);             // 0x43c500
+static void AngleMore(Button*);             // 0x43c520
+static void TiltLess(Button*);              // 0x43c540
+static void TiltMore(Button*);              // 0x43c560
+static void PowerLess10(Button*);           // 0x43c580
+static void PowerMore10(Button*);           // 0x43c5d0
+static void PowerLess1(Button*);            // 0x43c620
+static void PowerMore1(Button*);            // 0x43c670
+static void MoveCover(void);                // 0x43c6c0
 
-// Static initialisers 0x439e40-0x43bdb0, in the original's order
+// Static initialisers 0x43a020-0x43bf90, in the original's order
 #define TSPR(x, y, w, h) new Sprite(&g_lpDDSToolbar, x, y, w, h)
 #define GSPR(x, y, w, h) new Sprite(&g_lpDDSGmain, x, y, w, h)
 #define SPR(x, y, w, h)  new Sprite(&g_lpDDSSprites, x, y, w, h)
 
-static Mover* s_pToolbar = new Mover(TSPR(0, 0, 0x280, 0x1e0), 0);                      // 0x4a0894
-static Sprite* s_pCoverFrame[6] = {                                                      // 0x4a08e0
+static Mover* s_pToolbar = new Mover(TSPR(0, 0, 0x280, 0x1e0), 0);                      // 0x4a0f64
+static Sprite* s_pCoverFrame[6] = {                                                      // 0x4a0fb0
     SPR(0, 0x50, 0x5c, 0x28), SPR(0, 0x78, 0x5c, 0x28), SPR(0, 0xa0, 0x5c, 0x28),
     SPR(0, 200, 0x5c, 0x28), SPR(0, 0xf0, 0x5c, 0x28), NULL
 };
-static Mover* s_pCover = new Mover(NULL, 0xf, 0x1b0);                                    // 0x4a0888
-static Mover* s_pTurnArrow = new Mover(GSPR(0x95, 0, 0x28, 0x28), 0xf, 0x1e);            // 0x4a08b8
-static Button* s_pToolBtn[12] = {                                                        // 0x4a08f8
+static Mover* s_pCover = new Mover(NULL, 0xf, 0x1b0);                                    // 0x4a0f58
+static Mover* s_pTurnArrow = new Mover(GSPR(0x95, 0, 0x28, 0x28), 0xf, 0x1e);            // 0x4a0f88
+static Button* s_pToolBtn[12] = {                                                        // 0x4a0fc8
     new Button(TSPR(0xe, 0x9e, 0x22, 0x1f), SupplyPage1),
     new Button(TSPR(0xe, 0xd2, 0x22, 0x1f), SupplyPage2),
     new Button(TSPR(0xe, 0x106, 0x22, 0x1f), SupplyPage3),
     new Button(TSPR(0xe, 0x139, 0x22, 0x20), SupplyPage4),
     new Button(TSPR(0xe, 0x172, 0x2b, 0x31), ArmPage),
     new Button(TSPR(0x41, 0x172, 0x2b, 0x31), AimPage),
-    new Button(0xf, 0x1b0, 0x5c, 0x28, CoverClick),                                     // 0x4a0910
-    new Button(SPR(0, 0, 0x28, 0x28), SPR(0x28, 0, 0x28, 0x28), 0x29, 0x1b0, FireClick), // 0x4a0914
+    new Button(0xf, 0x1b0, 0x5c, 0x28, CoverClick),                                     // 0x4a0fe0
+    new Button(SPR(0, 0, 0x28, 0x28), SPR(0x28, 0, 0x28, 0x28), 0x29, 0x1b0, FireClick), // 0x4a0fe4
     new Button(TSPR(0x73, 0x19, 0x27, 0x27), InfoPage),
     new Button(TSPR(0x73, 0x1b1, 0x27, 0x27), NoPage),
     new Button(TSPR(0x24d, 0x1b1, 0x27, 0x27), HelpClick),         // 2.03: the help dialog (2.01: empty F1Pressed)
     new Button(TSPR(0x24d, 0x19, 0x27, 0x27), MenuClick)
 };
 #define s_pFireBtn s_pToolBtn[7]
-static ImageButton* s_pAimBtn[8] = {                                                     // 0x4a0928
+static ImageButton* s_pAimBtn[8] = {                                                     // 0x4a0ff8
     new ImageButton(GSPR(0, 0x24, 0x12, 0x12), 0x48, 5, AngleLess),
     new ImageButton(GSPR(0x12, 0x24, 0x12, 0x12), 0xaa, 5, AngleMore),
     new ImageButton(GSPR(0, 0x12, 0x12, 0x12), 0x131, 5, TiltMore),
@@ -217,20 +217,20 @@ static ImageButton* s_pAimBtn[8] = {                                            
     new ImageButton(GSPR(0, 0, 0x12, 0x12), 0x1ae, 0x37, PowerLess1),
     new ImageButton(GSPR(0x12, 0, 0x12, 0x12), 0x1c2, 0x37, PowerMore1)
 };
-static ScrollBox* s_pWeaponList = new ScrollBox(0x4b, 0x17, 0x91, 0x61, WeaponText, WeaponSelect); // 0x4a08cc
-static ScrollBox* s_pSupplyList[4] = {                                                   // 0x4a0948
+static ScrollBox* s_pWeaponList = new ScrollBox(0x4b, 0x17, 0x91, 0x61, WeaponText, WeaponSelect); // 0x4a0f9c
+static ScrollBox* s_pSupplyList[4] = {                                                   // 0x4a1018
     new ScrollBox(0x50, 0x1e, 0x96, 0x5a, SupplyText, SupplySelect),
     new ScrollBox(0x50, 0x1e, 0x96, 0x5a, SupplyText, SupplySelect),
     new ScrollBox(0x50, 0x1e, 0x96, 0x5a, SupplyText, SupplySelect),
     new ScrollBox(0x50, 0x1e, 0x96, 0x5a, SupplyText, SupplySelect)
 };
-static ScrollBox* s_pUpgradeList = new ScrollBox(0xd2, 0x1e, 0x96, 0x5a, UpgradeText, NULL);  // 0x4a0898
-static Gauge* s_pTiltGauge = new Gauge(200, 0x1e, 10, 0x5a, TiltSelect, 0x5a);          // 0x4a08a8
-static Gauge* s_pPowerGauge = new Gauge(0x17c, 0x1e, 10, 0x5a, PowerSelect, 0x5a);      // 0x4a08b4
+static ScrollBox* s_pUpgradeList = new ScrollBox(0xd2, 0x1e, 0x96, 0x5a, UpgradeText, NULL);  // 0x4a0f68
+static Gauge* s_pTiltGauge = new Gauge(200, 0x1e, 10, 0x5a, TiltSelect, 0x5a);          // 0x4a0f78
+static Gauge* s_pPowerGauge = new Gauge(0x17c, 0x1e, 10, 0x5a, PowerSelect, 0x5a);      // 0x4a0f84
 static Panel* s_pPanel = new Panel(new Sprite(&g_lpDDSPanel, 0, 0, 0x200, 0x7e), 0x73, 0x15a,
-                                   PanelPoll);                                           // 0x4a08bc
+                                   PanelPoll);                                           // 0x4a0f8c
 // [0] is the view; [1]-[7] the panel's pages (g_nPanelMode)
-static Container* s_pPage[8] = {                                                         // 0x4a0958
+static Container* s_pPage[8] = {                                                         // 0x4a1028
     new Container(new Sprite(&s_lpDDSWorld, 6, 0x19, 0x206, 0x1bf), 0x73, 0x19, WorldPoll,
                   WorldDown, NULL, WorldMove),
     new Container(0, 0, 0x200, 0x7e, InfoPoll, InfoDown, NULL, NULL),
@@ -241,16 +241,16 @@ static Container* s_pPage[8] = {                                                
     new Container(0, 0, 0x200, 0x7e, SupplyPoll3),
     new Container(0, 0, 0x200, 0x7e, SupplyPoll4)
 };
-static WRect* s_pAngleDial = new WRect{ 0x48, 5, 0x74, 0x74 };      // 0x4a08a4  (0x43bd60)
-static WRect* s_pTiltDial = new WRect{ 0x104, 10, 0x50, 0x50 };     // 0x4a08c8  (0x43bdb0)
+static WRect* s_pAngleDial = new WRect{ 0x48, 5, 0x74, 0x74 };      // 0x4a0f74  (0x43bf30)
+static WRect* s_pTiltDial = new WRect{ 0x104, 10, 0x50, 0x50 };     // 0x4a0f98  (0x43bf80)
 
 // ---------------------------------------------------------------------------
 // Opening and closing
 
-static bool LoadBattle(void);               // 0x439540
-static void BuildBattle(void);              // 0x43b2e0
+static bool LoadBattle(void);               // 0x439720
+static void BuildBattle(void);              // 0x43b4c0
 
-// 0x439360
+// 0x439540
 void ShowBattle(void)
 {
     SetScreenMode(SCREEN_BATTLE);
@@ -277,7 +277,7 @@ static void ReleaseSurface(IDirectDrawSurface*& s)
     }
 }
 
-// 0x439410
+// 0x4395f0
 void StopBattle(void)
 {
     KillTimer(g_hWnd, 1);
@@ -299,7 +299,7 @@ void StopBattle(void)
     ReleaseSurface(g_lpDDSGmain);
 }
 
-// 0x439540  the depth view stays locked while the battle is shown: the renderer and the shots
+// 0x439720  the depth view stays locked while the battle is shown: the renderer and the shots
 // use it directly.
 static bool LoadBattle(void)
 {
@@ -319,7 +319,7 @@ static bool LoadBattle(void)
     g_lpDDSSkull = LoadBitmapIdentity("Art/skull.bmp", 1);
     return true;
 }
-// 0x4398a0
+// 0x439a80
 LRESULT CALLBACK BattleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     POINT pt;
@@ -396,7 +396,7 @@ LRESULT CALLBACK BattleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
 // ---------------------------------------------------------------------------
 // Drawing
 
-// 0x439b60  the toolbar's parts
+// 0x439d40  the toolbar's parts
 static bool BattlePoll(Container*)
 {
     if (g_lpDDSToolbar == NULL)
@@ -414,7 +414,7 @@ static bool BattlePoll(Container*)
     return true;
 }
 
-// 0x439c10  the view: backdrop + terrain when the view moved (1) or the ground changed (2),
+// 0x439df0  the view: backdrop + terrain when the view moved (1) or the ground changed (2),
 // then the shots, the objects and the GDI pass (speech, lines) when anything changed (4).
 static bool WorldPoll(Container*)
 {
@@ -457,7 +457,7 @@ static bool WorldPoll(Container*)
 // ---------------------------------------------------------------------------
 // The screen
 
-// 0x43b2e0  made the first time; later battles reset it
+// 0x43b4c0  made the first time; later battles reset it
 static void BuildBattle(void)
 {
     if (g_pBattle != NULL) {
@@ -508,7 +508,7 @@ static void BuildBattle(void)
 // ---------------------------------------------------------------------------
 // The lists of the panel pages
 
-// 0x43b550  "[n]Name", "=[n]Name" for the weapon armed, "[**]Name" for an unlimited one
+// 0x43b730  "[n]Name", "=[n]Name" for the weapon armed, "[**]Name" for an unlimited one
 static int WeaponText(int i, char* buf)
 {
     Tank* t = GetTank(g_nLocalTank);
@@ -544,7 +544,7 @@ static int WeaponText(int i, char* buf)
     return i;
 }
 
-// 0x43b630  a click on the row already chosen arms that weapon
+// 0x43b810  a click on the row already chosen arms that weapon
 static int WeaponSelect(int i)
 {
     if (i < 0)
@@ -565,7 +565,7 @@ static int WeaponSelect(int i)
     return i;
 }
 
-// 0x43b6b0  "[n]Name" for the supplies of the page's kind (pages 4-7: armour, coils, chips,
+// 0x43b890  "[n]Name" for the supplies of the page's kind (pages 4-7: armour, coils, chips,
 // coolant).
 // QUIRK: the loop runs over 51 entries (NUM_WEAPONS), past the 20 supplies into the upgrade
 // table; no upgrade's cost (read as the kind) is 0-3, so the extra entries never show. This
@@ -588,7 +588,7 @@ static int SupplyText(int i, char* buf)
     return i;
 }
 
-// 0x43b750  a click on the supply already chosen uses it
+// 0x43b930  a click on the supply already chosen uses it
 // QUIRK: selFn(-1) returns the chosen supply's table index, not a row, once it is used up
 // (and the same 51-entry loop as SupplyText).
 static int SupplySelect(int i)
@@ -616,7 +616,7 @@ found:
     return i;
 }
 
-// 0x43b810  the devices of the tank in the info page: all of them for your own tank, else
+// 0x43b9f0  the devices of the tank in the info page: all of them for your own tank, else
 // those your scanners (devices 25-27) can see.
 // QUIRK: the end test compares with 20, not NUM_UPGRADES; the list never asks past its end.
 static int UpgradeText(int i, char* buf)
@@ -650,7 +650,7 @@ static int UpgradeText(int i, char* buf)
     return i;
 }
 
-// 0x43b950
+// 0x43bb30
 static int TiltSelect(int i)
 {
     Tank* t = GetTank(g_nLocalTank);
@@ -661,7 +661,7 @@ static int TiltSelect(int i)
     return i;
 }
 
-// 0x43b980
+// 0x43bb60
 static int PowerSelect(int i)
 {
     Tank* t = GetTank(g_nLocalTank);
@@ -674,7 +674,7 @@ static int PowerSelect(int i)
 // ---------------------------------------------------------------------------
 // The view
 
-// 0x43b9e0  the tank or decoy under a window point; frames it in g_rcSelect
+// 0x43bbc0  the tank or decoy under a window point; frames it in g_rcSelect
 Object* PickObject(int x, int y)
 {
     int up = g_nTilt / 35;
@@ -696,7 +696,7 @@ Object* PickObject(int x, int y)
     return NULL;
 }
 
-// 0x43bb50  is a window point on the map's diamond (and above the panel when one is shown)?
+// 0x43bd30  is a window point on the map's diamond (and above the panel when one is shown)?
 bool InView(int x, int y)
 {
     if (x < 0x73 || x > 0x273 || y < 0x19 || y > 0x1d8)
@@ -709,7 +709,7 @@ bool InView(int x, int y)
     return d - 0xf9 + y < 400;
 }
 
-// 0x43bbe0  a click on a tank shows it in the info page; elsewhere it starts dragging the view
+// 0x43bdc0  a click on a tank shows it in the info page; elsewhere it starts dragging the view
 // QUIRK: the point is moved by 0x78, though the view is at x 0x73.
 static bool WorldDown(int x, int y)
 {
@@ -735,7 +735,7 @@ static bool WorldDown(int x, int y)
     return false;
 }
 
-// 0x43bca0  dragging: up and down tilts, left and right turns
+// 0x43be80  dragging: up and down tilts, left and right turns
 static bool WorldMove(int x, int y)
 {
     int tilt = (s_nDragY - y) / 3 + s_nDragTilt;
@@ -757,7 +757,7 @@ static bool WorldMove(int x, int y)
 // ---------------------------------------------------------------------------
 // The aim page's dials
 
-// 0x43c140  the angle (0-359, clockwise from up) of the direction (x, y), from the tangent table
+// 0x43c320  the angle (0-359, clockwise from up) of the direction (x, y), from the tangent table
 int Angle(int x, int y)
 {
     if (x == 0)
@@ -790,7 +790,7 @@ static bool InRect(const WRect* r, int x, int y)
     return !(x < r->x || y < r->y || r->w + r->x <= x || r->h + r->y <= y);
 }
 
-// 0x43bdf0
+// 0x43bfd0
 static bool AimDown(int x, int y)
 {
     if (InRect(s_pAngleDial, x, y)) {
@@ -822,14 +822,14 @@ static bool AimDown(int x, int y)
     return false;
 }
 
-// 0x43bf60
+// 0x43c140
 static bool AimUp(int, int)
 {
     s_nDialDrag = 2;
     return false;
 }
 
-// 0x43bf70
+// 0x43c150
 static bool AimMove(int x, int y)
 {
     if (s_nDialDrag == 0) {
@@ -853,14 +853,14 @@ static bool AimMove(int x, int y)
 // ---------------------------------------------------------------------------
 // Changing pages: the panel fades out, the page changes, the panel fades in
 
-// 0x43c030
+// 0x43c210
 static void PageShown(Container*)
 {
     if (s_nNextPage != g_nPanelMode)
         s_pPanel->StartShowHide(PageHidden);
 }
 
-// 0x43c050
+// 0x43c230
 static void PageHidden(Container*)
 {
     s_pPage[g_nPanelMode]->state = 0;
@@ -871,7 +871,7 @@ static void PageHidden(Container*)
     }
 }
 
-// 0x43c0a0  the button of the page shown closes it
+// 0x43c280  the button of the page shown closes it
 static void SetPage(int page)
 {
     int st = s_pPanel->state;
@@ -893,17 +893,17 @@ static void SetPage(int page)
 // ---------------------------------------------------------------------------
 // Buttons
 
-static void SupplyPage1(Button*) { SetPage(4); }           // 0x43c1f0
-static void SupplyPage2(Button*) { SetPage(5); }           // 0x43c200
-static void SupplyPage3(Button*) { SetPage(6); }           // 0x43c210
-static void SupplyPage4(Button*) { SetPage(7); }           // 0x43c220
-static void InfoPage(Button*)    { SetPage(1); }           // 0x43c230
-static void ArmPage(Button*)   { SetPage(2); }           // 0x43c240
-static void AimPage(Button*)     { SetPage(3); }           // 0x43c250
-static void NoPage(Button*)      { SetPage(8); }           // 0x43c260
-static void MenuClick(Button*)   { ShowOptions(true); }    // 0x43c270
+static void SupplyPage1(Button*) { SetPage(4); }           // 0x43c3d0
+static void SupplyPage2(Button*) { SetPage(5); }           // 0x43c3e0
+static void SupplyPage3(Button*) { SetPage(6); }           // 0x43c3f0
+static void SupplyPage4(Button*) { SetPage(7); }           // 0x43c400
+static void InfoPage(Button*)    { SetPage(1); }           // 0x43c410
+static void ArmPage(Button*)   { SetPage(2); }           // 0x43c420
+static void AimPage(Button*)     { SetPage(3); }           // 0x43c430
+static void NoPage(Button*)      { SetPage(8); }           // 0x43c440
+static void MenuClick(Button*)   { ShowOptions(true); }    // 0x43c460
 
-// 0x43c280
+// 0x43c470
 static void FireClick(Button*)
 {
     if (g_bBattleReady && g_nPhase == 0) {
@@ -915,7 +915,7 @@ static void FireClick(Button*)
     }
 }
 
-// 0x43c2c0  the cover opens (or closes) over the fire button
+// 0x43c4b0  the cover opens (or closes) over the fire button
 static void CoverClick(Button*)
 {
     PlayClick();
@@ -926,10 +926,10 @@ static void CoverClick(Button*)
     g_nBattleDirty |= 0x200;
 }
 
-static void AngleLess(Button*) { GetTank(g_nLocalTank)->aim->AddAngle(-1); }  // 0x43c310
-static void AngleMore(Button*) { GetTank(g_nLocalTank)->aim->AddAngle(1); }   // 0x43c330
-static void TiltLess(Button*)  { GetTank(g_nLocalTank)->aim->AddTilt(-1); }   // 0x43c350
-static void TiltMore(Button*)  { GetTank(g_nLocalTank)->aim->AddTilt(1); }    // 0x43c370
+static void AngleLess(Button*) { GetTank(g_nLocalTank)->aim->AddAngle(-1); }  // 0x43c500
+static void AngleMore(Button*) { GetTank(g_nLocalTank)->aim->AddAngle(1); }   // 0x43c520
+static void TiltLess(Button*)  { GetTank(g_nLocalTank)->aim->AddTilt(-1); }   // 0x43c540
+static void TiltMore(Button*)  { GetTank(g_nLocalTank)->aim->AddTilt(1); }    // 0x43c560
 
 static void AddPower(int n)     // inline in each of the four
 {
@@ -938,12 +938,12 @@ static void AddPower(int n)     // inline in each of the four
     int power = a->power + n;
     a->SetPower((t->loadout->Stat(0) + 1) * 90 / (t->loadout->cap[0] + 1), power);
 }
-static void PowerLess10(Button*) { AddPower(-10); }        // 0x43c390
-static void PowerMore10(Button*) { AddPower(10); }         // 0x43c3e0
-static void PowerLess1(Button*)  { AddPower(-1); }         // 0x43c430
-static void PowerMore1(Button*)  { AddPower(1); }          // 0x43c480
+static void PowerLess10(Button*) { AddPower(-10); }        // 0x43c580
+static void PowerMore10(Button*) { AddPower(10); }         // 0x43c5d0
+static void PowerLess1(Button*)  { AddPower(-1); }         // 0x43c620
+static void PowerMore1(Button*)  { AddPower(1); }          // 0x43c670
 
-// 0x43c4d0  one frame of the cover; when it is open the fire button goes on top
+// 0x43c6c0  one frame of the cover; when it is open the fire button goes on top
 static void MoveCover(void)
 {
     int n = g_nFrame - s_nCoverStart;

@@ -1,52 +1,52 @@
 // blast.cpp - fonts, start-up, shut-down, error box, main window, cursors and the effect
-// banks (original module 0x43ccf0-0x43d51f; the fonts are static initializers, 0x43ccf0-0x43cfaf).
+// banks (original module 0x43cee0-0x43d70f; the fonts are static initializers, 0x43cee0-0x43d19f).
 
 #include <stdio.h>
 #include "blast.h"
 #include "sound.h"
 
 // ---------------------------------------------------------------------------
-// Fonts: one static initializer each (0x43ccf0 + 0x40*n), all CreateFontA(h, 0, ..., 0, face)
+// Fonts: one static initializer each (0x43cee0 + 0x40*n), all CreateFontA(h, 0, ..., 0, face)
 
 #define BD_FONT(h, face) CreateFontA(h, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, face)
-HFONT g_hfArial8        = BD_FONT(8, "Arial");              // 0x4a0ad0
-HFONT g_hfArial10       = BD_FONT(10, "Arial");             // 0x4a0ac8
-HFONT g_hfArial12       = BD_FONT(12, "Arial");             // 0x4a0acc
-HFONT g_hfArial15       = BD_FONT(15, "Arial");             // 0x4a0ad4
-HFONT g_hfCourier15     = BD_FONT(15, "Courier");           // 0x4a0ab4
-HFONT g_hfTimes18       = BD_FONT(18, "Times New Roman");   // 0x4a0ac4
-HFONT g_hfTimes20       = BD_FONT(20, "Times New Roman");   // 0x4a0abc
-HFONT g_hfTimes24       = BD_FONT(24, "Times New Roman");   // 0x4a0ac0
-HFONT g_hfTimes36       = BD_FONT(36, "Times New Roman");   // 0x4a0ab8
-HFONT g_hfFixedsys9     = BD_FONT(9, "Fixedsys");           // 0x4a0a6c
-HFONT g_hfSystem12      = BD_FONT(12, "System");            // 0x4a09d0
+HFONT g_hfArial8        = BD_FONT(8, "Arial");              // 0x4a11a0
+HFONT g_hfArial10       = BD_FONT(10, "Arial");             // 0x4a1198
+HFONT g_hfArial12       = BD_FONT(12, "Arial");             // 0x4a119c
+HFONT g_hfArial15       = BD_FONT(15, "Arial");             // 0x4a11a4
+HFONT g_hfCourier15     = BD_FONT(15, "Courier");           // 0x4a1184
+HFONT g_hfTimes18       = BD_FONT(18, "Times New Roman");   // 0x4a1194
+HFONT g_hfTimes20       = BD_FONT(20, "Times New Roman");   // 0x4a118c
+HFONT g_hfTimes24       = BD_FONT(24, "Times New Roman");   // 0x4a1190
+HFONT g_hfTimes36       = BD_FONT(36, "Times New Roman");   // 0x4a1188
+HFONT g_hfFixedsys9     = BD_FONT(9, "FixedSys");           // 0x4a113c  (2.03: "Fixedsys"; face names ignore case)
+HFONT g_hfSystem12      = BD_FONT(12, "System");            // 0x4a10a0
 
 // ---------------------------------------------------------------------------
 // Globals
 
-HINSTANCE   g_hInstance;                    // 0x4a0688
-HWND        g_hWnd;                         // 0x4a0ad8
+HINSTANCE   g_hInstance;                    // 0x4a0d58
+HWND        g_hWnd;                         // 0x4a11a8
 #ifdef BD_ORIGINAL
-bool        g_bFullScreen = true;           // 0x458190
+bool        g_bFullScreen = true;           // 0x458840
 #else
 // WIN11: windowed by default (requested for the reconstruction; the original is fixed at 1,
 // full-screen, with no switch to change it). The original already has a windowed path:
 // PresentScreen copies the back buffer with StretchDIBits when g_bFullScreen is 0.
-bool        g_bFullScreen = false;          // 0x458190
+bool        g_bFullScreen = false;          // 0x458840
 #endif
-RECT        g_rcScreen = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };    // 0x458440
+RECT        g_rcScreen = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };    // 0x458af0
 
-HCURSOR     g_hCurArrow;                    // 0x4a0adc
-HCURSOR     g_hCurDrag;                     // 0x4a0ae0
-HCURSOR     g_hCurScan;                     // 0x4a0ae4
-HCURSOR     g_hCurWait;                     // 0x4a0ae8
+HCURSOR     g_hCurArrow;                    // 0x4a11ac
+HCURSOR     g_hCurDrag;                     // 0x4a11b0
+HCURSOR     g_hCurScan;                     // 0x4a11b4
+HCURSOR     g_hCurWait;                     // 0x4a11b8
 
-bool        g_bSound;                       // 0x4a09d8
-Sound*      g_sndStrike[17];                // 0x4a09e0
-Sound*      g_sndFire[17];                  // 0x4a0a28
-Sound*      g_sndUI[15];                    // 0x4a0a78
+bool        g_bSound;                       // 0x4a10a8
+Sound*      g_sndStrike[17];                // 0x4a10b0
+Sound*      g_sndFire[17];                  // 0x4a10f8
+Sound*      g_sndUI[15];                    // 0x4a1148
 
-// Sound names (0x458450, 0x458498, 0x4584e0)
+// Sound names (0x458b00, 0x458b48, 0x458b90)
 static const char* s_szFire[17] = {
     "fire1", "fire2", "fire3", "fire4", "fire5", "fire6", "fire7", "fire8", "fire9",
     "fire10", "fire11", "fire12", "fire13", "fire14", "fire15", "fire16", "fire17",
@@ -61,7 +61,7 @@ static const char* s_szUI[15] = {
     "tech9", "tech10", "tech11", "AAG33", "Scream", "Boing",
 };
 
-// 0x43cfb0
+// 0x43d1a0
 bool Startup(void)
 {
     if (!InitDirectDraw())
@@ -89,7 +89,7 @@ bool Startup(void)
     return true;
 }
 
-// 0x43d080
+// 0x43d270
 void Shutdown(void)
 {
     FadeOut(400);
@@ -105,7 +105,7 @@ void Shutdown(void)
     FreeDirectDraw();
 }
 
-// 0x43d0c0
+// 0x43d2b0
 bool ErrorBox(const char* msg)
 {
     char buf[256];
@@ -114,7 +114,7 @@ bool ErrorBox(const char* msg)
     return false;
 }
 
-// 0x43d100
+// 0x43d2f0
 bool CreateMainWindow(void)
 {
     WNDCLASSA wc;
@@ -145,7 +145,7 @@ bool CreateMainWindow(void)
     return true;
 }
 
-// 0x43d240
+// 0x43d430
 void LoadCursors(void)
 {
     g_hCurArrow = LoadCursorA(g_hInstance, "BD_ARROW");
@@ -154,7 +154,7 @@ void LoadCursors(void)
     g_hCurWait = LoadCursorA(g_hInstance, "BD_WAIT");
 }
 
-// 0x43d2a0
+// 0x43d490
 void LoadSounds(void)
 {
     if (!g_bSound)
@@ -167,45 +167,45 @@ void LoadSounds(void)
         g_sndUI[i] = new Sound(s_szUI[i], NULL);
 }
 
-// 0x43d3a0
+// 0x43d590
 void PlayClickScaled(int percent)
 {
     g_sndUI[0]->Play(percent * g_nSoundLevel / 100, false);
 }
 
-// 0x43d3d0
+// 0x43d5c0
 void PlayClick(void)
 {
     g_sndUI[0]->Play(g_nSoundLevel, false);
 }
 
-// 0x43d3f0  (Ghidra did not make a function here)
+// 0x43d5e0  (Ghidra did not make a function here)
 void PlayTech9IfQuiet(void)
 {
     if (!g_sndUI[9]->IsPlaying())
         g_sndUI[9]->Play(g_nSoundLevel, false);
 }
 
-// 0x43d420
+// 0x43d610
 void PlayClickIfQuiet(void)
 {
     if (!g_sndUI[0]->IsPlaying())
         g_sndUI[0]->Play(g_nSoundLevel, false);
 }
 
-// 0x43d450
+// 0x43d640
 void PlayStrike10(void)
 {
     g_sndStrike[9]->Play(g_nSoundLevel, false);
 }
 
-// 0x43d470
+// 0x43d660
 void PlayBoing(void)
 {
     g_sndUI[14]->Play(g_nSoundLevel, false);
 }
 
-// 0x43d490
+// 0x43d680
 void FreeSounds(void)
 {
     if (g_bSound) {
@@ -220,10 +220,4 @@ void FreeSounds(void)
                 delete g_sndUI[i];
     }
     Sound_Shutdown();
-}
-
-// 0x43dc00  F1 does nothing in this version. 2.03 has no empty function of its own here any
-// more (2.01's 0x43bd20 is gone); the callers use a bare RET at 0x43dc00, past blast.cpp.
-void F1Pressed(void)
-{
 }

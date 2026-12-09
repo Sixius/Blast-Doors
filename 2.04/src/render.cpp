@@ -1,5 +1,5 @@
-// render.cpp - the battlefield renderer (original module 0x4145f0-0x4182df; the C part,
-// 0x414610-0x41623f, is here, the hand-written assembly is in terrain.cpp).
+// render.cpp - the battlefield renderer (original module 0x414630-0x41831f; the C part,
+// 0x414650-0x41627f, is here, the hand-written assembly is in terrain.cpp).
 //
 // Four views of 0x20c x 0x1e0 pixels are drawn into (battle.cpp makes and locks them):
 //   g_ddsdTerrain  the terrain, with crates, wrecks and mines baked in
@@ -10,8 +10,8 @@
 // The view turns in whole degrees (g_nViewAngle) and tilts 0-90 degrees (g_nTilt). Map cells
 // are drawn back to front from the far corner, which depends on the quadrant of the angle.
 //
-// The effects (0x4139a0-0x4145ef) of this module are in effects.cpp; the shot drawing
-// (0x416240-0x416aaf) is at the end of this file.
+// The effects (0x4139d0-0x41462f) of this module are in effects.cpp; the shot drawing
+// (0x416280-0x416aef) is at the end of this file.
 
 #include <stdio.h>
 #include <string.h>
@@ -19,27 +19,27 @@
 #include "widget.h"
 #include "terrain.h"
 
-int   g_nViewCos;                   // 0x45ca90  1024 * cos(g_nViewAngle)
-int   g_nTiltCos;                   // 0x45ca94  1024 * cos(g_nTilt)
-int   g_nViewSin;                   // 0x45ca98
-int   g_nTiltZ;                     // 0x45ca9c  1024 * sin(g_nTilt): heights to screen rows
-int   g_nTilt = 45;                 // 0x455a50  0-90 degrees
-int   g_nViewAngle;                 // 0x49dc24  0-359 degrees
-int   g_nHorizonY;                  // 0x49d7f4  screen row of the map's middle
-int   g_nBattleDirty;               // 0x49d7f0  DIRTY_*
-RECT  g_rcSelect = { 0, 0, -1, 0 }; // 0x49dc28  framed in red when right >= 0
+int   g_nViewCos;                   // 0x45d140  1024 * cos(g_nViewAngle)
+int   g_nTiltCos;                   // 0x45d144  1024 * cos(g_nTilt)
+int   g_nViewSin;                   // 0x45d148
+int   g_nTiltZ;                     // 0x45d14c  1024 * sin(g_nTilt): heights to screen rows
+int   g_nTilt = 45;                 // 0x4561f8  0-90 degrees
+int   g_nViewAngle;                 // 0x49e2d4  0-359 degrees
+int   g_nHorizonY;                  // 0x49dea4  screen row of the map's middle
+int   g_nBattleDirty;               // 0x49dea0  DIRTY_*
+RECT  g_rcSelect = { 0, 0, -1, 0 }; // 0x49e2d8  framed in red when right >= 0
 
-BYTE  s_bySkyDepth[0x1e0];          // 0x49c9c0  depth of each screen row before any cell
-short s_wHorizonInit[VIEW_W];       // 0x49cba8  lowest row of each column, the arena's edge
-int   s_nArenaDepth[VIEW_W];        // 0x49cfc0  half-depth of the round arena per column
-short g_nHorizon[VIEW_W];           // 0x49d7f8  lowest row drawn so far in each column
-int   g_nViewPitch;                 // 0x49cba0  row length of the terrain view
-int   g_nPitchLess1;                // 0x4649b8
-int   g_nPitchPlus1;                // 0x4649bc
-BYTE* g_pDepthBits;                 // 0x49dc10
-BYTE* g_pTerrainBits;               // 0x49dc14
+BYTE  s_bySkyDepth[0x1e0];          // 0x49d070  depth of each screen row before any cell
+short s_wHorizonInit[VIEW_W];       // 0x49d258  lowest row of each column, the arena's edge
+int   s_nArenaDepth[VIEW_W];        // 0x49d670  half-depth of the round arena per column
+short g_nHorizon[VIEW_W];           // 0x49dea8  lowest row drawn so far in each column
+int   g_nViewPitch;                 // 0x49d250  row length of the terrain view
+int   g_nPitchLess1;                // 0x465068
+int   g_nPitchPlus1;                // 0x46506c
+BYTE* g_pDepthBits;                 // 0x49e2c0
+BYTE* g_pTerrainBits;               // 0x49e2c4
 
-// 0x455a58  shade by slope: [height here - height of the neighbour] + 127. Cells facing the
+// 0x456200  shade by slope: [height here - height of the neighbour] + 127. Cells facing the
 // light are bright, slopes away from it dark. The last entry (a slope of +127) is the 0 after
 // the table.
 static const BYTE s_byShadeOfSlope[255] = {
@@ -55,12 +55,12 @@ static const BYTE s_byShadeOfSlope[255] = {
     16, 16, 16, 16, 15, 15, 15, 15, 15, 0
 };
 
-// 0x4557e0  the base palette index of each tank colour (a 32-shade ramp from there), 4 bytes apart
+// 0x455fb8  the base palette index of each tank colour (a 32-shade ramp from there), 4 bytes apart
 const BYTE g_byTankColor[8][4] = {
     { 52 }, { 80 }, { 104 }, { 144 }, { 176 }, { 24 }, { 200 }, { 216 }
 };
 
-// 0x414610  the outline of the round arena: for each screen column, half its depth
+// 0x414650  the outline of the round arena: for each screen column, half its depth
 // (32 * sqrt(0x2010^2 - (32 * column from the middle)^2) * 254 / 256, by stepping the circle).
 void BuildArenaTable(void)
 {
@@ -86,7 +86,7 @@ void BuildArenaTable(void)
     }
 }
 
-// 0x4146b0  screen position, depth and drawn height of every cell for the current angle and
+// 0x4146f0  screen position, depth and drawn height of every cell for the current angle and
 // tilt; the sky's depth per row; the arena's lower edge per column
 void SetupView(void)
 {
@@ -138,7 +138,7 @@ void SetupView(void)
     }
 }
 
-// 0x4148c0  the terrain view: sky depth first, then every cell from the back, then the
+// 0x414900  the terrain view: sky depth first, then every cell from the back, then the
 // objects that lie on the ground
 // QUIRK: the depth view's rows are stepped with the terrain view's pitch.
 void DrawTerrain(void)
@@ -176,7 +176,7 @@ void DrawTerrain(void)
     DrawGroundObjects();
 }
 
-// 0x414a40  each tank's speech over it (over its wreck once dead), and the selection frame
+// 0x414a80  each tank's speech over it (over its wreck once dead), and the selection frame
 void DrawSpeech(HDC hdc)
 {
     char s[68];
@@ -201,7 +201,7 @@ void DrawSpeech(HDC hdc)
         FrameRect(hdc, &g_rcSelect, g_hbrRed);
 }
 
-// 0x414bf0  the light on each cell, from its slope toward the next row and column (wrapping)
+// 0x414c30  the light on each cell, from its slope toward the next row and column (wrapping)
 void MakeShading(void)
 {
     for (int x = 0; x < MAP_SIZE; x++)
@@ -210,7 +210,7 @@ void MakeShading(void)
                                                  g_Map[(x + 1) & 0x7f][y].height + 127] + 100;
 }
 
-// 0x414ca0
+// 0x414ce0
 void SetViewAngle(int deg)
 {
     g_nViewAngle = deg;
@@ -223,7 +223,7 @@ void SetViewAngle(int deg)
     g_nBattleDirty |= DIRTY_VIEW;
 }
 
-// 0x414d20
+// 0x414d60
 void SetTilt(int deg)
 {
     g_nTilt = deg > 90 ? 90 : deg < 0 ? 0 : deg;
@@ -245,7 +245,7 @@ void SetTilt(int deg)
 #define TERRAIN     ((BYTE*)g_ddsdTerrain.lpSurface)
 #define TERRAIN_P   g_ddsdTerrain.lPitch
 
-// 0x415500  a tank's shield: darkens the frame under a 20x20 sphere (g_byShieldMask) where
+// 0x415540  a tank's shield: darkens the frame under a 20x20 sphere (g_byShieldMask) where
 // the sprite sheet's animated shield pattern is 0. Weaker shields darken less.
 void DrawShield(int sx, int sy, int depth, int tank)
 {
@@ -277,7 +277,7 @@ void DrawShield(int sx, int sy, int depth, int tank)
     }
 }
 
-// 0x4156e0  a 10-pixel flicker (one of eight) standing on (sx, sy), shorter as the view tilts
+// 0x415720  a 10-pixel flicker (one of eight) standing on (sx, sy), shorter as the view tilts
 void DrawFlicker(int sx, int sy, int depth)
 {
     int x0 = sx - 5;
@@ -297,7 +297,7 @@ void DrawFlicker(int sx, int sy, int depth)
     }
 }
 
-// 0x415810  smoke rising from a damaged tank, drawn upward from row sy
+// 0x415850  smoke rising from a damaged tank, drawn upward from row sy
 void DrawPip(int sx, int sy, int depth)
 {
     int x0 = sx - 5;
@@ -316,7 +316,7 @@ void DrawPip(int sx, int sy, int depth)
     }
 }
 
-// 0x415930  the bobbing marker over the tank whose turn it is
+// 0x415970  the bobbing marker over the tank whose turn it is
 void DrawTurnMarker(int sx, int sy, int depth)
 {
     int x0 = sx - 10;
@@ -371,14 +371,14 @@ static void DrawGroundSprite(int sx, int sy, BYTE depth, int row, int col)
     }
 }
 
-// 0x415a90
+// 0x415ad0
 void DrawCrate(int sx, int sy, int depth) { DrawGroundSprite(sx, sy, (BYTE)depth, 0x50, 0xcc); }
-// 0x415c00
+// 0x415c40
 void DrawWreck(int sx, int sy, int depth) { DrawGroundSprite(sx, sy, (BYTE)depth, 0xa0, 0x5c); }
-// 0x415d70
+// 0x415db0
 void DrawMine(int sx, int sy, int depth)  { DrawGroundSprite(sx, sy, (BYTE)depth, 0xdc, 0x5c); }
 
-// 0x415ee0  a tank seen from one of eight sides (its barrel's direction against the view),
+// 0x415f20  a tank seen from one of eight sides (its barrel's direction against the view),
 // recoloured to its owner's colour. The depth view is not written.
 void DrawTankBody(DDSURFACEDESC dd, int sx, int sy, int depth, int tank)
 {
@@ -411,7 +411,7 @@ void DrawTankBody(DDSURFACEDESC dd, int sx, int sy, int depth, int tank)
     }
 }
 
-// 0x416150  an 8x8 shot image (frame 0-n of row 10 of the sheet) centred on (sx, sy)
+// 0x416190  an 8x8 shot image (frame 0-n of row 10 of the sheet) centred on (sx, sy)
 void DrawShotImage(int sx, int sy, BYTE depth, int frame)
 {
     int x0 = sx - 4, y0 = sy - 4;
@@ -430,9 +430,9 @@ void DrawShotImage(int sx, int sy, BYTE depth, int frame)
     }
 }
 
-// --- Shots (0x416240-0x416aaf) -----------------------------------------------------------
+// --- Shots (0x416280-0x416aef) -----------------------------------------------------------
 
-// 0x416240
+// 0x416280
 void DrawShot(Shot* s)
 {
     if (s == NULL)
@@ -449,7 +449,7 @@ void DrawShot(Shot* s)
     }
 }
 
-// 0x4162a0  the trail: its shadow on the ground, then the dots, smaller with age (8 a size).
+// 0x4162e0  the trail: its shadow on the ground, then the dots, smaller with age (8 a size).
 // QUIRK: it works on a copy of the shot, whose destructor looks for it in the list.
 void DrawTrail(Shot* ps)
 {
@@ -469,7 +469,7 @@ void DrawTrail(Shot* ps)
         DrawDot(pts[i].x, pts[i].y, depth, ps->color, i / 8);
 }
 
-// 0x416430  by Weapon::Size(); 6 (napalm, drawn as burning cells) and up draw nothing here
+// 0x416470  by Weapon::Size(); 6 (napalm, drawn as burning cells) and up draw nothing here
 void DrawBlast(Shot* s)
 {
     switch (g_pWeapon[s->weapon]->Size()) {
@@ -494,7 +494,7 @@ void DrawBlast(Shot* s)
     }
 }
 
-// 0x4164b0  the shell, one of 8 frames by its direction on the screen
+// 0x4164f0  the shell, one of 8 frames by its direction on the screen
 void DrawShotHead(Shot* s)
 {
     POINT p, q;
@@ -530,7 +530,7 @@ void DrawShotHead(Shot* s)
     DrawShotImage(p.x, p.y, depth, frame);
 }
 
-// 0x416670  a jumper or decoy in flight: its owner's tank, flickering
+// 0x4166b0  a jumper or decoy in flight: its owner's tank, flickering
 void DrawJumperShot(Shot* s)
 {
     POINT pt;
@@ -540,7 +540,7 @@ void DrawJumperShot(Shot* s)
     DrawTankBody(g_ddsdWorld, pt.x, pt.y, depth, s->owner);
 }
 
-// 0x4166f0  a dot of the trail, blended in, size 0 (13 pixels) to 4 (1). QUIRK: the depth
+// 0x416730  a dot of the trail, blended in, size 0 (13 pixels) to 4 (1). QUIRK: the depth
 // buffer is stepped by the frame's pitch; size 2 blends two pixels twice, size 0 one.
 void DrawDot(int x, int y, int depth, int color, int size)
 {
@@ -582,7 +582,7 @@ void DrawDot(int x, int y, int depth, int color, int size)
 #undef DOT
 }
 
-// 0x416a70
+// 0x416ab0
 void BlendPixel(BYTE* dst, BYTE* zb, int depth, int off, int color)
 {
     if ((int)zb[off] <= depth)

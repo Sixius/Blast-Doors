@@ -1,4 +1,4 @@
-// file.cpp - thin Win32 file wrappers (original 0x405e50-0x40609f).
+// file.cpp - thin Win32 file wrappers (original 0x405e50-0x4060af).
 
 #include "blast.h"
 #include <stdio.h>
@@ -83,7 +83,7 @@ DWORD FileWrite(HANDLE h, LPCVOID buf, DWORD n)
 // 0x405fc0
 // The whole file in a malloc'd buffer with a 0 after it, or NULL. Note that FileOpenRead uses
 // OPEN_ALWAYS, so a missing file is created empty and this returns "".
-// 2.03 dropped 2.01's check of the allocation (which returned without closing the file).
+// 2.03 dropped 2.01's check of the allocation; 2.04 puts it back, still without closing the file.
 char* LoadTextFile(LPCSTR name)
 {
     HANDLE h = FileOpenRead(name);
@@ -91,26 +91,25 @@ char* LoadTextFile(LPCSTR name)
         return NULL;
     DWORD n = FileSize(h);
     char* p = (char*)malloc(n + 1);
-#ifndef BD_ORIGINAL
-    // WIN11: do not write through NULL if the allocation fails
     if (p == NULL) {
-        FileClose(h);
-        return NULL;
-    }
+#ifndef BD_ORIGINAL
+        FileClose(h);   // WIN11: do not leak the handle
 #endif
+        return NULL;  // QUIRK: the original leaves the file open
+    }
     p[n] = 0;
     FileRead(h, p, n);
     FileClose(h);
     return p;
 }
 
-// 0x406020
+// 0x406030
 void FileWriteString(HANDLE h, const char* s)
 {
     FileWrite(h, s, (DWORD)strlen(s));
 }
 
-// 0x406050
+// 0x406060
 void FilePrintf(HANDLE h, const char* fmt, ...)
 {
     char buf[1024];

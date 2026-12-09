@@ -1,12 +1,12 @@
-// shopping.cpp - how computer players shop (0x40a1a0-0x40a83f).
+// shopping.cpp - how computer players shop (0x40a190-0x40a82f).
 //
 // The same helpers drive the store's auto-shop buttons (Tank::AutoShop*, tank.cpp).
-// 0x40a870 (use supplies), 0x40a970 (pick a target) and 0x40aa10 (pick a weapon) are in the
+// 0x40a860 (use supplies), 0x40a960 (pick a target) and 0x40aa40 (pick a weapon) are in the
 // same part of the binary but belong to the battle; they come with the battle module.
 
 #include "blast.h"
 
-// 0x40a1a0  a computer player at the store: 500 random purchases, more prestige when smarter
+// 0x40a190  a computer player at the store: 500 random purchases, more prestige when smarter
 void ShopRandom(Tank* t)
 {
     LoadTankLoadout(t->index);
@@ -21,7 +21,7 @@ void ShopRandom(Tank* t)
     }
 }
 
-// 0x40a260  a computer player at the store: a planned budget
+// 0x40a250  a computer player at the store: a planned budget
 void ShopBalanced(Tank* t)
 {
     LoadTankLoadout(t->index);
@@ -32,7 +32,7 @@ void ShopBalanced(Tank* t)
     BuyWeapons(t, t->cash);
 }
 
-// 0x40a2e0  random weapons until no more than $10 of the budget is left.
+// 0x40a2d0  random weapons until no more than $10 of the budget is left.
 // QUIRK: the cash beyond the budget is put aside and given back afterwards; a budget larger
 // than the cash lets the tank spend money it does not have.
 void BuyRandomWeapons(Tank* t, int nBudget)
@@ -44,7 +44,7 @@ void BuyRandomWeapons(Tank* t, int nBudget)
     t->cash += nAside;
 }
 
-// 0x40a330  one weapon, the first in stock from a random start
+// 0x40a320  one weapon, the first in stock from a random start
 // QUIRK: the start is drawn from 0-50 but the index wraps at 49, so weapons 0 and 1 are
 // tried first more often.
 bool BuyRandomWeapon(Tank* t)
@@ -56,7 +56,7 @@ bool BuyRandomWeapon(Tank* t)
     return false;
 }
 
-// 0x40a380  one of every weapon the budget allows, over and over; adds warehouse room when
+// 0x40a370  one of every weapon the budget allows, over and over; adds warehouse room when
 // it is 90% full
 void BuyWeapons(Tank* t, int nBudget)
 {
@@ -78,7 +78,7 @@ void BuyWeapons(Tank* t, int nBudget)
     } while (bBought);
 }
 
-// 0x40a430  one supply, the first in stock from a random start
+// 0x40a420  one supply, the first in stock from a random start
 bool BuyRandomSupply(Tank* t)
 {
     unsigned r = bd_rand() & 0x7fffffff;
@@ -88,7 +88,7 @@ bool BuyRandomSupply(Tank* t)
     return false;
 }
 
-// 0x40a480  the best (last-listed) supply of each of the four kinds, until nothing more fits
+// 0x40a470  the best (last-listed) supply of each of the four kinds, until nothing more fits
 void BuyBestSupplies(Tank* t)
 {
     for (;;) {
@@ -112,7 +112,7 @@ void BuyBestSupplies(Tank* t)
     }
 }
 
-// 0x40a560  a random device, if it costs no more than a tenth of the cash
+// 0x40a550  a random device, if it costs no more than a tenth of the cash
 void MaybeBuyUpgrade(Tank* t)
 {
     int i = (bd_rand() & 0x7fffffff) % NUM_UPGRADES;
@@ -120,7 +120,7 @@ void MaybeBuyUpgrade(Tank* t)
         t->BuyUpgrade(i);
 }
 
-// 0x40a5b0  the cheapest devices the budget allows; adds device slots when 90% full.
+// 0x40a5a0  the cheapest devices the budget allows; adds device slots when 90% full.
 // The budget goes down by the price even when the purchase fails (not enough prestige).
 void BuyCheapUpgrades(Tank* t, int nBudget)
 {
@@ -146,7 +146,7 @@ void BuyCheapUpgrades(Tank* t, int nBudget)
     }
 }
 
-// 0x40a670  20 random improvements within the budget (cash put aside as in 0x40a2e0)
+// 0x40a660  20 random improvements within the budget (cash put aside as in 0x40a2d0)
 void BuyRandomStats(Tank* t, int nBudget)
 {
     int nAside = t->cash - nBudget;
@@ -156,14 +156,14 @@ void BuyRandomStats(Tank* t, int nBudget)
     t->cash += nAside;
 }
 
-// 0x40a6b0  one random improvement; coolant and shields twice as likely as structure or computer
+// 0x40a6a0  one random improvement; coolant and shields twice as likely as structure or computer
 void BuyRandomStat(Tank* t)
 {
     int pick[9] = { 0, 1, 1, 2, 3, 3, 5, 4, 4 };
     t->BuyStat(pick[(bd_rand() & 0x7fffffff) % 9]);
 }
 
-// 0x40a720  structure, shields, computer and coolant in turn while the budget allows.
+// 0x40a710  structure, shields, computer and coolant in turn while the budget allows.
 // The budget goes down even when BuyStat fails, so this always ends.
 void BuyStats(Tank* t, int nBudget)
 {
@@ -182,7 +182,7 @@ void BuyStats(Tank* t, int nBudget)
     } while (bBought);
 }
 
-// 0x40a7f0  prestige, with a chance that grows with n (0-4), if it costs no more than a
+// 0x40a7e0  prestige, with a chance that grows with n (0-4), if it costs no more than a
 // quarter of the cash
 void MaybeBuyPrestige(Tank* t, int n)
 {
@@ -190,7 +190,7 @@ void MaybeBuyPrestige(Tank* t, int n)
         t->BuyPrestige();
 }
 
-// 0x40a840  prestige while the budget allows
+// 0x40a830  prestige while the budget allows
 void BuyPrestigeUpTo(Tank* t, int nBudget)
 {
     for (;;) {

@@ -1,6 +1,6 @@
 // items.h - what a tank can own: supplies, upgrades and weapons, and the Loadout that counts them.
-//   items.cpp    0x40ba60-0x40cf4f  supply and upgrade tables, the aim settings, Loadout
-//   weapons.cpp  0x40de70-0x40fecf  the weapon table and the weapon class (prices, the designer's setters)
+//   items.cpp    0x40baf0-0x40cfdf  supply and upgrade tables, the aim settings, Loadout
+//   weapons.cpp  0x40dec0-0x40ff1f  the weapon table and the weapon class (prices, the designer's setters)
 // The tables are arrays of pointers that start-up code fills with `new` (the original's static
 // initializers), so the entries are heap objects that are never freed.
 
@@ -13,11 +13,11 @@ struct Tank;
 
 #pragma pack(push, 1)
 
-// The part every item starts with (0x40c9b0 fills it).
+// The part every item starts with (0x40ca40 fills it).
 struct ItemBase {
     char name[20];                  // +0x00
     char desc[150];                 // +0x14  store description
-    void SetText(const char* pszName, const char* pszDesc);    // 0x40c9b0
+    void SetText(const char* pszName, const char* pszDesc);    // 0x40ca40
 };
 
 // Supplies (store page 2): armour, shield coils, computer chips and coolant, 0xb2 bytes.
@@ -25,9 +25,9 @@ struct ItemBase {
 struct Supply : ItemBase {
     int kind;                       // +0xaa  0 armour, 1 coil, 2 chip, 3 coolant (index into g_pszStatName)
     int value;                      // +0xae
-    Supply(const char* pszName, int nKind, int nValue, const char* pszDesc);  // 0x40ca00
-    int Price(void);                                            // 0x40ca30
-    int Fame(void);                                          // 0x40ca70  the manual's "FAME" column
+    Supply(const char* pszName, int nKind, int nValue, const char* pszDesc);  // 0x40ca90
+    int Price(void);                                            // 0x40cac0
+    int Fame(void);                                          // 0x40cb00  the manual's "FAME" column
 };
 
 // Upgrades (store page 3), 0xb4 bytes; owned or not (Loadout::upgrades).
@@ -37,8 +37,8 @@ struct Upgrade : ItemBase {
     int  prestige;                  // +0xae  prestige needed to buy it
     BYTE mask;                      // +0xb2
     BYTE limit;                     // +0xb3
-    Upgrade(const char* pszName, int nCost, int nPrestige, BYTE bMask, BYTE bLimit, const char* pszDesc); // 0x40caa0
-    bool Allowed(BYTE bMask, int nLevel);                       // 0x40caf0  computer players' shopping
+    Upgrade(const char* pszName, int nCost, int nPrestige, BYTE bMask, BYTE bLimit, const char* pszDesc); // 0x40cb30
+    bool Allowed(BYTE bMask, int nLevel);                       // 0x40cb80  computer players' shopping
 };
 
 // Weapon types (+0xaa). 8 and 9 launch a list of other weapons ("warheads"); 10 is an empty design slot.
@@ -55,7 +55,7 @@ enum {
 #define WARHEAD(w, dx, dy) ((int)(((w) << 16) | ((BYTE)(signed char)(dx) << 8) | (BYTE)(signed char)(dy)))
 struct Weapon : ItemBase {
     int type;                       // +0xaa  WT_*
-    int speed;                      // +0xae  -100..100; added to the launch power (0x40f0d0)
+    int speed;                      // +0xae  -100..100; added to the launch power (0x40f120)
     int price;                      // +0xb2  set by CalcPrice
     int fame;                     // +0xb6  set by CalcFame; the manual's "FAME" column
     union {
@@ -74,39 +74,39 @@ struct Weapon : ItemBase {
     int look;                       // +0xd5
     int sound;                      // +0xd9
 
-    Weapon(void);                                               // 0x40ef10  an empty design
+    Weapon(void);                                               // 0x40ef60  an empty design
     Weapon(const char* pszName, int nType, int nSpeed, int nRadius, int nDamage, int nEmp, int nCrit,
-           int nLook, int nSound, const char* pszDesc);         // 0x40ef30
+           int nLook, int nSound, const char* pszDesc);         // 0x40ef80
     static Weapon* NewMulti(const char* pszName, int nType, int nSpeed, int nLook, int nSound,
-                            const char* pszDesc, ...);          // 0x40efe0  warheads, then g_nWarheadEnd
-    void   Recalc(void);                                        // 0x40f0b0
-    int    LaunchPower(Tank* pTank);                            // 0x40f0d0
-    int    Shots(void);                                         // 0x40f110
-    int    Radius(void);                                        // 0x40f180  first plain warhead's
-    int    Damage(void);                                        // 0x40f1e0
-    int    Emp(void);                                           // 0x40f240
-    int    Crit(void);                                          // 0x40f2a0
-    int    Sub(int i);                                          // 0x40f300
-    int    Dx(int i);                                           // 0x40f350
-    int    Dy(int i);                                           // 0x40f3a0
-    void   CalcPrice(void);                                     // 0x40f3f0
-    double PriceOf(int nSpeed);                                 // 0x40f420
-    void   CalcFame(void);                                    // 0x40f680
-    double FameOf(int nSpeed);                                // 0x40f6b0
-    int    Color(void);                                         // 0x40f910
-    int    Size(void);                                          // 0x40f9c0
-    void   DamageText(char* psz);                               // 0x40fa30
-    bool   HasDecoyOrJumper(void);                              // 0x40fa90
-    void   SetType(int n);                                      // 0x40fb00  the designer
-    void   SetSpeed(int n);                                     // 0x40fbc0
-    void   SetRadius(int n);                                    // 0x40fbe0
-    void   SetDamage(int n);                                    // 0x40fc10
-    void   SetEmp(int n);                                       // 0x40fca0
-    void   SetCrit(int n);                                      // 0x40fd20
-    bool   Uses(int nWeapon);                                   // 0x40fd50
-    bool   UsesType(int nType);                                 // 0x40fdc0
-    void   SetSub(int i, int nWeapon);                          // 0x40fe40
-    void   SetOffset(int i, int x, int y);                      // 0x40fe80
+                            const char* pszDesc, ...);          // 0x40f030  warheads, then g_nWarheadEnd
+    void   Recalc(void);                                        // 0x40f100
+    int    LaunchPower(Tank* pTank);                            // 0x40f120
+    int    Shots(void);                                         // 0x40f160
+    int    Radius(void);                                        // 0x40f1d0  first plain warhead's
+    int    Damage(void);                                        // 0x40f230
+    int    Emp(void);                                           // 0x40f290
+    int    Crit(void);                                          // 0x40f2f0
+    int    Sub(int i);                                          // 0x40f350
+    int    Dx(int i);                                           // 0x40f3a0
+    int    Dy(int i);                                           // 0x40f3f0
+    void   CalcPrice(void);                                     // 0x40f440
+    double PriceOf(int nSpeed);                                 // 0x40f470
+    void   CalcFame(void);                                    // 0x40f6d0
+    double FameOf(int nSpeed);                                // 0x40f700
+    int    Color(void);                                         // 0x40f960
+    int    Size(void);                                          // 0x40fa10
+    void   DamageText(char* psz);                               // 0x40fa80
+    bool   HasDecoyOrJumper(void);                              // 0x40fae0
+    void   SetType(int n);                                      // 0x40fb50  the designer
+    void   SetSpeed(int n);                                     // 0x40fc10
+    void   SetRadius(int n);                                    // 0x40fc30
+    void   SetDamage(int n);                                    // 0x40fc60
+    void   SetEmp(int n);                                       // 0x40fcf0
+    void   SetCrit(int n);                                      // 0x40fd70
+    bool   Uses(int nWeapon);                                   // 0x40fda0
+    bool   UsesType(int nType);                                 // 0x40fe10
+    void   SetSub(int i, int nWeapon);                          // 0x40fe90
+    void   SetOffset(int i, int x, int y);                      // 0x40fed0
 };
 
 // A tank's aim (Tank+0x84), 0x19 bytes.
@@ -118,10 +118,10 @@ struct Aim {
     int  tilt;                      // +0x10  0-90
     int  _14;                       // +0x14
     BYTE _18;                       // +0x18
-    Aim(void);                                                  // 0x40cb20
-    void SetPower(int nMax, int n);                             // 0x40cb50
-    void AddTilt(int n);                                        // 0x40cb80
-    void AddAngle(int n);                                       // 0x40cbb0
+    Aim(void);                                                  // 0x40cbb0
+    void SetPower(int nMax, int n);                             // 0x40cbe0
+    void AddTilt(int n);                                        // 0x40cc10
+    void AddAngle(int n);                                       // 0x40cc40
 };
 
 #pragma pack(pop)
@@ -137,31 +137,31 @@ struct Loadout {
     int  max[NUM_STATS];            // +0x158
     int  cap[NUM_STATS];            // +0x170
 
-    Loadout(void);                                              // 0x40cbf0
-    void Repair(void);                                          // 0x40cc40  cur and max back to cap
-    int  RandomWeapon(void);                                    // 0x40cc60  NUM_WEAPONS if none
-    int  RandomSupply(void);                                    // 0x40cca0  NUM_SUPPLIES if none
-    int  RandomUpgrade(void);                                   // 0x40ccf0  NUM_UPGRADES if none
-    int  Stat(int i);                                           // 0x40cd40
-    void SetCur(int i, int n);                                  // 0x40cd80
-    int  ItemCount(void);                                       // 0x40cdb0
-    int  UpgradeCount(void);                                    // 0x40cde0
-    void SetMax(int i, int n);                                  // 0x40ce00
-    void AddMax(int i, int n);                                  // 0x40ce60
-    void SetCap(int i, int n);                                  // 0x40ce90
-    int  WeaponValue(void);                                     // 0x40cec0
-    int  SupplyValue(void);                                     // 0x40cef0
-    int  UpgradeValue(void);                                    // 0x40cf20
+    Loadout(void);                                              // 0x40cc80
+    void Repair(void);                                          // 0x40ccd0  cur and max back to cap
+    int  RandomWeapon(void);                                    // 0x40ccf0  NUM_WEAPONS if none
+    int  RandomSupply(void);                                    // 0x40cd30  NUM_SUPPLIES if none
+    int  RandomUpgrade(void);                                   // 0x40cd80  NUM_UPGRADES if none
+    int  Stat(int i);                                           // 0x40cdd0
+    void SetCur(int i, int n);                                  // 0x40ce10
+    int  ItemCount(void);                                       // 0x40ce40
+    int  UpgradeCount(void);                                    // 0x40ce70
+    void SetMax(int i, int n);                                  // 0x40ce90
+    void AddMax(int i, int n);                                  // 0x40cef0
+    void SetCap(int i, int n);                                  // 0x40cf20
+    int  WeaponValue(void);                                     // 0x40cf50
+    int  SupplyValue(void);                                     // 0x40cf80
+    int  UpgradeValue(void);                                    // 0x40cfb0
 };
 
-extern Supply*     g_pSupply[NUM_SUPPLIES];         // 0x4632f8
-extern Upgrade*    g_pUpgrade[NUM_UPGRADES];        // 0x463348
-extern int         g_nWarheadEnd;                   // 0x4633d8  0x330000
-extern Weapon*     g_pWeapon[NUM_WEAPONS];          // 0x4633e0
-extern const char* g_pszStatName[NUM_STATS];        // 0x4527a0  "Structure" ... "Devices"
-extern int         g_nSupplyDivisor[NUM_STATS];     // 0x4527b8
-extern int         g_nSupplyPriceTier[16];          // 0x4527d0  by value / 20
-extern const char* g_pszWeaponType[WT_NONE];        // 0x454178  "Blast" ... "Multi Strike"
+extern Supply*     g_pSupply[NUM_SUPPLIES];         // 0x4639a8
+extern Upgrade*    g_pUpgrade[NUM_UPGRADES];        // 0x4639f8
+extern int         g_nWarheadEnd;                   // 0x463a88  0x330000
+extern Weapon*     g_pWeapon[NUM_WEAPONS];          // 0x463a90
+extern const char* g_pszStatName[NUM_STATS];        // 0x452798  "Structure" ... "Devices"
+extern int         g_nSupplyDivisor[NUM_STATS];     // 0x4527b0
+extern int         g_nSupplyPriceTier[16];          // 0x4527c8  by value / 20
+extern const char* g_pszWeaponType[WT_NONE];        // 0x454170  "Blast" ... "Multi Strike"
 extern const int   g_nStatInit[NUM_STATS];          // 0x44d3c0
 
 #endif

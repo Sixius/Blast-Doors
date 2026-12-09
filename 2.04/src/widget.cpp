@@ -1,5 +1,5 @@
 // widget.cpp - the widget class library (original 0x401000-0x40563f) and the GDI text helpers
-// (0x4060a0-0x4061ef, linked between file.cpp and strutil.cpp). The classes are described in
+// (0x4060b0-0x4061ff, linked between file.cpp and strutil.cpp). The classes are described in
 // widget.h. In 2.03 the module starts with Button and ends with the Container, WNode and
 // Panel code; 2.01 had it the other way round.
 
@@ -409,16 +409,10 @@ void Mover::Reset(void)
     dirty = 1;
 }
 
-// 0x401b80  draws on the surface it was given
-void Widget::Redraw(BYTE flags)
-{
-    Draw(*target, flags);
-}
-
 // ---------------------------------------------------------------------------
 // ScrollList
 
-// 0x401ba0
+// 0x401b80
 ScrollList::ScrollList(Sprite* s, int x_, int y_, ListTextFn t, SelectFn fn) : Widget(s, x_, y_)
 {
     top = 0;
@@ -507,7 +501,7 @@ static void DrawScrollLines(HDC hdc, ListTextFn text, int top, int count, int vi
     }
 }
 
-// 0x401c00  QUIRK: the sprite is stretched onto the surface while its DC is held. QUIRK: a
+// 0x401be0  QUIRK: the sprite is stretched onto the surface while its DC is held. QUIRK: a
 // selection past the end is meant to be re-read, but the result is thrown away. New in 2.03:
 // the list's own font (2.01 always used Fixedsys) and colours; the selected line is filled
 // with a brush made from the text colour each time. QUIRK: that brush is never deleted.
@@ -564,7 +558,7 @@ void ScrollList::Draw(IDirectDrawSurface* dst, BYTE flags)
     dst->ReleaseDC(hdc);
 }
 
-// 0x4020d0  the arrows scroll by a line, a click on the bar jumps there (and captures the
+// 0x4020b0  the arrows scroll by a line, a click on the bar jumps there (and captures the
 // mouse to drag the thumb), a click on a line selects it
 int ScrollList::LButtonDown(int px, int py)
 {
@@ -604,33 +598,16 @@ int ScrollList::LButtonDown(int px, int py)
     return 2;
 }
 
-// 0x402200
-int ScrollList::MouseMove(int px, int py)
-{
-    int hh = h;
-    int maxTop = text(-1, NULL) - hh / lineH;
-    int t = (maxTop + 1) * (py - y - 16) / (h - 32);
-    if (t < 0)
-        t = 0;
-    if (maxTop < t)
-        t = maxTop;
-    if (t != top) {
-        top = t;
-        dirty = 1;
-    }
-    return 1;
-}
-
 // ---------------------------------------------------------------------------
 // ScrollBar (new in 2.03)
 
-// 0x402260
+// 0x4021e0
 ScrollBar::ScrollBar(Sprite* s, int x_, int y_, SelectFn f) : Widget(s, x_, y_)
 {
     fn = f;
 }
 
-// 0x402290  the bar of the scroll lists, on the stretched sprite. QUIRK: the sprite is
+// 0x402210  the bar of the scroll lists, on the stretched sprite. QUIRK: the sprite is
 // stretched while the DC is held, and a ScrollBar without a sprite crashes.
 void ScrollBar::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
@@ -663,7 +640,7 @@ void ScrollBar::Draw(IDirectDrawSurface* dst, BYTE flags)
     dst->ReleaseDC(hdc);
 }
 
-// 0x4025d0  the arrows move by a hundredth of the range (at least 1), a click on the bar
+// 0x402550  the arrows move by a hundredth of the range (at least 1), a click on the bar
 // jumps there and captures the mouse to drag. Only the right-hand 16 pixels react; the
 // rest of the widget swallows the click.
 int ScrollBar::LButtonDown(int px, int py)
@@ -695,7 +672,7 @@ int ScrollBar::LButtonDown(int px, int py)
     return 2;
 }
 
-// 0x402700  dragging the thumb (no clamping: fn gets whatever the mouse gives)
+// 0x402680  dragging the thumb (no clamping: fn gets whatever the mouse gives)
 int ScrollBar::MouseMove(int px, int py)
 {
     int range = fn(-2);
@@ -704,7 +681,7 @@ int ScrollBar::MouseMove(int px, int py)
     return 1;
 }
 
-// 0x402740
+// 0x4026c0
 int ScrollBar::Type(void)
 {
     return 0xa;
@@ -713,7 +690,7 @@ int ScrollBar::Type(void)
 // ---------------------------------------------------------------------------
 // RectList
 
-// 0x402750
+// 0x4026d0
 RectList::RectList(Sprite* s, int x_, int y_, WRect** it, SelectFn fn) : Widget(s, x_, y_)
 {
     items = it;
@@ -724,11 +701,11 @@ RectList::RectList(Sprite* s, int x_, int y_, WRect** it, SelectFn fn) : Widget(
             count++;
 }
 
-// 0x4027a0 / 0x4027b0 and 0x4027d0 / 0x4027e0  static initialisers: the two frame colours
-static HBRUSH s_hbrFrameOuter = CreateSolidBrush(RGB(0xff, 0xbc, 0x00));  // 0x45b620
-static HBRUSH s_hbrFrameInner = CreateSolidBrush(RGB(0xf8, 0x7c, 0x00));  // 0x45b624
+// 0x402720 / 0x402730 and 0x402750 / 0x402760  static initialisers: the two frame colours
+static HBRUSH s_hbrFrameOuter = CreateSolidBrush(RGB(0xff, 0xbc, 0x00));  // 0x45bcd0
+static HBRUSH s_hbrFrameInner = CreateSolidBrush(RGB(0xf8, 0x7c, 0x00));  // 0x45bcd4
 
-// 0x402800  QUIRK: no check for "nothing selected": select(-1) returning -1 reads items[-1].
+// 0x402780  QUIRK: no check for "nothing selected": select(-1) returning -1 reads items[-1].
 void RectList::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (flags & 2)
@@ -769,7 +746,7 @@ int RectList::ItemAt(int px, int py)
     return i;
 }
 
-// 0x402910
+// 0x402890
 int RectList::LButtonDown(int px, int py)
 {
     if (select == NULL)
@@ -786,7 +763,7 @@ int RectList::LButtonDown(int px, int py)
     return 2;
 }
 
-// 0x4029d0
+// 0x402950
 int RectList::MouseMove(int px, int py)
 {
     if (select == NULL)
@@ -801,21 +778,16 @@ int RectList::MouseMove(int px, int py)
     return 1;
 }
 
-// 0x402a80  was 7 in 2.01
+// 0x402a00  was 7 in 2.01
 int RectList::Type(void)
 {
     return 8;
 }
 
-// 0x4034e0 (0x402a90 is the scalar deleting destructor)
-Widget::~Widget()
-{
-}
-
 // ---------------------------------------------------------------------------
 // Slider
 
-// 0x402ab0
+// 0x402a10
 Slider::Slider(Sprite* s, int x_, int y_, Sprite* k, SelectFn f, int m) : Widget(s, x_, y_)
 {
     knob = k;
@@ -823,7 +795,7 @@ Slider::Slider(Sprite* s, int x_, int y_, Sprite* k, SelectFn f, int m) : Widget
     fn = f;
 }
 
-// 0x402af0  the knob sits in the middle of its step
+// 0x402a50  the knob sits in the middle of its step
 void Slider::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (flags & 2)
@@ -841,7 +813,7 @@ void Slider::Draw(IDirectDrawSurface* dst, BYTE flags)
     dirty = 0;
 }
 
-// 0x402ba0
+// 0x402b00
 int Slider::LButtonDown(int px, int py)
 {
     if (fn == NULL || !Inside(px, py))
@@ -859,38 +831,7 @@ int Slider::LButtonDown(int px, int py)
     return 1;
 }
 
-// 0x402c40  (slot 10 of the lists, scroll bar, slider and gauge)
-int List::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-int RectList::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-int ScrollList::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-int ScrollBar::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-int Slider::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-int Gauge::LButtonUp(int px, int py)
-{
-    return 2;
-}
-
-// 0x402c50  clicks quietly when the value changes; quieter still for fine sliders
+// 0x402ba0  clicks quietly when the value changes; quieter still for fine sliders
 int Slider::MouseMove(int px, int py)
 {
     if (fn != NULL && Inside(px, py)) {
@@ -908,7 +849,7 @@ int Slider::MouseMove(int px, int py)
     return 1;
 }
 
-// 0x402d00  was 6 in 2.01
+// 0x402c50  was 6 in 2.01
 int Slider::Type(void)
 {
     return 7;
@@ -917,62 +858,58 @@ int Slider::Type(void)
 // ---------------------------------------------------------------------------
 // Text (new in 2.03)
 
-// 0x402d10
+// 0x402c60
 Text::Text(Sprite* s, char* t) : Widget(s)
 {
     text = t;
     font = g_hfArial12;
     color = g_crBlack;
-    color2 = g_crWhite;
     flags = 0;
+    scrollY = 0;        // new in 2.04 (2.03 left it to the heap)
 #ifndef BD_ORIGINAL
-    // WIN11: the original leaves these to whatever the heap held (zero on a fresh Win95
-    // heap); a stale scrollY would draw the text out of sight
+    // WIN11: the original leaves textH to whatever the heap held (zero on a fresh Win95 heap)
     textH = 0;
-    scrollY = 0;
 #endif
 }
 
-// 0x402d80
+// 0x402cc0
 Text::Text(Sprite* s, int x_, int y_, char* t) : Widget(s, x_, y_)
 {
     text = t;
     font = g_hfArial12;
     color = g_crBlack;
-    color2 = g_crWhite;
     flags = 0;
+    scrollY = 0;
 #ifndef BD_ORIGINAL
     textH = 0;          // WIN11: see above
-    scrollY = 0;
 #endif
 }
 
-// 0x402dd0
+// 0x402d10
 Text::Text(int x_, int y_, int w_, int h_, char* t) : Widget((Sprite*)NULL)
 {
     text = t;
     font = g_hfArial12;
     color = g_crBlack;
-    color2 = g_crWhite;
     x = x_;
     y = y_;
     w = w_;
     h = h_;
     flags = 0;
+    scrollY = 0;
 #ifndef BD_ORIGINAL
     textH = 0;          // WIN11: see above
-    scrollY = 0;
 #endif
 }
 
-// 0x402e30 (0x402d60 is the scalar deleting destructor)
+// 0x402d70 (0x402ca0 is the scalar deleting destructor)
 Text::~Text()
 {
     if (flags & TEXT_OWNTEXT)
         free(text);
 }
 
-// 0x402e60
+// 0x402da0
 void Text::SetText(char* s)
 {
     if (flags & TEXT_OWNTEXT) {
@@ -982,7 +919,7 @@ void Text::SetText(char* s)
     text = s;
 }
 
-// 0x402e90
+// 0x402dd0
 void Text::SetTextCopy(const char* s)
 {
     if (flags & TEXT_OWNTEXT)
@@ -991,18 +928,17 @@ void Text::SetTextCopy(const char* s)
     text = StrDup(s);
 }
 
-// 0x402ed0  QUIRK: flags replaces TEXT_OWNTEXT too, so a copied text can leak or be freed
+// 0x402e10  QUIRK: flags replaces TEXT_OWNTEXT too, so a copied text can leak or be freed
 // when it is not owned
-void Text::SetStyle(HFONT f, COLORREF c, COLORREF c2, int fl)
+void Text::SetStyle(HFONT f, COLORREF c, int fl)
 {
     if (f != NULL)
         font = f;
     color = c;
-    color2 = c2;
     flags = fl;
 }
 
-// 0x402f00  always word-wrapped, clipped to the widget and moved up by scrollY; the height
+// 0x402e30  always word-wrapped, clipped to the widget and moved up by scrollY; the height
 // of the whole text is kept in textH for a scroll bar. Without a sprite it redraws every
 // frame. QUIRK: the clipping region is never deleted (one GDI object leaked per draw).
 void Text::Draw(IDirectDrawSurface* dst, BYTE f)
@@ -1038,13 +974,13 @@ void Text::Draw(IDirectDrawSurface* dst, BYTE f)
     dst->ReleaseDC(hdc);
 }
 
-// 0x403020  takes the click (so nothing under it gets it) but wants nothing more
+// 0x402f50  takes the click (so nothing under it gets it) but wants nothing more
 int Text::LButtonDown(int px, int py)
 {
     return Inside(px, py) ? 2 : 0;
 }
 
-// 0x403070
+// 0x402fa0
 int Text::Key(char c)
 {
     return 2;
@@ -1053,7 +989,7 @@ int Text::Key(char c)
 // ---------------------------------------------------------------------------
 // TextField (new in 2.03)
 
-// 0x403080
+// 0x402fc0
 TextField::TextField(Sprite* s, char* buf, int n) : Widget(s)
 {
     text = buf;
@@ -1062,10 +998,9 @@ TextField::TextField(Sprite* s, char* buf, int n) : Widget(s)
     multiline = 0;
     font = g_hfArial12;
     color = g_crBlack;
-    color2 = g_crWhite;
 }
 
-// 0x4030f0
+// 0x403020
 TextField::TextField(Sprite* s, int x_, int y_, char* buf, int n) : Widget(s, x_, y_)
 {
     text = buf;
@@ -1074,22 +1009,20 @@ TextField::TextField(Sprite* s, int x_, int y_, char* buf, int n) : Widget(s, x_
     multiline = 0;
     font = g_hfArial12;
     color = g_crBlack;
-    color2 = g_crWhite;
 }
 
-// 0x403160
-void TextField::SetStyle(HFONT f, COLORREF c, COLORREF c2, BYTE ml, TextEnterFn enter)
+// 0x403080
+void TextField::SetStyle(HFONT f, COLORREF c, BYTE ml, TextEnterFn enter)
 {
     if (f != NULL)
         font = f;
     color = c;
     multiline = ml;
-    color2 = c2;
     if (enter != NULL)
         onEnter = enter;
 }
 
-// 0x403190  with the capture, a '*' cursor is shown in every other 500 ms of the clock.
+// 0x4030b0  with the capture, a '*' cursor is shown in every other 500 ms of the clock.
 // QUIRK (2.03): the blink no longer marks the field dirty, so the cursor only changes when
 // something else redraws the field (always without a sprite), and a '*' drawn while it had
 // the capture stays on screen after it loses it.
@@ -1126,7 +1059,7 @@ void TextField::Draw(IDirectDrawSurface* dst, BYTE f)
     dst->ReleaseDC(hdc);
 }
 
-// 0x4032d0  (2.01's read-only labels returned 2 here; a TextField is always editable)
+// 0x4031f0  (2.01's read-only labels returned 2 here; a TextField is always editable)
 int TextField::LButtonDown(int px, int py)
 {
     if (!Inside(px, py))
@@ -1135,7 +1068,7 @@ int TextField::LButtonDown(int px, int py)
     return 1;
 }
 
-// 0x403320  (slots 10 and 11 of Text and TextField)
+// 0x403240  (slots 10 and 11 of Text and TextField)
 int Text::LButtonUp(int px, int py)
 {
     return 1;
@@ -1156,7 +1089,7 @@ int TextField::MouseMove(int px, int py)
     return 1;
 }
 
-// 0x403330  backspace, Enter (onEnter), or a character from ' ' to 'z'
+// 0x403250  backspace, Enter (onEnter), or a character from ' ' to 'z'
 int TextField::Key(char c)
 {
     int len = (int)strlen(text);
@@ -1181,12 +1114,12 @@ int TextField::Key(char c)
 // ---------------------------------------------------------------------------
 // ImageButton, ImageList
 
-// 0x4033e0
+// 0x403310
 ImageButton::ImageButton(Sprite* s, int x_, int y_, ButtonFn fn) : Button(s, x_, y_, fn)
 {
 }
 
-// 0x403410
+// 0x403340
 void ImageButton::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (flags & 2)
@@ -1200,25 +1133,25 @@ void ImageButton::Draw(IDirectDrawSurface* dst, BYTE flags)
     dirty = 0;
 }
 
-// 0x4034c0  was 10 in 2.01
+// 0x4033f0  was 10 in 2.01
 int ImageButton::Type(void)
 {
     return 0xc;
 }
 
-// 0x4034d0
+// 0x403400
 void ImageButton::Reset(void)
 {
     bstate = BUTTON_UP;
 }
 
-// 0x4034f0
+// 0x403410
 ImageList::ImageList(Sprite* s, int x_, int y_, Widget** it, SelectFn fn)
     : List(s, x_, y_, it, fn)
 {
 }
 
-// 0x403520
+// 0x403440
 void ImageList::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (state != 1)
@@ -1236,7 +1169,7 @@ void ImageList::Draw(IDirectDrawSurface* dst, BYTE flags)
     dirty = 0;
 }
 
-// 0x4035a0  was 0xb in 2.01
+// 0x4034c0  was 0xb in 2.01
 int ImageList::Type(void)
 {
     return 0xd;
@@ -1245,13 +1178,19 @@ int ImageList::Type(void)
 // ---------------------------------------------------------------------------
 // ScrollBox
 
-// 0x4035b0
+// 0x4034d0  draws on the surface it was given
+void Widget::Redraw(BYTE flags)
+{
+    Draw(*target, flags);
+}
+
+// 0x4034f0
 ScrollBox::ScrollBox(int x_, int y_, int w_, int h_, ListTextFn t, SelectFn fn)
     : ScrollList(x_, y_, w_, h_, t, fn)
 {
 }
 
-// 0x403600  as ScrollList::Draw, on a white box, black text, white on black when selected
+// 0x403540  as ScrollList::Draw, on a white box, black text, white on black when selected
 void ScrollBox::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (state != 1)
@@ -1297,7 +1236,7 @@ void ScrollBox::Draw(IDirectDrawSurface* dst, BYTE flags)
     dst->ReleaseDC(hdc);
 }
 
-// 0x403ac0  as ScrollList::LButtonDown, except that a click on a line redraws even when
+// 0x403a00  as ScrollList::LButtonDown, except that a click on a line redraws even when
 // there is no selection function
 int ScrollBox::LButtonDown(int px, int py)
 {
@@ -1335,16 +1274,35 @@ int ScrollBox::LButtonDown(int px, int py)
     return 2;
 }
 
-// 0x403bf0  (ScrollList and ScrollBox) was 0xc in 2.01
+// 0x403b30
+int ScrollList::MouseMove(int px, int py)
+{
+    int hh = h;
+    int maxTop = text(-1, NULL) - hh / lineH;
+    int t = (maxTop + 1) * (py - y - 16) / (h - 32);
+    if (t < 0)
+        t = 0;
+    if (maxTop < t)
+        t = maxTop;
+    if (t != top) {
+        top = t;
+        dirty = 1;
+    }
+    return 1;
+}
+
+// 0x403b90  (ScrollList and ScrollBox) was 0xc in 2.01
 int ScrollList::Type(void)
 {
     return 0xe;
 }
 
+// 0x403ba0 is the empty function (Trace in crt.cpp; the empty virtuals in widget.h)
+
 // ---------------------------------------------------------------------------
 // Gauge
 
-// 0x403c00
+// 0x403bb0
 Gauge::Gauge(int x_, int y_, int w_, int h_, SelectFn f, int m) : Widget(x_, y_, w_, h_)
 {
     max = m;
@@ -1352,7 +1310,12 @@ Gauge::Gauge(int x_, int y_, int w_, int h_, SelectFn f, int m) : Widget(x_, y_,
     brush = NULL;
 }
 
-// 0x403c40  dark green, filled with the brush to the middle of the value's step (from the
+// 0x403c10 (0x403bf0 is the scalar deleting destructor; both moved here in 2.04)
+Widget::~Widget()
+{
+}
+
+// 0x403c20  dark green, filled with the brush to the middle of the value's step (from the
 // left, or from the bottom), in a grey frame
 void Gauge::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
@@ -1386,7 +1349,7 @@ void Gauge::Draw(IDirectDrawSurface* dst, BYTE flags)
     dirty = 0;
 }
 
-// 0x403d60
+// 0x403d40
 int Gauge::LButtonDown(int px, int py)
 {
     if (fn == NULL || !Inside(px, py))
@@ -1403,7 +1366,38 @@ int Gauge::LButtonDown(int px, int py)
     return 1;
 }
 
-// 0x403e00
+// 0x403de0  (slot 10 of the lists, scroll bar, slider and gauge)
+int List::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+int RectList::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+int ScrollList::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+int ScrollBar::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+int Slider::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+int Gauge::LButtonUp(int px, int py)
+{
+    return 2;
+}
+
+// 0x403df0
 int Gauge::MouseMove(int px, int py)
 {
     if (fn == NULL)
@@ -1420,7 +1414,7 @@ int Gauge::MouseMove(int px, int py)
     return 1;
 }
 
-// 0x403e70  (slot 12 of the buttons, lists, scroll bar, slider and gauge)
+// 0x403e60  (slot 12 of the buttons, lists, scroll bar, slider and gauge)
 int Button::Key(char c)
 {
     return 1;
@@ -1456,18 +1450,16 @@ int Gauge::Key(char c)
     return 1;
 }
 
-// 0x403e80  was 0xd in 2.01
+// 0x403e70  was 0xd in 2.01
 int Gauge::Type(void)
 {
     return 0xf;
 }
 
-// 0x403e90 is the empty function (Trace in crt.cpp; the empty virtuals in widget.h)
-
 // ---------------------------------------------------------------------------
 // Dialog
 
-// 0x403ea0  shows the dialog and pumps messages until it has closed, then deletes it.
+// 0x403e80  shows the dialog and pumps messages until it has closed, then deletes it.
 // QUIRK: on WM_QUIT it returns at once and leaves the message (and the dialog) in place.
 void Dialog::RunModal(void)
 {
@@ -1486,7 +1478,7 @@ void Dialog::RunModal(void)
     Destroy();
 }
 
-// 0x403f30
+// 0x403f10
 void Dialog::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (state == 1 && timeout > 0 && (DWORD)(animStart + timeout) < GetTickCount())
@@ -1494,11 +1486,11 @@ void Dialog::Draw(IDirectDrawSurface* dst, BYTE flags)
     Container::Draw(dst, flags);
 }
 
-// 0x403f70  the background zooms out from (or into) its centre. A dialog that is not modal
+// 0x403f50  the background zooms out from (or into) its centre. A dialog that is not modal
 // deletes itself once it has closed.
 void Dialog::Animate(IDirectDrawSurface* dst)
 {
-    WRect r = { 0, 0, 0, 0 };   // 0x404380
+    WRect r = { 0, 0, 0, 0 };   // 0x404360
     r.x = x;
     r.y = y;
     r.w = w;
@@ -1544,7 +1536,7 @@ void Dialog::Animate(IDirectDrawSurface* dst)
     }
 }
 
-// 0x4041a0  a click brings the dialog to the front; one that no child takes starts a drag.
+// 0x404180  a click brings the dialog to the front; one that no child takes starts a drag.
 // A modal dialog swallows clicks outside it.
 int Dialog::LButtonDown(int px, int py)
 {
@@ -1576,7 +1568,7 @@ int Dialog::LButtonDown(int px, int py)
     return 1;
 }
 
-// 0x4042b0  with no captured child, the mouse drags the dialog and its children
+// 0x404290  with no captured child, the mouse drags the dialog and its children
 int Dialog::MouseMove(int px, int py)
 {
     if (state != 1)
@@ -1608,7 +1600,7 @@ int Dialog::MouseMove(int px, int py)
 // ---------------------------------------------------------------------------
 // Container
 
-// 0x4043a0
+// 0x404380
 Container::Container(Sprite* s, WidgetPollFn p) : Widget(s)
 {
     children.InitHead();
@@ -1621,7 +1613,7 @@ Container::Container(Sprite* s, WidgetPollFn p) : Widget(s)
     state = 1;
 }
 
-// 0x404410
+// 0x4043f0
 Container::Container(Sprite* s, int x_, int y_, WidgetPollFn p) : Widget(s, x_, y_)
 {
     children.InitHead();
@@ -1634,7 +1626,7 @@ Container::Container(Sprite* s, int x_, int y_, WidgetPollFn p) : Widget(s, x_, 
     state = 1;
 }
 
-// 0x404490
+// 0x404470
 Container::Container(Sprite* s, int x_, int y_, WidgetPollFn p,
                      WidgetMouseFn down, WidgetMouseFn up, WidgetMouseFn move)
     : Widget(s, x_, y_)
@@ -1649,7 +1641,7 @@ Container::Container(Sprite* s, int x_, int y_, WidgetPollFn p,
     onShown = NULL;
 }
 
-// 0x404520
+// 0x404500
 Container::Container(int x_, int y_, int w_, int h_, WidgetPollFn p) : Widget(x_, y_, w_, h_)
 {
     children.InitHead();
@@ -1666,7 +1658,7 @@ Container::Container(int x_, int y_, int w_, int h_, WidgetPollFn p) : Widget(x_
     h = h_;
 }
 
-// 0x4045c0
+// 0x4045a0
 Container::Container(int x_, int y_, int w_, int h_, WidgetPollFn p,
                      WidgetMouseFn down, WidgetMouseFn up, WidgetMouseFn move)
     : Widget(x_, y_, w_, h_)
@@ -1685,7 +1677,7 @@ Container::Container(int x_, int y_, int w_, int h_, WidgetPollFn p,
     w = w_;
 }
 
-// 0x404670  a top-level container: it is given the surface to draw on
+// 0x404650  a top-level container: it is given the surface to draw on
 Container::Container(IDirectDrawSurface** t, int x_, int y_, int w_, int h_, WidgetPollFn p)
     : Widget(x_, y_, w_, h_)
 {
@@ -1704,7 +1696,7 @@ Container::Container(IDirectDrawSurface** t, int x_, int y_, int w_, int h_, Wid
     target = t;
 }
 
-// 0x404710
+// 0x4046f0
 void Container::AddChild(Widget* c)
 {
     if (c != NULL) {
@@ -1716,7 +1708,7 @@ void Container::AddChild(Widget* c)
     }
 }
 
-// 0x404740
+// 0x404720
 void Container::AddChild(Widget* c, int cx, int cy)
 {
     if (c != NULL) {
@@ -1730,7 +1722,7 @@ void Container::AddChild(Widget* c, int cx, int cy)
     }
 }
 
-// 0x404780  forgets the children without deleting them (or telling them)
+// 0x404760  forgets the children without deleting them (or telling them)
 void Container::Clear(void)
 {
     WNode* n = children.Next();
@@ -1743,7 +1735,7 @@ void Container::Clear(void)
     }
 }
 
-// 0x4047c0  deletes the children, then itself
+// 0x4047a0  deletes the children, then itself
 void Container::Destroy(void)
 {
     WNode* n = children.Next();
@@ -1760,7 +1752,7 @@ void Container::Destroy(void)
     delete this;
 }
 
-// 0x404830  is a modal dialog open in this container?
+// 0x404810  is a modal dialog open in this container?
 bool Container::HasModalChild(void)
 {
     WNode* n = children.Next();
@@ -1776,7 +1768,7 @@ bool Container::HasModalChild(void)
     }
 }
 
-// 0x404880
+// 0x404860
 void Container::Reset(void)
 {
     WNode* n = children.Next();
@@ -1788,7 +1780,7 @@ void Container::Reset(void)
     capture = NULL;
 }
 
-// 0x4048c0  shows a hidden container or hides a shown one, with its animation. Containers
+// 0x4048a0  shows a hidden container or hides a shown one, with its animation. Containers
 // without a sprite do nothing.
 void Container::StartShowHide(WidgetDoneFn done)
 {
@@ -1813,7 +1805,7 @@ void Container::StartShowHide(WidgetDoneFn done)
     capture = NULL;
 }
 
-// 0x404920
+// 0x404900
 void Container::Draw(IDirectDrawSurface* dst, BYTE flags)
 {
     if (state == 0)
@@ -1839,7 +1831,7 @@ void Container::Draw(IDirectDrawSurface* dst, BYTE flags)
     dirty = 0;
 }
 
-// 0x404a00  the background grows from the top or left edge (along its shorter side) when
+// 0x4049e0  the background grows from the top or left edge (along its shorter side) when
 // opening, and shrinks towards the bottom or right when closing. The children are not drawn.
 void Container::Animate(IDirectDrawSurface* dst)
 {
@@ -1880,7 +1872,7 @@ void Container::Animate(IDirectDrawSurface* dst)
     }
 }
 
-// 0x404b80  true if a child contains the point
+// 0x404b60  true if a child contains the point
 bool Container::Contains(int px, int py)
 {
     if (state != 1 || !Inside(px, py))
@@ -1894,7 +1886,7 @@ bool Container::Contains(int px, int py)
     return false;
 }
 
-// 0x404c10  the children are asked from the top down
+// 0x404bf0  the children are asked from the top down
 int Container::LButtonDown(int px, int py)
 {
     capture = NULL;
@@ -1917,7 +1909,7 @@ int Container::LButtonDown(int px, int py)
     return 2;
 }
 
-// 0x404cf0
+// 0x404cd0
 int Container::LButtonUp(int px, int py)
 {
     if (state == 1) {
@@ -1934,7 +1926,7 @@ int Container::LButtonUp(int px, int py)
     return 2;
 }
 
-// 0x404d60
+// 0x404d40
 int Container::MouseMove(int px, int py)
 {
     if (state == 1) {
@@ -1951,7 +1943,7 @@ int Container::MouseMove(int px, int py)
     return 2;
 }
 
-// 0x404dd0  the captured child first, then the children from the top down
+// 0x404db0  the captured child first, then the children from the top down
 int Container::Key(char c)
 {
     if (state != 1)
@@ -1978,7 +1970,7 @@ int Container::Key(char c)
     return 0;
 }
 
-// 0x404e70
+// 0x404e60
 void Container::Detach(void)
 {
     Container* p = parent;
@@ -1989,7 +1981,7 @@ void Container::Detach(void)
     }
 }
 
-// 0x42dc20  (placed by the linker among panels.cpp's code: shared with an identical function)
+// 0x404e90  (placed by the linker among panels.cpp's code: shared with an identical function)
 void Container::OnShowHideStart(void)
 {
     PlayTech9IfQuiet();
@@ -2310,9 +2302,9 @@ int Panel::MouseMove(int px, int py)
 }
 
 // ---------------------------------------------------------------------------
-// GDI text helpers (0x4060a0-0x4061ef: linked after file.cpp in 2.03)
+// GDI text helpers (0x4060b0-0x4061ff: linked after file.cpp in 2.03)
 
-// 0x4060a0  shadowed DrawText: black one pixel down-right, then the colour one pixel up-left
+// 0x4060b0  shadowed DrawText: black one pixel down-right, then the colour one pixel up-left
 // of the original rectangle. QUIRK: the rectangle passed in is moved, and ends up where
 // it started.
 void DrawShadowTextRect(HDC hdc, LPCSTR text, RECT* rc, COLORREF color, UINT format)
@@ -2338,7 +2330,7 @@ void DrawShadowTextRect(HDC hdc, LPCSTR text, RECT* rc, COLORREF color, UINT for
     DrawTextA(hdc, text, -1, &r, format);
 }
 
-// 0x406150  shadowed TextOut: black at (x+1, y+1), then the colour at (x, y)
+// 0x406160  shadowed TextOut: black at (x+1, y+1), then the colour at (x, y)
 void DrawShadowText(HDC hdc, int x, int y, LPCSTR text, COLORREF color, UINT align)
 {
     int len = (int)strlen(text);
@@ -2350,176 +2342,10 @@ void DrawShadowText(HDC hdc, int x, int y, LPCSTR text, COLORREF color, UINT ali
     TextOutA(hdc, x, y, text, len);
 }
 
-// 0x4061c0
+// 0x4061d0
 void DrawPlainText(HDC hdc, int x, int y, LPCSTR text)
 {
     TextOutA(hdc, x, y, text, (int)strlen(text));
-}
-
-// ---------------------------------------------------------------------------
-// COMPAT: the 2.01 Label, unchanged (see widget.h). Not part of 2.03; delete this section
-// once entry.cpp, dialogs.cpp and net.cpp use Text and TextField.
-
-Label::Label(Sprite* s, char* t, int n, int f) : Widget(s)
-{
-    text = t;
-    maxLen = n;
-    flags = f;
-    blink = timeGetTime();
-    onEnter = NULL;
-    font = g_hfArial12;
-    color = g_crBlack;
-    color2 = g_crWhite;
-}
-
-Label::~Label()
-{
-    if ((flags & LABEL_OWNTEXT) && text != NULL)
-        free(text);
-}
-
-Label::Label(Sprite* s, int x_, int y_, char* t, int n, int f) : Widget(s, x_, y_)
-{
-    text = t;
-    maxLen = n;
-    flags = f;
-    blink = timeGetTime();
-    onEnter = NULL;
-    font = g_hfArial12;
-    color = g_crBlack;
-    color2 = g_crWhite;
-}
-
-Label::Label(int x_, int y_, int w_, int h_, char* t) : Widget((Sprite*)NULL)
-{
-    text = t;
-    maxLen = 0;
-    flags = LABEL_WORDBREAK | LABEL_READONLY;
-    blink = timeGetTime();
-    onEnter = NULL;
-    font = g_hfArial12;
-    color = g_crBlack;
-    color2 = g_crWhite;
-    x = x_;
-    h = h_;
-    w = w_;
-    y = y_;
-}
-
-void Label::SetTextCopy(const char* s)
-{
-    if ((flags & LABEL_OWNTEXT) && text != NULL) {
-        free(text);
-        text = NULL;
-    }
-    // two spare bytes for the cursor (2.01 WIN11 fix)
-    text = NULL;
-    if (s != NULL) {
-        text = (char*)malloc(strlen(s) + 3);
-        if (text != NULL)
-            strcpy(text, s);
-    }
-    maxLen = (int)strlen(s);
-    flags |= LABEL_OWNTEXT;
-}
-
-void Label::SetText(char* buf)
-{
-    SetText(buf, 0);
-}
-
-void Label::SetText(char* buf, int n)
-{
-    if ((flags & LABEL_OWNTEXT) && text != NULL) {
-        free(text);
-        text = NULL;
-        flags &= 0xfff7;
-    }
-    text = buf;
-    maxLen = n;
-    flags &= 0xfffd;
-}
-
-void Label::Draw(IDirectDrawSurface* dst, BYTE f)
-{
-    if ((f & 2) || sprite == NULL)
-        dirty = 1;
-    if ((f & 4) && !(flags & LABEL_READONLY)) {
-        DWORD t = timeGetTime() - blink;
-        int want;
-        if (t < 1000) {
-            want = t < 500 ? 0 : LABEL_CURSOR;
-        } else {
-            blink = timeGetTime();
-            want = 0;
-        }
-        if ((flags & LABEL_CURSOR) != want) {
-            flags ^= LABEL_CURSOR;
-            dirty = 1;
-        }
-    } else if (flags & LABEL_CURSOR) {
-        flags &= 0xff7f;
-        dirty = 1;
-    }
-    if (!dirty || text == NULL)
-        return;
-    dirty = 0;
-    if (sprite != NULL)
-        sprite->Draw(dst, x, y);
-    HDC hdc;
-    dst->GetDC(&hdc);
-    SelectObject(hdc, font);
-    SetTextColor(hdc, color);
-    SetBkMode(hdc, TRANSPARENT);
-    int len = 0;
-    if (flags & LABEL_CURSOR) {
-        len = (int)strlen(text);
-        text[len] = '*';
-        text[len + 1] = 0;
-    }
-    RECT rc;
-    rc.left = x;
-    rc.top = y;
-    rc.right = x + w;
-    rc.bottom = y + h;
-    UINT fmt = ((flags & LABEL_WORDBREAK) ? DT_WORDBREAK : DT_SINGLELINE) | ((flags >> 2) & 1);
-    DrawTextA(hdc, text, -1, &rc, fmt);
-    if (flags & LABEL_CURSOR)
-        text[len] = 0;
-    dst->ReleaseDC(hdc);
-}
-
-int Label::LButtonDown(int px, int py)
-{
-    if (!Inside(px, py))
-        return 0;
-    if (flags & LABEL_READONLY)
-        return 2;
-    PlayClickIfQuiet();
-    return 1;
-}
-
-int Label::Key(char c)
-{
-    int len = (int)strlen(text);
-    if (flags & LABEL_READONLY)
-        return 2;
-    dirty = 1;
-    if (c == 8) {
-        if (len > 0)
-            text[len - 1] = 0;
-        return 1;
-    }
-    if (c == 13) {
-        if (onEnter != NULL)
-            return onEnter(this);
-        return 2;
-    }
-    if (len < maxLen - 1 && c >= 0x20 && c <= 0x7a) {
-        text[len] = c;
-        text[len + 1] = 0;
-    }
-    return 1;
 }
 
 // The layouts must match the original's (the field offsets are used in the comments and by
@@ -2530,12 +2356,13 @@ static_assert(offsetof(Widget, target) == 0x21, "Widget::target");
 static_assert(offsetof(Container, children) == 0x25 && offsetof(Container, animStart) == 0x49, "Container");
 static_assert(sizeof(Container) == 0x4d && sizeof(Panel) == 0x4d, "Container size");
 static_assert(offsetof(Dialog, modal) == 0x55 && sizeof(Dialog) == 0x5a, "Dialog");
-static_assert(offsetof(Text, font) == 0x3d && sizeof(Text) == 0x41, "Text");
-static_assert(offsetof(TextField, font) == 0x36 && sizeof(TextField) == 0x3e, "TextField");
+static_assert(offsetof(Text, textH) == 0x2d && offsetof(Text, font) == 0x39 && sizeof(Text) == 0x3d,
+              "Text (2.04: no color2)");
+static_assert(offsetof(TextField, multiline) == 0x31 && offsetof(TextField, onEnter) == 0x36 &&
+              sizeof(TextField) == 0x3a, "TextField (2.04: no color2)");
 static_assert(offsetof(Mover, duration) == 0x39 && sizeof(Mover) == 0x3d, "Mover");
 static_assert(offsetof(Button, font) == 0x3d && sizeof(Button) == 0x41, "Button");
 static_assert(sizeof(List) == 0x31 && sizeof(RectList) == 0x31 && sizeof(Slider) == 0x31, "lists");
 static_assert(offsetof(ScrollList, lineH) == 0x35 && sizeof(ScrollList) == 0x41, "ScrollList");
 static_assert(sizeof(ScrollBar) == 0x29, "ScrollBar");
 static_assert(offsetof(Gauge, brush) == 0x2d && sizeof(Gauge) == 0x31, "Gauge");
-static_assert(offsetof(Label, onEnter) == 0x41 && sizeof(Label) == 0x45, "Label (compat)");

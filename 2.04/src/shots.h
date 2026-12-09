@@ -1,11 +1,11 @@
 // shots.h - shots in flight and what they do when they land.
-//   shots.cpp    0x4065b0-0x4078bf  the shot list, flight, the edge of the map, screen positions,
+//   shots.cpp    0x4065c0-0x40793f  the shot list, flight, the edge of the map, screen positions,
 //                                   the craters (with a log a joining player replays)
-//   fire.cpp     0x407940-0x40a19f  firing, warheads, the frame step, landing and bursting,
+//   fire.cpp     0x407940-0x40a18f  firing, warheads, the frame step, landing and bursting,
 //                                   defences, damage, critical hits, crates, the fireball tables,
 //                                   and the computer's turn (glue to the AI module)
-//   effects.cpp  0x4139a0-0x4145ef  napalm flow and the blast drawers
-// The shot drawing (0x416240-0x416aaf) belongs to the renderer and is at the end of render.cpp.
+//   effects.cpp  0x4139d0-0x41462f  napalm flow and the blast drawers
+// The shot drawing (0x416280-0x416aef) belongs to the renderer and is at the end of render.cpp.
 //
 // A shot is a heap object in one list of 100 (g_pShot). It flies (SS_FLYING) one step per
 // g_nFrame tick, lands, grows its blast by 2 a step up to the weapon's radius (SS_GROWING),
@@ -23,7 +23,7 @@ struct Mine;
 struct Weapon;
 struct Cell;
 
-// A world position or velocity (0x4084d0 is its constructor).
+// A world position or velocity (0x4084c0 is its constructor).
 struct Vec3 {
     int x, y, z;
     Vec3() { z = 0; y = 0; x = 0; }
@@ -48,12 +48,12 @@ struct Shot {
     Vec3 trail[TRAIL_LEN];          // +0x30  where it was, newest first
 
     Shot() {}
-    Shot(Object* o, int nWeapon, int nOwner);                   // 0x4065b0  a blast where o is
-    ~Shot();                                                    // 0x406650  leaves the list
-    void LaunchFrom(Tank* t, int power, int tilt, int angle);   // 0x406690
+    Shot(Object* o, int nWeapon, int nOwner);                   // 0x4065c0  a blast where o is
+    ~Shot();                                                    // 0x406660  leaves the list
+    void LaunchFrom(Tank* t, int power, int tilt, int angle);   // 0x4066a0
 };
 
-// One crater or mound, for ReplayDamage (and the network: 0x432430 sends the log). 8 bytes.
+// One crater or mound, for ReplayDamage (and the network: 0x432550 sends the log). 8 bytes.
 struct BlastLog {
     short x, y, z;                  // world units / 5
     BYTE  radius;                   // Weapon::Radius()
@@ -63,45 +63,45 @@ struct BlastLog {
 typedef void (*CellFn)(Cell* c, int a);
 
 // shots.cpp
-extern Shot*    g_pShot[NUM_SHOTS];     // 0x45b628
-extern int      g_nShots;               // 0x45b7b8  shots in the list
-extern BlastLog g_Blasts[NUM_BLASTS];   // 0x45b7c0
-extern int      g_nBlasts;              // 0x45ca80
-extern int      g_nGameSpeed;           // 0x452460  shot steps per tick: 1, 10 (4 in a network game)
+extern Shot*    g_pShot[NUM_SHOTS];     // 0x45bcd8
+extern int      g_nShots;               // 0x45be68  shots in the list
+extern BlastLog g_Blasts[NUM_BLASTS];   // 0x45be70
+extern int      g_nBlasts;              // 0x45d130
+extern int      g_nGameSpeed;           // 0x452450  shot steps per tick: 1, 10 (4 in a network game)
                                         //           once no human is left alive (Tank::Die)
-void    AddShot(Shot* s);                                       // 0x406780
-void    ClearShots(void);                                       // 0x4067e0
-void    DrawShots(void);                                        // 0x406800
-bool    OtherNapalm(Shot* s);                                   // 0x406820
-bool    StepShot(Shot* s);                                      // 0x406860
-bool    HitWall(Shot* s);                                       // 0x406aa0
-void    BounceShot(Shot* s);                                    // 0x406b40
-int     WrapShot(Shot* s);                                      // 0x406c10
-void    WorldToScreen(int x, int y, int z, POINT* out);         // 0x406c80
-void    WorldToScreenDepth(int x, int y, int z, POINT* out, int* depth); // 0x406d20
-void    WorldToScreenGround(int x, int y, int z, int* out);     // 0x406de0  x, y, ground y
-void    ClearBlastLog(void);                                    // 0x406f00
-void    LogBlast(Shot* s);                                      // 0x406f10
-void    BlastArea(int x, int y, int r, CellFn fn);              // 0x406fc0
-void    PlanBlast(Shot* s);                                     // 0x407360
-void    EmpBlast(Shot* s);                                      // 0x4073f0
-void    CraterBlast(Shot* s);                                   // 0x407470
-void    MoundBlast(Shot* s);                                    // 0x4074f0
-void    PlanMoundBlast(Shot* s);                                // 0x407580
-void    MakeMine(Shot* s);                                      // 0x407660
-void    MineBlast(Mine* m);                                     // 0x407720
-void    ReplayDamage(void);                                     // 0x4078b0
+void    AddShot(Shot* s);                                       // 0x406790
+void    ClearShots(void);                                       // 0x4067f0
+void    DrawShots(void);                                        // 0x406810
+bool    OtherNapalm(Shot* s);                                   // 0x406830
+bool    StepShot(Shot* s);                                      // 0x406870
+bool    HitWall(Shot* s);                                       // 0x406ab0
+void    BounceShot(Shot* s);                                    // 0x406b50
+int     WrapShot(Shot* s);                                      // 0x406c20
+void    WorldToScreen(int x, int y, int z, POINT* out);         // 0x406c90
+void    WorldToScreenDepth(int x, int y, int z, POINT* out, int* depth); // 0x406d30
+void    WorldToScreenGround(int x, int y, int z, int* out);     // 0x406df0  x, y, ground y
+void    ClearBlastLog(void);                                    // 0x406f10
+void    LogBlast(Shot* s);                                      // 0x406f20
+void    BlastArea(int x, int y, int r, CellFn fn);              // 0x406fd0
+void    PlanBlast(Shot* s);                                     // 0x407370
+void    EmpBlast(Shot* s);                                      // 0x407400
+void    CraterBlast(Shot* s);                                   // 0x407480
+void    MoundBlast(Shot* s);                                    // 0x407500
+void    PlanMoundBlast(Shot* s);                                // 0x407590
+void    MakeMine(Shot* s);                                      // 0x407670
+void    MineBlast(Mine* m);                                     // 0x407730
+void    ReplayDamage(void);                                     // 0x4078c5
 
 // fire.cpp
-extern DWORD  g_dwShotFrame;            // 0x45caa0  g_nFrame when the shots last moved
-extern bool   g_bPeaceShot;             // 0x45cac8  LaunchShot: the shot is a Peace weapon
-extern BYTE   g_byShieldMask[20 * 20];  // 0x45cad8  depth of a shield bubble (render.cpp)
-extern DDSURFACEDESC g_ddsdBigBomb;     // 0x45cc70  Art/bigbomb.bmp, locked while loaded
-extern int    g_nClamp[1024];           // 0x45cce0  n below 256, else 255
-extern int    g_nWobbleA[512];          // 0x45dce0  bigbomb grey to shade, a slow sine
-extern int    g_nWobbleB[512];          // 0x462ae0  the same, flatter
-extern BYTE*  g_pSphere;                // 0x4632e0  256x256: height of a ball, 0 outside
-extern int    g_nAiMode;                // 0x452728  ComputerTurn's plan (the AI module reads it)
+extern DWORD  g_dwShotFrame;            // 0x45d150  g_nFrame when the shots last moved
+extern bool   g_bPeaceShot;             // 0x45d178  LaunchShot: the shot is a Peace weapon
+extern BYTE   g_byShieldMask[20 * 20];  // 0x45d188  depth of a shield bubble (render.cpp)
+extern DDSURFACEDESC g_ddsdBigBomb;     // 0x45d320  Art/bigbomb.bmp, locked while loaded
+extern int    g_nClamp[1024];           // 0x45d390  n below 256, else 255
+extern int    g_nWobbleA[512];          // 0x45e390  bigbomb grey to shade, a slow sine
+extern int    g_nWobbleB[512];          // 0x463190  the same, flatter
+extern BYTE*  g_pSphere;                // 0x463990  256x256: height of a ball, 0 outside
+extern int    g_nAiMode;                // 0x452718  ComputerTurn's plan (the AI module reads it)
 bool    LaunchShot(void);                                       // 0x407960
 void    LaunchWarheads(Shot* s);                                // 0x407c10
 void    SpawnWarheads(Shot* s, int dx, int dy);                 // 0x407c30
@@ -109,59 +109,59 @@ void    SpawnShot(Shot s, int dx, int dy);                      // 0x407d10
 bool    SplitShot(Shot* s);                                     // 0x407e50
 bool    SplitWarheads(Shot* s);                                 // 0x407e70
 void    SpawnSplit(Shot s, int dx, int dy, int color);          // 0x407f50
-void    MoveShots(void);                                        // 0x4080d0
-void    GrowShot(Shot* s);                                      // 0x408170
-void    BurstShot(Shot* s);                                     // 0x408200
-void    FadeShot(Shot* s);                                      // 0x4082e0
-void    LandShot(Shot* s);                                      // 0x408350
-void    ShakeIfNear(Shot* s);                                   // 0x408460
-bool    Defences(Shot* s);                                      // 0x4084e0
-bool    LoadBigBomb(void);                                      // 0x408820
-void    FreeBigBomb(void);                                      // 0x408890
-void    BuildWobble(void);                                      // 0x408900
-void    BuildSphere(void);                                      // 0x408980
-void    BuildDome(void);                                        // 0x408a90
-void    BuildBigDome(void);                                     // 0x408b50
-void    BuildRamps(void);                                       // 0x408be0
-void    BuildShieldMask(void);                                  // 0x408ca0
-void    HitObjects(Shot* s, bool push);                         // 0x408da0
-void    BurnObjects(Shot* s);                                   // 0x408fd0
-void    JumpTank(Shot* s);                                      // 0x409130
-void    MakeDecoy(Shot* s);                                     // 0x409190
-void    MoveTank(int tank, int cx, int cy);                     // 0x409250
-void    PushTank(int attacker, Tank* t, int cx, int cy, Weapon* w); // 0x409280
-void    DamageByWeapon(int attacker, Tank* t, Weapon* w);       // 0x409520
-void    DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type); // 0x409560
-int     HitShields(Tank* t, int dmg, int crit);                 // 0x409700
-int     HitCoolant(Tank* t, int emp, int crit);                 // 0x4097d0
-void    JoltTank(Tank* t, int n);                               // 0x409910
-void    CriticalHit(Tank* t);                                   // 0x409a60
-void    ShowCriticalDamage(int tank, int kind, int item, int amount); // 0x409cd0
-void    CrateBonus(int tank, Object* crate);                    // 0x409e50
-int     FullPower(Tank* t);                                     // 0x409f80
-void    ThinkIdle(void);                                        // 0x409fb0
-void    ComputerTurn(Tank* t);                                  // 0x40a040
-void    DyingTurn(Tank* t);                                     // 0x40a130
+void    MoveShots(void);                                        // 0x4080c0
+void    GrowShot(Shot* s);                                      // 0x408160
+void    BurstShot(Shot* s);                                     // 0x4081f0
+void    FadeShot(Shot* s);                                      // 0x4082d0
+void    LandShot(Shot* s);                                      // 0x408340
+void    ShakeIfNear(Shot* s);                                   // 0x408450
+bool    Defences(Shot* s);                                      // 0x4084d0
+bool    LoadBigBomb(void);                                      // 0x408810
+void    FreeBigBomb(void);                                      // 0x408880
+void    BuildWobble(void);                                      // 0x4088f0
+void    BuildSphere(void);                                      // 0x408970
+void    BuildDome(void);                                        // 0x408a80
+void    BuildBigDome(void);                                     // 0x408b40
+void    BuildRamps(void);                                       // 0x408bd0
+void    BuildShieldMask(void);                                  // 0x408c90
+void    HitObjects(Shot* s, bool push);                         // 0x408d90
+void    BurnObjects(Shot* s);                                   // 0x408fc0
+void    JumpTank(Shot* s);                                      // 0x409120
+void    MakeDecoy(Shot* s);                                     // 0x409180
+void    MoveTank(int tank, int cx, int cy);                     // 0x409240
+void    PushTank(int attacker, Tank* t, int cx, int cy, Weapon* w); // 0x409270
+void    DamageByWeapon(int attacker, Tank* t, Weapon* w);       // 0x409510
+void    DamageTank(int attacker, Tank* t, int dmg, int emp, int crit, int type); // 0x409550
+int     HitShields(Tank* t, int dmg, int crit);                 // 0x4096f0
+int     HitCoolant(Tank* t, int emp, int crit);                 // 0x4097c0
+void    JoltTank(Tank* t, int n);                               // 0x409900
+void    CriticalHit(Tank* t);                                   // 0x409a50
+void    ShowCriticalDamage(int tank, int kind, int item, int amount); // 0x409cc0
+void    CrateBonus(int tank, Object* crate);                    // 0x409e40
+int     FullPower(Tank* t);                                     // 0x409f70
+void    ThinkIdle(void);                                        // 0x409fa0
+void    ComputerTurn(Tank* t);                                  // 0x40a030
+void    DyingTurn(Tank* t);                                     // 0x40a120
 
 // effects.cpp
-void    FlowNapalm(Shot* s);                                    // 0x4139a0
-bool    CoolNapalm(void);                                       // 0x413b10
-void    DrawFireballB(Shot* s);                                 // 0x413b40
-void    DrawFireballA(Shot* s);                                 // 0x413b60
-void    DrawFireball(Shot* s, int* wobble);                     // 0x413b80
-void    DrawGlowballB(Shot* s);                                 // 0x413e10
-void    DrawGlowballA(Shot* s);                                 // 0x413e30
-void    DrawGlowball(Shot* s, int* wobble);                     // 0x413e50
-void    DrawMudball(Shot* s);                                   // 0x414100
-void    DrawPeace(Shot* s, IDirectDrawSurface* surf);           // 0x414350
+void    FlowNapalm(Shot* s);                                    // 0x4139d0
+bool    CoolNapalm(void);                                       // 0x413b50
+void    DrawFireballB(Shot* s);                                 // 0x413b80
+void    DrawFireballA(Shot* s);                                 // 0x413ba0
+void    DrawFireball(Shot* s, int* wobble);                     // 0x413bc0
+void    DrawGlowballB(Shot* s);                                 // 0x413e50
+void    DrawGlowballA(Shot* s);                                 // 0x413e70
+void    DrawGlowball(Shot* s, int* wobble);                     // 0x413e90
+void    DrawMudball(Shot* s);                                   // 0x414140
+void    DrawPeace(Shot* s, IDirectDrawSurface* surf);           // 0x414390
 
 // render.cpp (the shot part)
-void    DrawShot(Shot* s);                                      // 0x416240
-void    DrawTrail(Shot* ps);                                    // 0x4162a0
-void    DrawBlast(Shot* s);                                     // 0x416430
-void    DrawShotHead(Shot* s);                                  // 0x4164b0
-void    DrawJumperShot(Shot* s);                                // 0x416670
-void    DrawDot(int x, int y, int depth, int color, int size);  // 0x4166f0
-void    BlendPixel(BYTE* dst, BYTE* zb, int depth, int off, int color); // 0x416a70
+void    DrawShot(Shot* s);                                      // 0x416280
+void    DrawTrail(Shot* ps);                                    // 0x4162e0
+void    DrawBlast(Shot* s);                                     // 0x416470
+void    DrawShotHead(Shot* s);                                  // 0x4164f0
+void    DrawJumperShot(Shot* s);                                // 0x4166b0
+void    DrawDot(int x, int y, int depth, int color, int size);  // 0x416730
+void    BlendPixel(BYTE* dst, BYTE* zb, int depth, int off, int color); // 0x416ab0
 
 #endif

@@ -1,6 +1,6 @@
-// tank.cpp - the Tank class (0x40cf50-0x40de6f).
+// tank.cpp - the Tank class (0x40cfe0-0x40deef).
 //
-// The battle side (0x40cf50-0x40d60f) comes first, then the shop side.
+// The battle side (0x40cfe0-0x40d68f) comes first, then the shop side.
 //
 // A tank buys from the store's stock (g_Loadout): a weapon or supply count there is how many
 // the store has. A negative count in a tank's own loadout means "unlimited" and never changes.
@@ -15,7 +15,7 @@ static const int s_nStatPrice[NUM_STATS] = { 10, 5, 6, 4, 3, 100 };
 // Clamp below at 0, as the original does with ((x < 0) - 1) & x
 static inline int NotNegative(int n) { return n < 0 ? 0 : n; }
 
-// 0x40cf50
+// 0x40cfe0
 Tank::Tank(void) : Object(0, 0)
 {
     memset(name, 0, (BYTE*)&aim - (BYTE*)name);
@@ -24,7 +24,7 @@ Tank::Tank(void) : Object(0, 0)
     extra = NULL;
 }
 
-// 0x40d040 (0x40d020 is the deleting destructor)
+// 0x40d0d0 (0x40d0b0 is the deleting destructor)
 Tank::~Tank()
 {
     delete aim;
@@ -33,21 +33,21 @@ Tank::~Tank()
         operator delete(extra);
 }
 
-// 0x40de60
+// 0x404e50 (a shared 'return 0' in another module; 2.03 had its own copy at the end of this one)
 int Tank::Type(void) { return OT_TANK; }
 
-// 0x410480  the screen point is within 10 pixels of the tank (Decoy shares it). In 2.03 this
-// code and 0x410520/0x410b00 sit in the objects module (identical-code folding); same behaviour.
+// 0x410500  the screen point is within 10 pixels of the tank (Decoy shares it). This code and
+// 0x4105a0/0x410b50 sit in the objects module (identical-code folding).
 bool Tank::HitTest(int px, int py)
 {
     int sx = ScreenX(), sy = ScreenY();
     return sx - 10 < px && px < sx + 10 && sy - 10 < py && py < sy + 10;
 }
 
-// 0x410520
+// 0x4105a0
 bool Tank::DrawGround(void) { return false; }
 
-// 0x410b00
+// 0x410b50
 bool Tank::DrawLines(HDC) { return false; }
 
 // Damage pips over a tank: three when structure is under a quarter, none from three quarters.
@@ -60,7 +60,7 @@ static void DrawPips(Loadout* lo, int sx, int sy, int depth)
     }
 }
 
-// 0x40d0d0  body, turret, damage pips and, on its turn, the marker
+// 0x40d160  body, turret, damage pips and, on its turn, the marker
 bool Tank::Draw(void)
 {
     int active = ActiveTank();
@@ -81,7 +81,7 @@ bool Tank::Draw(void)
     return false;
 }
 
-// 0x40d250  uses one of supply i if the stat it fills is below its maximum
+// 0x40d2e0  uses one of supply i if the stat it fills is below its maximum
 bool Tank::UseSupply(int i)
 {
     if (!(flags & TANK_ALIVE) || loadout->supplies[i] <= 0)
@@ -103,7 +103,7 @@ bool Tank::UseSupply(int i)
     return true;
 }
 
-// 0x40d360  its turn starts ("fixFireState")
+// 0x40d3f0  its turn starts ("fixFireState")
 void Tank::StartTurn(void)
 {
     Trace("fixFireState");
@@ -115,7 +115,7 @@ void Tank::StartTurn(void)
     TankSpeaks(this);
 }
 
-// 0x40d3e0  ready for the next turn: devices 0x1c-0x1e repair 5, 10 and 15 points of every stat.
+// 0x40d470  ready for the next turn: devices 0x1c-0x1e repair 5, 10 and 15 points of every stat.
 void Tank::NewTurn(bool peace)
 {
     ApplyUpgradeFlags();
@@ -130,15 +130,14 @@ void Tank::NewTurn(bool peace)
                 loadout->SetCur(i, loadout->cur[i] + n);
 }
 
-// 0x40d4a0
+// 0x40d530  2.04: the dead count and the radiation go up on every computer. 2.03 counted them on
+// the host only, so on a network client both stayed at their start-of-round values.
 void Tank::Die(void)
 {
     Trace("<<<KILL TANK>>>");
     flags &= ~(TANK_ALIVE | TANK_DYING);
-    if (g_bHost) {
-        g_Round.dead++;
-        g_Round.radiation += 50;
-    }
+    g_Round.dead++;
+    g_Round.radiation += 50;
     if (index == g_nLocalTank)
         ShowBanner(false);
     g_nBattleDirty |= DIRTY_TANKS;
@@ -157,7 +156,7 @@ void Tank::Die(void)
     g_nGameSpeed = g_bNetGame ? 4 : 10;
 }
 
-// 0x40d610  buy up to n of weapon i; returns how many were bought
+// 0x40d690  buy up to n of weapon i; returns how many were bought
 int Tank::BuyWeapon(int i, int n)
 {
     if (g_pWeapon[i]->type == WT_NONE || i < 0 || i >= NUM_STOCK || n <= 0)
@@ -180,7 +179,7 @@ int Tank::BuyWeapon(int i, int n)
     return n;
 }
 
-// 0x40d6f0
+// 0x40d770
 void Tank::SellWeapon(int i, int n)
 {
     if (i < 0 || i >= NUM_STOCK || n <= 0)
@@ -194,7 +193,7 @@ void Tank::SellWeapon(int i, int n)
         loadout->weapons[i] = NotNegative(loadout->weapons[i] - n);
 }
 
-// 0x40d760  buy up to n of supply i; returns how many were bought
+// 0x40d7e0  buy up to n of supply i; returns how many were bought
 int Tank::BuySupply(int i, int n)
 {
     if (i < 0 || i >= NUM_SUPPLIES || n <= 0)
@@ -215,7 +214,7 @@ int Tank::BuySupply(int i, int n)
     return n;
 }
 
-// 0x40d820
+// 0x40d8a0
 void Tank::SellSupply(int i, int n)
 {
     if (i < 0 || i >= NUM_SUPPLIES)
@@ -228,7 +227,7 @@ void Tank::SellSupply(int i, int n)
     loadout->supplies[i] = NotNegative(loadout->supplies[i] - n);
 }
 
-// 0x40d890  a device: needs the prestige, a free device slot and the cash
+// 0x40d910  a device: needs the prestige, a free device slot and the cash
 bool Tank::BuyUpgrade(int i)
 {
     if (i < 0 || i >= NUM_UPGRADES || loadout->upgrades[i])
@@ -244,7 +243,7 @@ bool Tank::BuyUpgrade(int i)
     return true;
 }
 
-// 0x40d910
+// 0x40d990
 void Tank::SellUpgrade(int i)
 {
     if (i < 0 || i >= NUM_UPGRADES || !loadout->upgrades[i])
@@ -253,7 +252,7 @@ void Tank::SellUpgrade(int i)
     loadout->upgrades[i] = 0;
 }
 
-// 0x40d960  a bunker improvement: one step more of stat i
+// 0x40d9e0  a bunker improvement: one step more of stat i
 bool Tank::BuyStat(int i)
 {
     if (i < 0 || i >= NUM_STATS || loadout->cap[i] >= 990)
@@ -266,7 +265,7 @@ bool Tank::BuyStat(int i)
     return true;
 }
 
-// 0x40d9d0  sells one step, never below the starting value
+// 0x40da50  sells one step, never below the starting value
 void Tank::SellStat(int i)
 {
     if (i < 0 || i >= NUM_STATS || loadout->cap[i] < g_nStatInit[i] + s_nStatStep[i])
@@ -275,19 +274,19 @@ void Tank::SellStat(int i)
     loadout->SetCap(i, loadout->cap[i] - s_nStatStep[i]);
 }
 
-// 0x40da40
+// 0x40dac0
 int Tank::StatCost(int i)
 {
     return (loadout->cap[i] + s_nStatStep[i]) * s_nStatPrice[i];
 }
 
-// 0x40da70
+// 0x40daf0
 int Tank::StatRefund(int i)
 {
     return (loadout->cap[i] - s_nStatStep[i]) * s_nStatPrice[i];
 }
 
-// 0x40daa0  10 points of prestige
+// 0x40db20  10 points of prestige
 bool Tank::BuyPrestige(void)
 {
     int cost = PrestigeCost();
@@ -298,7 +297,7 @@ bool Tank::BuyPrestige(void)
     return true;
 }
 
-// 0x40dad0
+// 0x40db50
 void Tank::SellPrestige(void)
 {
     if (prestige < 10)
@@ -307,19 +306,41 @@ void Tank::SellPrestige(void)
     prestige -= 10;
 }
 
-// 0x40db00
+// 0x40db80  NEW in 2.04: puts $500 in the bank (the store's Deposit button). Needs $500 in cash.
+bool Tank::BankDeposit(void)
+{
+    if (cash < 500)
+        return false;
+    cash -= 500;
+    bank += 500;
+    return true;
+}
+
+// 0x40dbb0  NEW in 2.04: takes $500 out of the bank, or everything when less is left.
+void Tank::BankWithdraw(void)
+{
+    if (bank < 500) {
+        cash += bank;
+        bank = 0;
+    } else {
+        cash += 500;
+        bank -= 500;
+    }
+}
+
+// 0x40dbe0
 int Tank::PrestigeCost(void)
 {
     return (prestige + 10) * 50;
 }
 
-// 0x40db10
+// 0x40dbf0
 int Tank::PrestigeRefund(void)
 {
     return NotNegative((prestige - 10) * 50);
 }
 
-// 0x40db30  devices 6-8 switch on tank flags
+// 0x40dc10  devices 6-8 switch on tank flags
 void Tank::ApplyUpgradeFlags(void)
 {
     if (loadout->upgrades[6]) flags |= TANK_UPG6;
@@ -327,7 +348,7 @@ void Tank::ApplyUpgradeFlags(void)
     if (loadout->upgrades[8]) flags |= TANK_UPG8;
 }
 
-// 0x40db70  percent of the damage a weapon type does to this tank, after the protection devices:
+// 0x40dc50  percent of the damage a weapon type does to this tank, after the protection devices:
 // devices 16-18 against blast, earth and landmines, 19-21 against EMP, 22-24 against napalm.
 // The first of a set takes 10%, the second 15%, the third 25%.
 int Tank::DamagePercent(int nType)
@@ -346,7 +367,7 @@ int Tank::DamagePercent(int nType)
     return n;
 }
 
-// 0x40dc40  is this tank played at this computer?
+// 0x40dd20  is this tank played at this computer?
 bool Tank::IsLocal(void)
 {
     if (!g_bNetGame)
@@ -354,60 +375,44 @@ bool Tank::IsLocal(void)
     return index == g_nLocalTank;
 }
 
-// In a shareware network game the bunker improvements cannot be bought (see the store)
-static bool NoStats(void)
-{
-    return g_bNetGame && !g_bNetRegistered;
-}
-
-// 0x40dc60  "completely random" auto-shop: 500 random purchases
+// 0x40dd40  "completely random" auto-shop: 500 random purchases. 2.04 dropped 2.03's shareware
+// rule (no bunker improvements in an unregistered network game) from all four auto-shops.
 void Tank::AutoShopRandom(void)
 {
-    bool bNoStats = NoStats();
     for (int i = 500; i; i--) {
         switch ((bd_rand() & 0x7fffffff) % 12) {
         default:                       BuyRandomWeapon(this); break;
         case 5: case 6: case 7: case 8: BuyRandomSupply(this); break;
-        case 9: case 10:
-            if (!bNoStats)
-                BuyRandomStat(this);
-            break;
+        case 9: case 10:               BuyRandomStat(this); break;
         case 11:                       MaybeBuyPrestige(this, 5); break;
         }
     }
 }
 
-// 0x40dd00  "conservative, distributed": a quarter on improvements, a third on prestige, supplies, then weapons
+// 0x40ddc0  "conservative, distributed": a quarter on improvements, a third on prestige, supplies, then weapons
 void Tank::AutoShopConservative(void)
 {
-    bool bNoStats = NoStats();
-    if (!bNoStats)
-        BuyStats(this, cash / 4);
+    BuyStats(this, cash / 4);
     BuyPrestigeUpTo(this, cash / 3);
     BuyBestSupplies(this);
     BuyWeapons(this, cash);
 }
 
-// 0x40dd70  "mostly weapons, targetting and offensive": a quarter on prestige, a third on weapons, one supply, then improvements
+// 0x40de10  "mostly weapons, targetting and offensive": a quarter on prestige, a third on weapons, one supply, then improvements
 void Tank::AutoShopOffensive(void)
 {
-    bool bNoStats = NoStats();
     BuyPrestigeUpTo(this, cash / 4);
     BuyWeapons(this, cash / 3);
     BuyRandomSupply(this);
-    if (!bNoStats)
-        BuyRandomStats(this, cash);
+    BuyRandomStats(this, cash);
 }
 
-// 0x40dde0  "structure, shields and defensive": a third on improvements, a quarter on prestige, random weapons, supplies
+// 0x40de60  "structure, shields and defensive": a third on improvements, a quarter on prestige, random weapons, supplies
 void Tank::AutoShopDefensive(void)
 {
-    bool bNoStats = NoStats();
-    if (!bNoStats)
-        BuyStats(this, cash / 3);
+    BuyStats(this, cash / 3);
     BuyPrestigeUpTo(this, cash / 4);
     BuyRandomWeapons(this, cash / 3);
     BuyBestSupplies(this);
 }
 
-// 0x40de60: a vtable slot that returns 0 (with the objects module)

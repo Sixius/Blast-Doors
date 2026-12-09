@@ -1,4 +1,4 @@
-"""Read data from Blast.exe 2.03 by virtual address.
+"""Read data from Blast.exe 2.04 by virtual address.
 
 Usage:
   python -I peek.py s ADDR...          C string at each address
@@ -8,7 +8,7 @@ Addresses are hex (0x prefix optional). Bytes past raw data (.bss) read as 0.
 """
 import os, struct, sys
 
-EXE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'blast doors 2.03', 'Blast.exe')
+EXE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'blast doors 2.04', 'Blast.exe')
 
 def load():
     b = open(EXE, 'rb').read()

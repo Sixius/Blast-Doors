@@ -1,6 +1,6 @@
 // settings.cpp - Blast.ini, the registration key, saved games, hot-seat player switching and
-// the cheat codes. In 2.03 this is two blocks: 0x42f960-0x43091f (between title and net) and
-// the cheat codes 0x43c580-0x43ccdf (after the battle, before blast.cpp), as in 2.01's order.
+// the cheat codes. As in 2.03 this is two blocks: 0x42fa50-0x430a1f (between title and net) and
+// the cheat codes 0x43c770-0x43cecf (after the battle, before blast.cpp).
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,48 +9,51 @@
 #include "widget.h"
 #include "sound.h"
 
-char    g_szOwnerName[0x80];                    // 0x49fd58
-bool    g_bSharedCopy;                          // 0x49fdd8  (2.03) started by a path beginning
+char    g_szOwnerName[0x80];                    // 0x4a0428
+bool    g_bSharedCopy;                          // 0x4a04a8  (2.03) started by a path beginning
                                                 //   with '/' or '\' (a network share): the
                                                 //   callsign is the computer's name, no saving
-char    g_szOwnerCallsign[sizeof(g_szOwnerCallsign)];   // 0x49fde0
-char    g_szBlastNet[sizeof(g_szBlastNet)];     // 0x49fdf8
-char    g_szOwnerRegkey[0x80];                  // 0x49fe08
-char    g_szOwnerAddr1[0x80];                   // 0x49fe88
-char    g_szOwnerAddr2[0x80];                   // 0x49ff08
+char    g_szOwnerCallsign[sizeof(g_szOwnerCallsign)];   // 0x4a04b0
+char    g_szBlastNet[sizeof(g_szBlastNet)];     // 0x4a04c8
+char    g_szOwnerRegkey[0x80];                  // 0x4a04d8
+char    g_szOwnerAddr1[0x80];                   // 0x4a0558
+char    g_szOwnerAddr2[0x80];                   // 0x4a05d8
 #ifdef BD_ORIGINAL
 static char g_szIniBuf[0x100];
 #else
 static char g_szIniBuf[MAX_PATH];
 #endif
-char*   g_szIniPath = g_szIniBuf;               // 0x49ff88  Blast.ini beside the exe (an array in the original)
-NetPlayer g_NetPlayers[8];                      // 0x4a0088  each player's store and view
-static char s_szCheat[0x50];                    // 0x4a0978  keys typed in the store
-static int  s_nCheat;                           // 0x4a09c8
+char*   g_szIniPath = g_szIniBuf;               // 0x4a0658  Blast.ini beside the exe (an array in the original)
+NetPlayer g_NetPlayers[8];                      // 0x4a0758  each player's store and view
+static char s_szCheat[0x50];                    // 0x4a1048  keys typed in the store
+static int  s_nCheat;                           // 0x4a1098
 
-// 2.03: "Home=" (0x457114) is still in the table but nothing reads or writes it
-static const char* s_pszDefaultBlastNet = "www.FFIends.com";   // 0x4570f8
-static const char* s_pszOwnerName     = "OwnerName=";          // 0x457100
-static const char* s_pszOwnerAddr1    = "OwnerAddr1=";         // 0x457104
-static const char* s_pszOwnerAddr2    = "OwnerAddr2=";         // 0x457108
-static const char* s_pszOwnerRegkey   = "OwnerRegkey=";        // 0x45710c
-static const char* s_pszOwnerCallsign = "OwnerCallsign=";      // 0x457110
-static const char* s_pszSoundLevel    = "SoundLevel=";         // 0x457118
-static const char* s_pszVoiceLevel    = "VoiceLevel=";         // 0x45711c
-static const char* s_pszMusicLevel    = "MusicLevel=";         // 0x457120
-static const char* s_pszBlastNet      = "BlastNet=";           // 0x457124
-static const char  s_szKeyDigits[]    = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // 0x457128
+// 2.03: "Home=" (0x457824) is still in the table but nothing reads or writes it
+static const char* s_pszDefaultBlastNet = "www.FFIends.com";   // 0x457808
+static const char* s_pszOwnerName     = "OwnerName=";          // 0x457810
+static const char* s_pszOwnerAddr1    = "OwnerAddr1=";         // 0x457814
+static const char* s_pszOwnerAddr2    = "OwnerAddr2=";         // 0x457818
+static const char* s_pszOwnerRegkey   = "OwnerRegkey=";        // 0x45781c
+static const char* s_pszOwnerCallsign = "OwnerCallsign=";      // 0x457820
+static const char* s_pszSoundLevel    = "SoundLevel=";         // 0x457828
+static const char* s_pszVoiceLevel    = "VoiceLevel=";         // 0x45782c
+static const char* s_pszMusicLevel    = "MusicLevel=";         // 0x457830
+static const char* s_pszBlastNet      = "BlastNet=";           // 0x457834
+static const char  s_szKeyDigits[]    = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // 0x457838
 
 static bool IniPath(const char* cmd, char* out);
 static bool FindSection(const char* text, const char* name, int* start, int* end);
 static bool GetKey(const char* key, char* out, const char* text, int len);
 static void WriteSave(HANDLE h);
 static void ReadSave(HANDLE h);
+#ifndef BD_ORIGINAL
+static bool SaveFits(HANDLE h);
+#endif
 static void WriteNetPlayers(HANDLE h);
 static void ReadNetPlayers(HANDLE h);
 static void DebugDumpShots(void);
 
-// 0x42f960  defaults, then the [Blast] section of the ini. Rewritten in 2.03: no Home key
+// 0x42fa50  defaults, then the [Blast] section of the ini. Rewritten in 2.03: no Home key
 // (2.01 ignored another computer's callsign by it), a "BlastNet==..." left by 2.01's
 // SaveSettings is reset to the default, and the keys are looked for only inside [Blast].
 void LoadSettings(void)
@@ -108,9 +111,10 @@ void LoadSettings(void)
     free(text);
 }
 
-// 0x42fc50  writes the ini, unless started from a share. 2.03: always (2.01 only on the
+// 0x42fd40  writes the ini, unless started from a share. 2.03: always (2.01 only on the
 // computer named by Home, which its own empty Blast.ini never set, so it never wrote);
-// BlastNet only when it is not the default (compared ignoring case), with one '='.
+// BlastNet only when it is not empty and not the default (compared ignoring case).
+// 2.04 added the "not empty" test: 2.03 wrote "BlastNet=" back for an empty name.
 void SaveSettings(void)
 {
     if (g_bSharedCopy)
@@ -124,8 +128,7 @@ void SaveSettings(void)
     if (g_szOwnerAddr2[0] != 0)    FilePrintf(h, "%s%s\r\n", s_pszOwnerAddr2, g_szOwnerAddr2);
     if (g_szOwnerRegkey[0] != 0)   FilePrintf(h, "%s%s\r\n", s_pszOwnerRegkey, g_szOwnerRegkey);
     if (g_szOwnerCallsign[0] != 0) FilePrintf(h, "%s%s\r\n", s_pszOwnerCallsign, g_szOwnerCallsign);
-    // QUIRK: an empty server name differs from the default, so "BlastNet=" is written.
-    if (!StrSameNoCase(g_szBlastNet, s_pszDefaultBlastNet))
+    if (g_szBlastNet[0] != 0 && !StrSameNoCase(g_szBlastNet, s_pszDefaultBlastNet))
         FilePrintf(h, "%s%s\r\n", s_pszBlastNet, g_szBlastNet);
     // QUIRK: a level of 100 (the default) is never written.
     if (g_nSoundLevel >= 0 && g_nSoundLevel < 100) FilePrintf(h, "%s%d\r\n", s_pszSoundLevel, g_nSoundLevel);
@@ -134,7 +137,7 @@ void SaveSettings(void)
     FileClose(h);
 }
 
-// 0x42fde0  the registration key: 20 characters, two groups of eight base-32 digits (at
+// 0x42fee0  the registration key: 20 characters, two groups of eight base-32 digits (at
 // 0-3,5-8 and 10-13,15-18; the rest are dashes, never checked). Each group is raised to e
 // mod m; the key is good if the second result is the first plus one.
 bool CheckRegkey(void)
@@ -166,7 +169,7 @@ bool CheckRegkey(void)
     return a.Add(BigNum(1)).Equal(b);
 }
 
-// 0x4300b0  "...\Blast.exe" to "...\Blast.ini" (cut at the first ".exe")
+// 0x4301b0  "...\Blast.exe" to "...\Blast.ini" (cut at the first ".exe")
 static bool IniPath(const char* cmd, char* out)
 {
     if (cmd == NULL || out == NULL)
@@ -188,7 +191,7 @@ static bool IniPath(const char* cmd, char* out)
     return true;
 }
 
-// 0x430110  "[name]\n" and the next "\n[" (or the end of the text): start is the index
+// 0x430210  "[name]\n" and the next "\n[" (or the end of the text): start is the index
 // just past the header, end the index of the next section, both from the start of the text.
 static bool FindSection(const char* text, const char* name, int* start, int* end)
 {
@@ -208,7 +211,7 @@ static bool FindSection(const char* text, const char* name, int* start, int* end
     return true;
 }
 
-// 0x4301c0  the value of "key=" at the start of a line, up to the end of the line.
+// 0x4302c0  the value of "key=" at the start of a line, up to the end of the line.
 // QUIRK: the result says whether text is empty, not whether the value is.
 static bool GetKey(const char* key, char* out, const char* text, int len)
 {
@@ -225,7 +228,7 @@ static bool GetKey(const char* key, char* out, const char* text, int len)
     return false;
 }
 
-// 0x430230  "Saves\<name>", with ".sav" added unless it ends in it
+// 0x430330  "Saves\<name>", with ".sav" added unless it ends in it
 static void SavePath(const char* name, char* out)
 {
     sprintf(out, "Saves\\%s", name);
@@ -239,7 +242,7 @@ static void SavePath(const char* name, char* out)
     }
 }
 
-// 0x430280  asks for a name and saves; makes the Saves folder if needed
+// 0x430380  asks for a name and saves; makes the Saves folder if needed
 bool SaveGame(void)
 {
 #ifdef BD_ORIGINAL
@@ -263,7 +266,7 @@ bool SaveGame(void)
     return true;
 }
 
-// 0x430320  asks for a saved game and loads it. No ".sav" is added here.
+// 0x430420  asks for a saved game and loads it. No ".sav" is added here.
 bool LoadGame(void)
 {
 #ifdef BD_ORIGINAL
@@ -278,26 +281,55 @@ bool LoadGame(void)
     HANDLE h = FileOpenRead(path);
     if (h == INVALID_HANDLE_VALUE)
         return false;
+#ifndef BD_ORIGINAL
+    if (!SaveFits(h)) {     // WIN11: a save of another version (such as the shipped
+        FileClose(h);       // Default.sav) is refused instead of crashing
+        return false;
+    }
+#endif
     ReadSave(h);
     FileClose(h);
     return true;
 }
 
-// 0x4303a0  the local tank, the game settings, the round, each tank (vtable pointer
-// included, 0x90 bytes) and the players' store state
+// 0x4304a0  the local tank, the game settings, the round, each tank (vtable pointer
+// included: 0x94 bytes in 2.04, where the tank grew by 4; 0x90 in 2.03, so the two versions'
+// saves do not mix) and the players' store state
 static void WriteSave(HANDLE h)
 {
     FileWrite(h, &g_nLocalTank, 4);
     FileWrite(h, &g_nTanks, 0x28);
     FileWrite(h, &g_Round, 0x84);
     for (int i = 0; i < g_nTanks; i++)
-        FileWrite(h, GetTank(i), 0x90);
+        FileWrite(h, GetTank(i), 0x94);
     WriteNetPlayers(h);
 }
 
-// 0x430420
-// QUIRK: reads the vtable pointer back over the live one: harmless only because the exe is
-// the same one that wrote it. WIN11: kept, since this build writes its own saves too.
+#ifndef BD_ORIGINAL
+// WIN11: not in the original. True when the file's size is what WriteSave makes for the tank
+// count it holds (4 + 0x28 + 0x84 + count * (0x94 + 0x2e) bytes); leaves the file at its start.
+static bool SaveFits(HANDLE h)
+{
+    DWORD head[2], got = 0;
+    DWORD size = GetFileSize(h, NULL);
+    bool ok = ReadFile(h, head, sizeof head, &got, NULL) && got == sizeof head;
+    SetFilePointer(h, 0, NULL, FILE_BEGIN);
+    if (!ok || head[1] < 1 || head[1] > 8)
+        return false;
+    return size == 4 + 0x28 + 0x84 + head[1] * (0x94 + sizeof(NetPlayer));
+}
+#endif
+
+// 0x430520
+// QUIRK: reads the vtable pointer and the aim, loadout and extra pointers back over the live
+// ones, so the bought stock is not in the save at all (the loadout pointer is). That works
+// only if the heap hands out the same addresses as in the session that saved (likely on Win9x).
+// QUIRK: the shipped Saves/Default.sav was written by 2.01 (0x90-byte tanks, the 2.01 Tank
+// vtable 0x44c398): 2.04 reads it 4 bytes out of step per tank and puts an unmapped vtable
+// address into the tanks. Loading it crashes the original 2.04 (tested with a windowed copy:
+// access violation right after Load). WIN11: LoadGame refuses it (SaveFits).
+// WIN11: the live vtable and pointers are kept (the heap is randomised on Windows 11, and a
+// save of the original exe holds the original's vtable address).
 static void ReadSave(HANDLE h)
 {
     FileRead(h, &g_nLocalTank, 4);
@@ -306,17 +338,24 @@ static void ReadSave(HANDLE h)
     for (int i = 0; i < g_nTanks; i++) {
         Object* o = GetObject(i);
 #ifdef BD_ORIGINAL
-        FileRead(h, o, 0x90);
+        FileRead(h, o, 0x94);
 #else
-        void* vt = *(void**)o;          // WIN11: saves from the original exe hold its vtable
-        FileRead(h, o, 0x90);           // address, which is wrong for this build
+        Tank* t = (Tank*)o;
+        void* vt = *(void**)o;
+        Aim* aim = t->aim;
+        Loadout* loadout = t->loadout;
+        void* extra = t->extra;
+        FileRead(h, o, 0x94);
         *(void**)o = vt;
+        t->aim = aim;
+        t->loadout = loadout;
+        t->extra = extra;
 #endif
     }
     ReadNetPlayers(h);
 }
 
-// 0x4304a0  every player starts on page 0, nothing selected, tilt 45
+// 0x4305a0  every player starts on page 0, nothing selected, tilt 45
 void InitNetPlayers(void)
 {
     memset(&g_NetPlayers[0], 0, sizeof(NetPlayer));
@@ -331,7 +370,7 @@ void InitNetPlayers(void)
 #define SETBIT(a, i)  ((a)[(i) / 8] |= (BYTE)(1 << ((i) % 8)))
 #define GETBIT(a, i)  (((a)[(i) / 8] & (1 << ((i) % 8))) != 0)
 
-// 0x4304f0  hot seat: the store's page, selections and hidden items follow the player.
+// 0x4305f0  hot seat: the store's page, selections and hidden items follow the player.
 // Stores the outgoing player's, restores tank's, and shows "Waiting for <name>".
 void SwitchStorePlayer(Container*, int tank)
 {
@@ -379,7 +418,7 @@ void SwitchStorePlayer(Container*, int tank)
     ShowMessageModal(msg);
 }
 
-// 0x4307e0  hot seat: the battle view's angle and tilt follow the player
+// 0x4308e0  hot seat: the battle view's angle and tilt follow the player
 void SwitchBattlePlayer(Container*, int tank)
 {
     char msg[256];
@@ -400,19 +439,19 @@ void SwitchBattlePlayer(Container*, int tank)
     ShowMessageModal(msg);
 }
 
-// 0x4308c0  the first g_nTanks players' store state
+// 0x4309c0  the first g_nTanks players' store state
 static void WriteNetPlayers(HANDLE h)
 {
     FileWrite(h, g_NetPlayers, g_nTanks * sizeof(NetPlayer));
 }
 
-// 0x4308f0
+// 0x4309f0
 static void ReadNetPlayers(HANDLE h)
 {
     FileRead(h, g_NetPlayers, g_nTanks * sizeof(NetPlayer));
 }
 
-// 0x43c580  keys typed in the store; Enter tries them as a cheat code
+// 0x43c770  keys typed in the store; Enter tries them as a cheat code
 void CheatKey(char c)
 {
     if (c == '\r') {
@@ -432,7 +471,7 @@ void CheatKey(char c)
     }
 }
 
-// 0x43c5e0  the developers' cheat codes (typed in the store or as chat; not in a network
+// 0x43c7d0  the developers' cheat codes (typed in the store or as chat; not in a network
 // game). Case is ignored except for laser666 and laser999.
 void CheckCheatCode(char* s)
 {
@@ -498,9 +537,15 @@ void CheckCheatCode(char* s)
             GetTank(i)->loadout->upgrades[8] = 1;
         return;
     }
-    if (StrSameNoCase(s, "sbullock")) {             // fast shots and a short (or normal) fuse
+    if (StrSameNoCase(s, "sbullock")) {             // fast shots and a short fuse, or back
+        // 2.04: typed again it also puts the game speed back to 1 (2.03 left it at 10)
+        if (g_dwTurnTime == 0x200) {
+            g_dwTurnTime = 0xc000;
+            g_nGameSpeed = 1;
+            return;
+        }
+        g_dwTurnTime = 0x200;
         g_nGameSpeed = 10;
-        g_dwTurnTime = (g_dwTurnTime != 0x200) ? 0x200 : 0xc000;
         return;
     }
     Loadout* l = t->loadout;
@@ -540,8 +585,8 @@ void CheckCheatCode(char* s)
         l->upgrades[34] = 1;
 }
 
-// 0x43cbb0  shot1111: the flying shots to shotfile.txt
-// QUIRK: "Edge" tests the address of Cell::IsOutside (0x43cce0) instead of calling it, so
+// 0x43cda0  shot1111: the flying shots to shotfile.txt
+// QUIRK: "Edge" tests the address of Cell::IsOutside (0x43ced0) instead of calling it, so
 // it always says True. QUIRK: fopen is not checked.
 static void DebugDumpShots(void)
 {

@@ -1,5 +1,5 @@
-// terrain.cpp - the terrain renderer's hand-written assembly (original 0x414d70-0x4154ff and
-// 0x416ab0-0x4182df, in the module of render.cpp).
+// terrain.cpp - the terrain renderer's hand-written assembly (original 0x414db0-0x41553f and
+// 0x416af0-0x41831f, in the module of render.cpp).
 //
 // The function bodies were generated from the disassembly with tools/asm2inline.py
 // (asm/terrain.asm + asm/terrain.json); only FillColumn is written by hand. The code is 1.1b's
@@ -29,20 +29,20 @@ void DrawGrowth2(void);     void DrawTown(void);        void DrawRoad(void);
 void DrawPaved(void);       void DrawPeak(void);        void FillColumn(void);
 }
 
-// 0x455a28  drawing routine per Cell.type
+// 0x4561d0  drawing routine per Cell.type
 static void (*s_pfnDrawType[10])(void) = {
     DrawLand, DrawWater, DrawScorched, DrawBurning, DrawGrowth, DrawGrowth2, DrawTown, DrawRoad,
     DrawPaved, DrawPeak,
 };
 
 // Flame state of DrawBurning, swapped in and out of registers with xchg.
-static BYTE  s_byFlameColor;        // 0x49dc18
-static short s_wFlameTop;           // 0x49dc1c
-static int   s_nFlameRow;           // 0x49dc20
+static BYTE  s_byFlameColor;        // 0x49e2c8
+static short s_wFlameTop;           // 0x49e2cc
+static int   s_nFlameRow;           // 0x49e2d0
 
 extern "C" {
 
-// 0x414d70
+// 0x414db0
 __declspec(naked) void DrawCell(void)
 {
     __asm {
@@ -92,7 +92,7 @@ L414605:
         ret
     }
 }
-// 0x414dd0
+// 0x414e10
 __declspec(naked) void DrawClipped(void)
 {
     __asm {
@@ -171,7 +171,7 @@ L4146d9:
         ret
     }
 }
-// 0x416ab0
+// 0x416af0
 __declspec(naked) void DrawLand(void)
 {
     __asm {
@@ -254,7 +254,7 @@ L4163c1:
         ret
     }
 }
-// 0x416b90
+// 0x416bd0
 __declspec(naked) void DrawWater(void)
 {
     __asm {
@@ -349,7 +349,7 @@ L4164c1:
         ret
     }
 }
-// 0x416c90
+// 0x416cd0
 __declspec(naked) void DrawScorched(void)
 {
     __asm {
@@ -569,7 +569,7 @@ L416721:
         ret
     }
 }
-// 0x416ef0
+// 0x416f30
 __declspec(naked) void DrawBurning(void)
 {
     __asm {
@@ -767,7 +767,7 @@ L4169f3:
         ret
     }
 }
-// 0x4171c0
+// 0x417200
 __declspec(naked) void DrawGrowth(void)
 {
     __asm {
@@ -1024,7 +1024,7 @@ L416cc5:
         ret
     }
 }
-// 0x417490
+// 0x4174d0
 __declspec(naked) void DrawGrowth2(void)
 {
     __asm {
@@ -1294,7 +1294,7 @@ L416fbe:
         ret
     }
 }
-// 0x417780
+// 0x4177c0
 __declspec(naked) void DrawTown(void)
 {
     __asm {
@@ -1539,7 +1539,7 @@ L41726c:
         ret
     }
 }
-// 0x417a30
+// 0x417a70
 __declspec(naked) void DrawRoad(void)
 {
     __asm {
@@ -1801,7 +1801,7 @@ L417543:
         ret
     }
 }
-// 0x417d10
+// 0x417d50
 __declspec(naked) void DrawPaved(void)
 {
     __asm {
@@ -2072,7 +2072,7 @@ L41783e:
         ret
     }
 }
-// 0x418000
+// 0x418040
 __declspec(naked) void DrawPeak(void)
 {
     __asm {
@@ -2332,7 +2332,7 @@ L417b11:
         ret
     }
 }
-// 0x414ea0  fills ecx rows of one column, going down the screen from offset eax: dh into the
+// 0x414ee0  fills ecx rows of one column, going down the screen from offset eax: dh into the
 // terrain view, dl into the depth view.
 // The original is 200 unrolled steps entered with a computed jump at (200 - ecx) * 8 bytes in.
 // QUIRK: with ecx over 200 it would jump in front of the steps, and with ecx below 0 past

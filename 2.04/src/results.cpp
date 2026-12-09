@@ -1,7 +1,7 @@
-// results.cpp - the round results of Blast Doors (original module 0x426950-0x4278cf): the
+// results.cpp - the round results of Blast Doors (original module 0x426970-0x42790f): the
 // scores of the round that just ended, the bonuses, and the buttons Save, Next round and Quit.
 //
-// ScoreRound runs when a battle ends (from 0x439b46) and hands out the bonuses; ShowResults
+// ScoreRound runs when a battle ends (from 0x439d26) and hands out the bonuses; ShowResults
 // then draws the table over Art/waste.bmp, revealing the screen in a spiral.
 
 #include <stdio.h>
@@ -10,54 +10,52 @@
 #include "widget.h"
 #include "sound.h"
 
-static IDirectDrawSurface* s_lpDDSWaste;    // 0x49f7a0  Art/waste.bmp
-static IDirectDrawSurface* s_lpDDSFinal;    // 0x49f7a4  Art/final.bmp: header and buttons
-static Container* s_pResults;               // 0x49f7a8  the root container
-static HWND       s_hWndResults;            // 0x49f70c  the window, saved by ResultsWndProc
+static IDirectDrawSurface* s_lpDDSWaste;    // 0x49fe58  Art/waste.bmp
+static IDirectDrawSurface* s_lpDDSFinal;    // 0x49fe5c  Art/final.bmp: header and buttons
+static Container* s_pResults;               // 0x49fe60  the root container
+static HWND       s_hWndResults;            // 0x49fdc4  the window, saved by ResultsWndProc
 
 // Results of the round, by tank index (s_nOrder: tank indices by place)
-static int  s_nSurvival[8];                 // 0x49f6e8  survival bonus; -1 the radiation won
-static int  s_nDamage[8];                    // 0x49f758  Tank::damage
-static int  s_nCashBefore;                  // 0x49f730  the local player's cash before the bonus
-static int  s_nTotal[8];                    // 0x49f738  score + survival + kill bonus
-static int  s_nKillBonus[8];                // 0x49f710  kills * 500
-static int  s_nOrder[8];                    // 0x49f780
+static int  s_nSurvival[8];                 // 0x49fda0  survival bonus; -1 the radiation won
+static int  s_nDamage[8];                    // 0x49fdc8  Tank::damage
+static int  s_nCashBefore;                  // 0x49fde8  the local player's cash before the bonus
+int         g_nRoundTotal[8];               // 0x49fdf0  score + survival + kill bonus (NetReportResults sends it)
+static int  s_nKillBonus[8];                // 0x49fe10  kills * 500
+static int  s_nOrder[8];                    // 0x49fe38
 
-// The colours of the tank names (0x4565d8), by Tank::color
+// The colours of the tank names (0x456cf8), by Tank::color
 static const COLORREF s_crTank[8] = {
     0xe4e4e4, 0x48ff48, 0xa6c4e2, 0xffff48, 0x00fcff, 0x9090ff, 0xff9090, 0xff90ff,
 };
 
-void NetReportResults(void);                // 0x434820 (net.cpp): message 0x2023 when in a Blast Net game
-static bool ResultsDraw(Container* c);      // 0x427040
-static void SaveClick(Button* b);           // 0x427830
-static void NextClick(Button* b);           // 0x427850
-static void QuitClick(Button* b);           // 0x427870
+void NetReportResults(void);                // 0x434950 (net.cpp): message 0x2023 when in a Blast Net game
+static bool ResultsDraw(Container* c);      // 0x427060
+static void SaveClick(Button* b);           // 0x427880
+static void NextClick(Button* b);           // 0x4278a0
+static void QuitClick(Button* b);           // 0x4278c0
 
 // ---------------------------------------------------------------------------
-// Static initialisers 0x426950-0x426d2f (0x426950 the text layer, 0x4269e0 the back, 0x426aa0 the title, 0x426b60 the buttons)
+// Static initialisers 0x426970-0x426d4f (0x426970 the text layer, 0x426a00 the back, 0x426ac0 the title, 0x426b80 the buttons)
 
-static Container* s_pResultsText = new Container(&g_lpDDSBack, 0, 0, 640, 480, ResultsDraw); // 0x49f778
-static Mover* s_pResultsBack  = new Mover(new Sprite(&s_lpDDSWaste, 0, 0, 640, 480), 0);       // 0x49f708
+static Container* s_pResultsText = new Container(&g_lpDDSBack, 0, 0, 640, 480, ResultsDraw); // 0x49fe30
+static Mover* s_pResultsBack  = new Mover(new Sprite(&s_lpDDSWaste, 0, 0, 640, 480), 0);       // 0x49fdc0
 static Mover* s_pResultsTitle = new Mover(new Sprite(&s_lpDDSFinal, 0, 0x50, 0x1e0, 0x1e),
-                                          0x50, 0x82, 0);                                   // 0x49f6e0
+                                          0x50, 0x82, 0);                                   // 0x49fd98
 static Button* s_pSaveBtn = new Button(new Sprite(&s_lpDDSFinal, 0, 0, 0xa0, 0x50),
-                                       0x28, 0x168, SaveClick);                             // 0x49f7b0
+                                       0x28, 0x168, SaveClick);                             // 0x49fe68
 static Button* s_pNextBtn = new Button(new Sprite(&s_lpDDSFinal, 0xa0, 0, 0xa0, 0x50),
-                                       0xf0, 0x168, NextClick);                             // 0x49f7b4
+                                       0xf0, 0x168, NextClick);                             // 0x49fe6c
 static Button* s_pQuitBtn = new Button(new Sprite(&s_lpDDSFinal, 0x140, 0, 0xa0, 0x50),
-                                       0x1b8, 0x168, QuitClick);                            // 0x49f7b8
+                                       0x1b8, 0x168, QuitClick);                            // 0x49fe70
 
 // ---------------------------------------------------------------------------
 
-// 0x426d30
+// 0x426d50
 bool ShowResults(void)
 {
-    Trace("Prepare Final");
     SetScreenMode(SCREEN_RESULTS);
     s_lpDDSFinal = LoadBitmapFile("Art/final.bmp");
     s_lpDDSWaste = LoadBitmapFile("Art/waste.bmp");
-    NetReportResults();         // new in 2.03: the round's scores to the Blast Net server
     BuildResults();
     ClearBackBuffer();
     SpiralReveal();             // a black spiral over the old screen
@@ -68,7 +66,7 @@ bool ShowResults(void)
     return true;
 }
 
-// 0x426dc0
+// 0x426dd0
 void CloseResults(void)
 {
     KillTimer(g_hWnd, 1);
@@ -83,7 +81,7 @@ void CloseResults(void)
     }
 }
 
-// 0x426e10
+// 0x426e20
 // QUIRK: keys and mouse redraw the back buffer but do not present it; timer 1 does that.
 LRESULT CALLBACK ResultsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -112,9 +110,13 @@ LRESULT CALLBACK ResultsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_CHAR:
         s_pResults->Key((char)wParam);
         s_pResults->Redraw(2);
+        CheatKey((char)wParam);     // new in 2.04: cheat codes can be typed here too
         return 0;
     case WM_BD_STORE:
         CloseResults();
+        // 2.04: the per-round resets (dead count, radiation, streak, turn state, view) that
+        // 2.03 did at the start of StartRound
+        ResetRoundState();      // 0x412d10
         ShowStore();
         return 0;
     case WM_MOUSEMOVE:
@@ -138,7 +140,7 @@ LRESULT CALLBACK ResultsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     return DefWindowProcA(hWnd, msg, wParam, lParam);
 }
 
-// 0x427040  poll of the text layer: draws the table straight onto the back buffer
+// 0x427060  poll of the text layer: draws the table straight onto the back buffer
 // QUIRK: with unlimited rounds (g_nRounds = -1) or a single round, neither the round counter
 // nor the cash line is drawn.
 // QUIRK: in a network game it posts WM_BD_STORE on every poll once the countdown is under
@@ -175,7 +177,7 @@ static bool ResultsDraw(Container* c)
         DrawShadowText(hdc, 0x118, y, buf, cr, 6);
         sprintf(buf, "%d", s_nDamage[i]);
         DrawShadowText(hdc, 0x15e, y, buf, cr, 6);
-        sprintf(buf, "%d", s_nTotal[i]);
+        sprintf(buf, "%d", g_nRoundTotal[i]);
         DrawShadowText(hdc, 0x1b3, y, buf, cr, 6);
         sprintf(buf, "+%d[%d]", (g_nTanks - place - 1) * 10 / (g_nTanks - 1), t->prestige);
         DrawShadowText(hdc, 0x1fe, y, buf, cr, 6);
@@ -192,7 +194,7 @@ static bool ResultsDraw(Container* c)
     return false;
 }
 
-// 0x4273a0  presents the back buffer in a growing double spiral of squares from the centre
+// 0x4273c0  presents the back buffer in a growing double spiral of squares from the centre
 void SpiralReveal(void)
 {
     int step = 0, angle = 0;
@@ -210,7 +212,7 @@ void SpiralReveal(void)
     }
 }
 
-// 0x4274e0  fills the back buffer with colour 0
+// 0x427500  fills the back buffer with colour 0
 void ClearBackBuffer(void)
 {
     DDSURFACEDESC ddsd;
@@ -220,9 +222,11 @@ void ClearBackBuffer(void)
     }
 }
 
-// 0x427560  scores the round that ended: survival bonus (1500 shared by the survivors, unless
+// 0x427580  scores the round that ended: survival bonus (1500 shared by the survivors, unless
 // the radiation limit was reached), $500 a kill, places by total, then everyone gets the
 // round bonus (round + 49) * 20 plus a share of it by place, and up to 10 prestige.
+// 2.04: the bank pays 1% interest (rounded to the nearest dollar) on every tank's balance,
+// and the scores go to the Blast Net server here (2.03 did that in ShowResults).
 // QUIRK: the survival bonus when nobody survived, and the round bonus when there is no local
 // tank, are an uninitialised local (whatever ECX held at the call); 0 here.
 void ScoreRound(void)
@@ -242,12 +246,12 @@ void ScoreRound(void)
         s_nKillBonus[i] = t->kills * 500;
         s_nOrder[i] = i;
         s_nSurvival[i] = (t->flags & TANK_ALIVE) ? survival : 0;
-        s_nTotal[i] = s_nDamage[i] + (s_nSurvival[i] > 0 ? s_nSurvival[i] : 0) + s_nKillBonus[i];
+        g_nRoundTotal[i] = s_nDamage[i] + (s_nSurvival[i] > 0 ? s_nSurvival[i] : 0) + s_nKillBonus[i];
     }
     // sort the places, best first
     for (int j = g_nTanks - 1; j >= 0; j--) {
         for (int k = 0; k < j; k++) {
-            if (s_nTotal[s_nOrder[j]] > s_nTotal[s_nOrder[k]]) {
+            if (g_nRoundTotal[s_nOrder[j]] > g_nRoundTotal[s_nOrder[k]]) {
                 int tmp = s_nOrder[j];
                 s_nOrder[j] = s_nOrder[k];
                 s_nOrder[k] = tmp;
@@ -270,10 +274,12 @@ void ScoreRound(void)
         t->prestige += below * 10 / (g_nTanks - 1);
         t->cash += bonus;
         t->cash = below * bonus / (g_nTanks - 1) + t->cash;
+        t->bank = (t->bank + 50) / 100 + t->bank;      // new in 2.04
     }
+    NetReportResults();         // the round's scores to the Blast Net server (moved here in 2.04)
 }
 
-// 0x427710
+// 0x427760
 void BuildResults(void)
 {
     if (s_pResults == NULL) {
@@ -294,25 +300,25 @@ void BuildResults(void)
     }
 }
 
-// 0x427830  once saved, the button goes away
+// 0x427880  once saved, the button goes away
 static void SaveClick(Button* b)
 {
     if (SaveGame())
         b->Detach();
 }
 
-// 0x427850
+// 0x4278a0
 static void NextClick(Button*)
 {
     PostMessageA(s_hWndResults, WM_BD_STORE, 0, 0);
 }
 
-// 0x427870  QUIRK: with unlimited rounds (-1) it quits without asking
+// 0x4278c0  QUIRK: with unlimited rounds (-1) it quits without asking
 static void QuitClick(Button*)
 {
-    if (g_Round.round >= g_nRounds || AskYesNo("Are you SURE you want to Quit?"))
+    if (g_Round.round >= g_nRounds || ConfirmQuit())
         PostMessageA(s_hWndResults, WM_BD_QUITGAME, 0, 0);
 }
 
-// 0x4278b0  static initialiser
-Loadout g_Loadout;                          // 0x49f7c8
+// 0x4278f0 / 0x427900  static initialiser
+Loadout g_Loadout;                          // 0x49fe80

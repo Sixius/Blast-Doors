@@ -1,39 +1,39 @@
 // title.cpp - the title sequence: logo, then the bunker doors opening on the wasteland,
-// then the credits (original 0x42f270-0x42f95f; the sprites are static initializers).
+// then the credits (original 0x42f360-0x42fa4f; the sprites are static initializers).
 
 #include "blast.h"
 #include "sound.h"
 
 // ---------------------------------------------------------------------------
-// Globals. The four sprites are made by static initializers (0x42f270, 0x42f300,
-// 0x42f390, 0x42f420) over surfaces that are loaded later.
+// Globals. The four sprites are made by static initializers (0x42f360, 0x42f3f0,
+// 0x42f480, 0x42f510) over surfaces that are loaded later.
 
-IDirectDrawSurface* g_lpTitleDoors;     // 0x49fd4c  Art/title.bmp: the two door halves
-IDirectDrawSurface* g_lpTitleBunker;    // 0x49fd50  Art/bunker.bmp: the bunker, keyed over the doors
-IDirectDrawSurface* g_lpTitleBack;      // 0x49fd54  Art/logo.bmp, then Art/waste.bmp
+IDirectDrawSurface* g_lpTitleDoors;     // 0x4a041c  Art/title.bmp: the two door halves
+IDirectDrawSurface* g_lpTitleBunker;    // 0x4a0420  Art/bunker.bmp: the bunker, keyed over the doors
+IDirectDrawSurface* g_lpTitleBack;      // 0x4a0424  Art/logo.bmp, then Art/waste.bmp
 
-Sprite* g_pTitleDoorLeft  = new Sprite(&g_lpTitleDoors, 0, 0, 320, 480);       // 0x49fd34
-Sprite* g_pTitleDoorRight = new Sprite(&g_lpTitleDoors, 320, 0, 320, 480);     // 0x49fd3c
-Sprite* g_pTitleBunker    = new Sprite(&g_lpTitleBunker, 0, 0, 640, 480);      // 0x49fd38
-Sprite* g_pTitleBack      = new Sprite(&g_lpTitleBack, 0, 0, 640, 480);        // 0x49fd48
+Sprite* g_pTitleDoorLeft  = new Sprite(&g_lpTitleDoors, 0, 0, 320, 480);       // 0x4a0404
+Sprite* g_pTitleDoorRight = new Sprite(&g_lpTitleDoors, 320, 0, 320, 480);     // 0x4a040c
+Sprite* g_pTitleBunker    = new Sprite(&g_lpTitleBunker, 0, 0, 640, 480);      // 0x4a0408
+Sprite* g_pTitleBack      = new Sprite(&g_lpTitleBack, 0, 0, 640, 480);        // 0x4a0418
 
-static int s_nTitleStep;    // 0x49fd40  door opening, 0-40 (8 pixels a step)
-static int s_nTitleStage;   // 0x49fd44  0 logo, 1 pause, 2 doors opening, 3 credits
+static int s_nTitleStep;    // 0x4a0410  door opening, 0-40 (8 pixels a step)
+static int s_nTitleStage;   // 0x4a0414  0 logo, 1 pause, 2 doors opening, 3 credits
 
-// Credits (0x456fc0, colours 0x456fb0): three groups, drawn centred on x = 120
+// Credits (0x4576d0, colours 0x4576c0): three groups, drawn centred on x = 120
 static const char* s_szCredits[8] = {
     "Artwork:", "Ted Galaday", "Ami Witt",
     "Coding & Design:", "Elden Bishop", "Fred Haslam",
     "Music:", "Mike Clemmons",
 };
 static const COLORREF s_crCredits[3] = { 0xe8e800, 0x00ccff, 0x00e800 };
-static const COLORREF s_crShareware = 0xffffff;     // 0x456fbc
-static const char* s_szShareware[5] = {             // 0x456fe0
+static const COLORREF s_crShareware = 0xffffff;     // 0x4576cc
+static const char* s_szShareware[5] = {             // 0x4576f0
     "Support Shareware!", "Register Now for", "enhanced Network Play!",
     "Find out how at:", "www.FFIends.com",
 };
 
-// 0x42f4a0
+// 0x42f590
 bool ShowTitle(void)
 {
     SetScreenMode(SCREEN_TITLE);
@@ -50,7 +50,7 @@ bool ShowTitle(void)
     return true;
 }
 
-// 0x42f540
+// 0x42f630
 void LoadTitleArt(void)
 {
     if (g_lpTitleBack != NULL) {
@@ -63,7 +63,7 @@ void LoadTitleArt(void)
     g_pTitleBunker->key = 5;
 }
 
-// 0x42f5a0
+// 0x42f690
 void FreeTitleArt(void)
 {
     if (g_lpTitleDoors != NULL) {
@@ -81,7 +81,7 @@ void FreeTitleArt(void)
     KillTimer(g_hWnd, 1);
 }
 
-// 0x42f600  timer 1 (and any key or click) moves the sequence on
+// 0x42f6f0  timer 1 (and any key or click) moves the sequence on
 void TitleTimer(void)
 {
     switch (s_nTitleStage) {
@@ -116,7 +116,7 @@ void TitleTimer(void)
     DrawTitle();
 }
 
-// 0x42f700
+// 0x42f7f0
 LRESULT CALLBACK TitleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg) {
@@ -142,7 +142,7 @@ LRESULT CALLBACK TitleWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return DefWindowProcA(hWnd, msg, wParam, lParam);
 }
 
-// 0x42f7b0
+// 0x42f8a0
 void DrawTitle(void)
 {
     if (g_nScreenMode != SCREEN_TITLE)

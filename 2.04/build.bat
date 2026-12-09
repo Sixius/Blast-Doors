@@ -1,5 +1,5 @@
 @echo off
-rem Build the Blast Doors 2.03 reconstruction (32-bit) with the VS Build Tools (found by ..\vcenv.bat).
+rem Build the Blast Doors 2.04 reconstruction (32-bit) with the VS Build Tools (found by ..\vcenv.bat).
 rem   build.bat           -> build\Blast.exe           (with the WIN11: changes; windowed by default)
 rem   build.bat original  -> build\original\Blast.exe  (BD_ORIGINAL: original defaults, full-screen)
 rem   set BD_OUT=build\x first to build into another folder
@@ -38,7 +38,7 @@ exit /b 0
 
 :nores
 echo src\res is missing. It holds the cursors, palette and tables of the original game, which
-echo this repository does not include. Extract them from your own Blast.exe 2.03:
+echo this repository does not include. Extract them from your own Blast.exe 2.04:
 echo   python -I tools\extract_rsrc.py ^<path^>\Blast.exe build\rsrc\res
 echo then copy the files from build\rsrc\res to src\res (keep src\blast.rc as it is).
 exit /b 1

@@ -1,4 +1,4 @@
-// panels.cpp - the battle screen's panels, toolbar and frame (original 0x435590-0x4392cf).
+// panels.cpp - the battle screen's panels, toolbar and frame (original 0x4356e0-0x4394af).
 //
 // The panel under the view has eight pages (battle.cpp's s_pPage, chosen by g_nPanelMode):
 //   1 SCAN: a target button for each tank, then what the scanners make of the chosen one
@@ -24,7 +24,7 @@
 #include "sound.h"
 #include "render.h"
 
-// 0x435590  the panel's background (every page draws over it)
+// 0x4356e0  the panel's background (every page draws over it)
 bool PanelPoll(Container*)
 {
     RECT rc = { 0, 0, 0x200, 0x7e };
@@ -45,29 +45,29 @@ bool PanelPoll(Container*)
 
 // --- page 1: SCAN ------------------------------------------------------------------------
 
-static HBRUSH s_hbrTank[8] = {          // 0x4a05b8  (0x435680) by Tank::color
+static HBRUSH s_hbrTank[8] = {          // 0x4a0c88  (0x4357d0) by Tank::color
     CreateSolidBrush(0x808080), CreateSolidBrush(0x00ff00), CreateSolidBrush(0x204080),
     CreateSolidBrush(0xffff00), CreateSolidBrush(0x0080ff), CreateSolidBrush(0x0000ff),
     CreateSolidBrush(0xff0000), CreateSolidBrush(0xff00ff)
 };
-static WRect* s_pTankBox[8] = {         // 0x4a05d8  (0x435700) the target buttons
+static WRect* s_pTankBox[8] = {         // 0x4a0ca8  (0x435850) the target buttons
     new WRect{ 0x69, 5, 0x11, 0x11 }, new WRect{ 0x7d, 5, 0x11, 0x11 },
     new WRect{ 0x91, 5, 0x11, 0x11 }, new WRect{ 0xa5, 5, 0x11, 0x11 },
     new WRect{ 0xb9, 5, 0x11, 0x11 }, new WRect{ 0xcd, 5, 0x11, 0x11 },
     new WRect{ 0xe1, 5, 0x11, 0x11 }, new WRect{ 0xf5, 5, 0x11, 0x11 }
 };
-int g_nInfoTank = -1;                   // 0x457908  the tank the scan page shows
-int g_nScanLevel;                       // 0x4a05b4  its scan error (x3 = the percentage shown)
+int g_nInfoTank = -1;                   // 0x457fb8  the tank the scan page shows
+int g_nScanLevel;                       // 0x4a0c84  its scan error (x3 = the percentage shown)
 
-static const char* s_pszStatShort[4] = { "Strc:", "Shld:", "Comp:", "Cool:" };  // 0x457910
-static const char* s_pszResource[3] = { "Weapons: ", "Supplies: ", "Devices: " };  // 0x457920
+static const char* s_pszStatShort[4] = { "Strc:", "Shld:", "Comp:", "Cool:" };  // 0x457fc0
+static const char* s_pszResource[3] = { "Weapons: ", "Supplies: ", "Devices: " };  // 0x457fd0
 
 static int  ScanError(Tank* me, Tank* t);
 static void DrawScanName(HDC hdc, Tank* t);
 static void DrawScanStats(HDC hdc, Tank* t);
 static void DrawScanResources(HDC hdc, Tank* me, Tank* t);
 
-// 0x435850  a click on the scan page: chooses the target under it
+// 0x4359a0  a click on the scan page: chooses the target under it
 bool InfoDown(int x, int y)
 {
     int i;
@@ -84,7 +84,7 @@ bool InfoDown(int x, int y)
     return true;
 }
 
-// 0x4358e0
+// 0x435a30
 bool InfoPoll(Container*)
 {
     Tank* me = GetTank(g_nLocalTank);
@@ -142,7 +142,7 @@ bool InfoPoll(Container*)
     return false;
 }
 
-// 0x435bf0
+// 0x435d40
 static void DrawScanName(HDC hdc, Tank* t)
 {
     char sz[256];
@@ -162,20 +162,27 @@ static void DrawScanName(HDC hdc, Tank* t)
     DrawShadowText(hdc, 10, 0x23, psz, g_crGrey, 0);
 }
 
-// 0x435cf0  the four stat bars: the level is exact, the outline of the maximum is off by up to
-// the scan error (new each frame, so it jitters)
+// 0x435e40  the four stat bars on the scan page. 2.04 rewrote this (2.03's was 0x435cf0): the level
+// is now off by up to the scan error too (it was exact), the outline of the maximum by only a
+// third of it, and both are kept within the 80-pixel bar. New random numbers every frame, so
+// both jitter.
 static void DrawScanStats(HDC hdc, Tank* t)
 {
     int err = g_nScanLevel * 3 + 1;
     RECT rc;
     for (int i = 0, y = 0x34; y < 0x62; y += 0xf, i++) {
         DrawShadowText(hdc, 0x50, y - 0xc, s_pszStatShort[i], g_crGrey, 0);
-        int r1 = bd_rand();
-        int r2 = bd_rand();
+        int r1 = bd_rand() & 0x7fffffff;
+        int r2 = bd_rand() & 0x7fffffff;
         int cap = t->loadout->cap[i];
-        int w = t->loadout->Stat(i) * 0x51 / (cap + 1);
-        rc.left = 0x78;
+        int w = t->loadout->Stat(i) * (((r2 % err - r1 % err) + 100) * 0x50 / 100 + 1) / (cap + 1);
+        if (w < 0)
+            w = 0;
+        if (w > 0x50)
+            w = 0x50;
         rc.right = w + 0x78;
+        rc.top = y - 8;
+        rc.left = 0x78;
         HBRUSH hbr;
         if (w >= 0x35)
             hbr = g_hbrWhite;
@@ -183,14 +190,20 @@ static void DrawScanStats(HDC hdc, Tank* t)
             hbr = g_hbrYellow;
         else
             hbr = g_hbrRed;
-        rc.top = y - 8;
         rc.bottom = y;
         FillRect(hdc, &rc, hbr);
         FrameRect(hdc, &rc, g_hbrBlack);
-        rc.left = 0x78;
-        rc.right = t->loadout->max[i] * (((r2 % err - r1 % err) + 100) * 0x50 / 100 + 1)
-                   / (t->loadout->cap[i] + 1) + 0x78;
+        r1 = bd_rand() & 0x7fffffff;
+        r2 = bd_rand() & 0x7fffffff;
+        int m = t->loadout->max[i] * (((r2 % err - r1 % err) + 300) * 0x50 / 300 + 1)
+                / (t->loadout->cap[i] + 1);
+        if (m < 0)
+            m = 0;
+        if (m > 0x50)
+            m = 0x50;
+        rc.right = m + 0x78;
         rc.top = y - 8;
+        rc.left = 0x78;
         rc.bottom = y;
         FrameRect(hdc, &rc, g_hbrBlack);
     }
@@ -198,7 +211,7 @@ static void DrawScanStats(HDC hdc, Tank* t)
 
 static void AmountText(char* buf, const char* label, int value);
 
-// 0x435e80  what the target owns. Device 0x19-0x1b shows the value of each kind in dollars
+// 0x436040  what the target owns. Device 0x19-0x1b shows the value of each kind in dollars
 // (off by up to the scan error), device 4/2/0 a word for it; without either it is "???".
 static void DrawScanResources(HDC hdc, Tank* me, Tank* t)
 {
@@ -243,7 +256,7 @@ static void DrawScanResources(HDC hdc, Tank* me, Tank* t)
     DrawShadowText(hdc, 0x177, 0x32, sz, g_crGrey, 0);
 }
 
-// 0x436150
+// 0x436310
 // QUIRK: the label is used as the format, and it has no %s, so the word ("Dregs", "Some",
 // "Lots", "Tons") is never shown: these lines read just "Weapons: " etc.
 static void AmountText(char* buf, const char* label, int value)
@@ -265,19 +278,23 @@ static void AmountText(char* buf, const char* label, int value)
 
 // --- page 2: ARM -------------------------------------------------------------------------
 
-// 0x4361d0
+// 0x436390  2.04 looks up the tank and the weapon first and draws nothing if either is missing
 bool ArmPoll(Container*)
 {
     HDC hdc;
     char sz[256];
     RECT rc;
+    Tank* me = GetTank(g_nLocalTank);
+    if (me == NULL)
+        return false;
+    Weapon* w = g_pWeapon[me->aim->_14];
+    if (w == NULL)
+        return false;
     g_lpDDSPanel->GetDC(&hdc);
     SelectObject(hdc, g_hfFixedsys9);
     SetTextColor(hdc, g_crGrey);
     SetBkMode(hdc, TRANSPARENT);
     SetTextAlign(hdc, 0);
-    Tank* me = GetTank(g_nLocalTank);
-    Weapon* w = g_pWeapon[me->aim->_14];
     sprintf(sz, "Type: %s   Size: %d", g_pszWeaponType[w->type], w->price);  // the store price as "Size"
     DrawPlainText(hdc, 0xe1, 0x58, sz);
     w->DamageText(sz);
@@ -300,7 +317,7 @@ static void DrawCharge(HDC hdc, Tank* me);
 static void DrawBlip(HDC hdc, int err, int dx, int dy);
 static void DrawDigit(HDC hdc, int x, int y, int w, int h, int n);
 
-// 0x436370
+// 0x436540
 bool AimPoll(Container*)
 {
     Tank* me = GetTank(g_nLocalTank);
@@ -317,7 +334,7 @@ bool AimPoll(Container*)
     return false;
 }
 
-// 0x436410  the dial, centred on (0x82, 0x3f): the other tanks as blips, the turret's bearing
+// 0x4365e0  the dial, centred on (0x82, 0x3f): the other tanks as blips, the turret's bearing
 // as a line, long towards the front
 static void DrawBearing(HDC hdc, Tank* me)
 {
@@ -370,7 +387,7 @@ static void DrawBearing(HDC hdc, Tank* me)
     DrawDigit(hdc, 0x1e, 0x19, 10, 0x12, a % 10);
 }
 
-// 0x436720  the tank from the side with its barrel at the elevation
+// 0x4368f0  the tank from the side with its barrel at the elevation
 static void DrawElevation(HDC hdc, Tank* me)
 {
     SelectObject(hdc, g_hpenGrey1);
@@ -419,7 +436,7 @@ static void DrawElevation(HDC hdc, Tank* me)
     DrawDigit(hdc, 0xe8, 0x19, 10, 0x12, tilt % 10);
 }
 
-// 0x4369d0
+// 0x436ba0
 static void DrawCharge(HDC hdc, Tank* me)
 {
     DrawShadowText(hdc, 400, 3, "Charge: ", g_crGrey, 0);
@@ -427,7 +444,7 @@ static void DrawCharge(HDC hdc, Tank* me)
     DrawDigit(hdc, 0x19c, 0x19, 10, 0x12, me->aim->power % 10);
 }
 
-// 0x436a50  how badly me's scanners see t, 0 (exactly) to 30. Devices 0, 2 and 4 each give a
+// 0x436c20  how badly me's scanners see t, 0 (exactly) to 30. Devices 0, 2 and 4 each give a
 // figure; each is 0 unless the target owns the matching counter device (1, 3, 5), which makes
 // it shields / 5, computer / 10 or the distance in cells / 8. The best figure counts.
 static int ScanError(Tank* me, Tank* t)
@@ -478,7 +495,7 @@ static int ScanError(Tank* me, Tank* t)
     return err;
 }
 
-// 0x436bc0  a tank on the radar, (dx, dy) cells from the viewer, moved at random by up to the
+// 0x436d90  a tank on the radar, (dx, dy) cells from the viewer, moved at random by up to the
 // error; the worse the error, the vaguer the mark (none from 26)
 static void DrawBlip(HDC hdc, int err, int dx, int dy)
 {
@@ -532,11 +549,11 @@ static void DrawBlip(HDC hdc, int err, int dx, int dy)
 
 // --- pages 4-7: the stats ----------------------------------------------------------------
 
-static WRect* s_pStatText = new WRect{ 0xf0, 5, 0x104, 0x5a };      // 0x4a05b0  (0x436e00)
-static HBRUSH s_hbrLevel[4] = {         // 0x4a05f8  (0x436e50) by quarters of the stat
+static WRect* s_pStatText = new WRect{ 0xf0, 5, 0x104, 0x5a };      // 0x4a0c80  (0x436fd0)
+static HBRUSH s_hbrLevel[4] = {         // 0x4a0cc8  (0x437020) by quarters of the stat
     g_hbrRed, g_hbrOrange, g_hbrYellow, g_hbrWhite
 };
-static const char* s_pszStatText[4] = {    // 0x457930
+static const char* s_pszStatText[4] = {    // 0x457fe0
     "Your Ferro-Concrete bunker is the final barrier protecting your delicate skin from the "
     "enemies radioactive attentions.",
     "Magnetic Shields Deflect the Majority of Ionized Particles.   Once the Shields are Reduced, "
@@ -546,40 +563,40 @@ static const char* s_pszStatText[4] = {    // 0x457930
     "Coolant Protects your Computer EMP Damage. Once the Coolant Vaporizes your Computer will "
     "Begin to Degrade."
 };
-static const char* s_pszStatUnit[4] = { "centimeters", "teslas", "percent", "joules" };  // 0x457940, unused
+static const char* s_pszStatUnit[4] = { "centimeters", "teslas", "percent", "joules" };  // 0x457ff0, unused
 
 static void DrawStatPage(int i);
 static void DrawStatBar(HDC hdc, Tank* me, int i);
 
-// 0x436e80
+// 0x437050
 bool SupplyPoll1(Container*)
 {
     DrawStatPage(0);
     return false;
 }
 
-// 0x436e90
+// 0x437060
 bool SupplyPoll2(Container*)
 {
     DrawStatPage(1);
     return false;
 }
 
-// 0x436ea0
+// 0x437070
 bool SupplyPoll3(Container*)
 {
     DrawStatPage(2);
     return false;
 }
 
-// 0x436eb0
+// 0x437080
 bool SupplyPoll4(Container*)
 {
     DrawStatPage(3);
     return false;
 }
 
-// 0x436ec0  the stat's text, damage, level on big digits, the bar and what the supply chosen
+// 0x437090  the stat's text, damage, level on big digits, the bar and what the supply chosen
 // in battle.cpp's list would heal
 static void DrawStatPage(int i)
 {
@@ -609,7 +626,7 @@ static void DrawStatPage(int i)
     g_lpDDSPanel->ReleaseDC(hdc);
 }
 
-// 0x4370e0  green to the maximum, dark green beyond it, the level over it coloured by quarters
+// 0x4372b0  green to the maximum, dark green beyond it, the level over it coloured by quarters
 static void DrawStatBar(HDC hdc, Tank* me, int i)
 {
     RECT rc;
@@ -631,13 +648,13 @@ static void DrawStatBar(HDC hdc, Tank* me, int i)
 
 // --- seven-segment digits ----------------------------------------------------------------
 
-// 0x457950  segments of 0-9: 1 top, 2 top left, 4 top right, 8 middle, 0x10 bottom left,
+// 0x458000  segments of 0-9: 1 top, 2 top left, 4 top right, 8 middle, 0x10 bottom left,
 // 0x20 bottom right, 0x40 bottom
 static const BYTE s_bySegments[10] = { 0x77, 0x24, 0x5d, 0x6d, 0x2e, 0x6b, 0x7b, 0x25, 0x7f, 0x2f };
 
 static void DrawSegments(HDC hdc, int l, int t, int r, int b, int n);
 
-// 0x437210
+// 0x4373e0
 static void DrawDigit(HDC hdc, int x, int y, int w, int h, int n)
 {
     RECT rc;
@@ -645,7 +662,7 @@ static void DrawDigit(HDC hdc, int x, int y, int w, int h, int n)
     DrawSegments(hdc, rc.left, rc.top, rc.right, rc.bottom, n);
 }
 
-// 0x437270  each segment three lines thick, bevelled
+// 0x437440  each segment three lines thick, bevelled
 static void DrawSegments(HDC hdc, int l, int t, int r, int b, int n)
 {
     BYTE seg = s_bySegments[n];
@@ -711,18 +728,18 @@ static void DrawSegments(HDC hdc, int l, int t, int r, int b, int n)
 
 // --- the turn order ----------------------------------------------------------------------
 
-const char* g_pszTurnEvent[6] = {   // 0x457c98
+const char* g_pszTurnEvent[6] = {   // 0x458348
     "Dust Storm", "Acid Rain", "Earthquake", "Development", "Taxes!!!", "Reporters"
 };
 
-// 0x4375b0
+// 0x437780
 void TurnQueue::Reset(void)
 {
     count = 0;
     turn = 1;
 }
 
-// 0x4375c0
+// 0x437790
 void TurnQueue::Remove(int who)
 {
     int i = Find(who);
@@ -730,7 +747,7 @@ void TurnQueue::Remove(int who)
         RemoveAt(i);
 }
 
-// 0x4375e0
+// 0x4377b0
 void TurnQueue::MoveTo(int who, int pos)
 {
     if (slot[pos] != who) {
@@ -740,7 +757,7 @@ void TurnQueue::MoveTo(int who, int pos)
     }
 }
 
-// 0x437610  the turn passes; a tank still alive goes to the back of the queue
+// 0x4377e0  the turn passes; a tank still alive goes to the back of the queue
 void TurnQueue::Next(void)
 {
     int who = slot[0];
@@ -753,7 +770,7 @@ void TurnQueue::Next(void)
     }
 }
 
-// 0x437660
+// 0x437830
 const char* TurnQueue::NameAt(int i)
 {
     if (i < 0 || i >= count)
@@ -764,7 +781,7 @@ const char* TurnQueue::NameAt(int i)
     return g_pszTurnEvent[who - 8];
 }
 
-// 0x4376a0
+// 0x437870
 int TurnQueue::ColorAt(int i)
 {
     if (i < 0 || i >= count || slot[i] > 7)
@@ -772,7 +789,7 @@ int TurnQueue::ColorAt(int i)
     return GetTank(slot[i])->color;
 }
 
-// 0x4376d0
+// 0x4378a0
 int TurnQueue::LastTank(void)
 {
     for (int i = count - 1; i >= 0; i--)
@@ -781,7 +798,7 @@ int TurnQueue::LastTank(void)
     return 8;
 }
 
-// 0x437700
+// 0x4378d0
 void TurnQueue::RemoveAt(int i)
 {
     if (i < 0 || i >= TURN_SLOTS)
@@ -791,7 +808,7 @@ void TurnQueue::RemoveAt(int i)
     count--;
 }
 
-// 0x437740
+// 0x437910
 bool TurnQueue::InsertAt(int i)
 {
     if (count >= TURN_SLOTS)
@@ -802,7 +819,7 @@ bool TurnQueue::InsertAt(int i)
     return true;
 }
 
-// 0x437780
+// 0x437950
 int TurnQueue::Find(int who)
 {
     for (int i = 0; i < count; i++)
@@ -811,7 +828,7 @@ int TurnQueue::Find(int who)
     return -1;
 }
 
-// 0x4377b0
+// 0x437980
 int ActiveTank(void)
 {
     if (g_Turns.count <= 0)
@@ -819,13 +836,13 @@ int ActiveTank(void)
     return g_Turns.slot[0];
 }
 
-// 0x4377d0
+// 0x4379a0
 Tank* ActiveTankPtr(void)
 {
     return GetTank(ActiveTank());
 }
 
-// 0x4377e0  one player against the computer. The player goes first, unless they took their
+// 0x4379b0  one player against the computer. The player goes first, unless they took their
 // time in the store: every 300 / g_nTanks seconds there lets one more computer tank go first.
 void QueueSolo(void)
 {
@@ -843,7 +860,7 @@ void QueueSolo(void)
             g_Turns.slot[g_Turns.count++] = i;
 }
 
-// 0x437890  several players at one computer: in slot order
+// 0x437a60  several players at one computer: in slot order
 void QueueHotSeat(void)
 {
     Trace("--prepHotQueue");
@@ -852,7 +869,7 @@ void QueueHotSeat(void)
             g_Turns.slot[g_Turns.count++] = i;
 }
 
-// 0x4378d0  network game, on the host: a player has reached the battle (slot < 0: start
+// 0x437aa0  network game, on the host: a player has reached the battle (slot < 0: start
 // without waiting). The computer tanks are spread among the players as they arrive.
 void QueueNetPlayer(int who)
 {
@@ -889,12 +906,12 @@ void QueueNetPlayer(int who)
 
 // --- the frame ---------------------------------------------------------------------------
 
-int   g_nFrame;                         // 0x4a060c  GetTickCount() / 60 (animations)
-DWORD g_dwTurnStart;                    // 0x4a0608  GetTickCount() at the start of the turn;
+int   g_nFrame;                         // 0x4a0cdc  GetTickCount() / 60 (animations)
+DWORD g_dwTurnStart;                    // 0x4a0cd8  GetTickCount() at the start of the turn;
                                         //           pauses (dialogs.cpp) move it on
-int   g_nPhase;                         // 0x4a0610  0-4, see the top of the file
-bool  g_bNewRound = true;               // 0x458198  the round's first frame: the turn clock starts
-DWORD g_dwTurnTime = 0xc000;           // 0x457d48  ms a human has for a turn
+int   g_nPhase;                         // 0x4a0ce0  0-4, see the top of the file
+bool  g_bNewRound = true;               // 0x458848  the round's first frame: the turn clock starts
+DWORD g_dwTurnTime = 0xc000;           // 0x4583f8  ms a human has for a turn
 
 static bool RoundOver(void);
 static bool AllPlayersReady(void);
@@ -903,7 +920,7 @@ static void AwaitShots(void);
 static bool AllPlayersAcked(void);
 static void DrawBanner(void);
 
-// 0x437a30
+// 0x437c00
 void BattleFrame(void)
 {
     DWORD now = GetTickCount();
@@ -970,7 +987,7 @@ void BattleFrame(void)
     }
 }
 
-// 0x437c00  one tank or none left, every one passed in a row, or the radiation at its limit
+// 0x437dd0  one tank or none left, every one passed in a row, or the radiation at its limit
 static bool RoundOver(void)
 {
     int alive = g_nTanks - g_Round.dead;
@@ -984,7 +1001,7 @@ static bool RoundOver(void)
     return true;
 }
 
-// 0x437c40  in a network game: every player in the session has loaded the round
+// 0x437e10  in a network game: every player in the session has loaded the round
 static bool AllPlayersReady(void)
 {
     if (g_bNetGame) {
@@ -995,23 +1012,26 @@ static bool AllPlayersReady(void)
     return true;
 }
 
-// 0x437c90  phase 3: the next tank's turn, or the results
+// 0x437e60  phase 3: the next tank's turn, or the results.
+// 2.04: a tank that has just had its dying turn dies first, then the round-over test runs. 2.03
+// tested first and let it die after the queue had moved on, so the round went on for one more
+// turn after the last tank's final shot. 2.04 also checks the tank pointer for NULL.
 void EndTurn(void)
 {
     if (!AllPlayersAcked())
         return;
+    Tank* t = GetTank(ActiveTank());
+    if (t != NULL && (t->flags & TANK_DYING))
+        t->Die();
     if (RoundOver()) {
         g_nPhase = 4;
         if (g_bHost)
             PostMessage(g_hWnd, WM_BD_RESULTS, 0, 0);
         return;
     }
-    Tank* t = GetTank(ActiveTank());
     g_Turns.Next();
     if (g_nLocalTank != ActiveTank())
         SwitchBattlePlayer(g_pBattle, ActiveTank());
-    if (t->flags & TANK_DYING)
-        t->Die();
     // the dead leave the queue; the dying go to the front, to say their last words
     int front = 0;
     for (int i = 0; i < g_nTanks; i++) {
@@ -1030,7 +1050,7 @@ void EndTurn(void)
     g_nBattleDirty |= 0x10;
 }
 
-// 0x437df0  phase 2: the shots fly until none is left
+// 0x437fc0  phase 2: the shots fly until none is left
 static void AwaitShots(void)
 {
     if (g_nShots < 1) {
@@ -1042,7 +1062,7 @@ static void AwaitShots(void)
     MoveShots();
 }
 
-// 0x437e30  in a network game: every player has seen this turn
+// 0x438000  in a network game: every player has seen this turn
 static bool AllPlayersAcked(void)
 {
     if (g_bNetGame) {
@@ -1056,22 +1076,22 @@ static bool AllPlayersAcked(void)
 // --- the toolbar -------------------------------------------------------------------------
 
 // Never drawn: the static initialisers make them, nothing uses them.
-static Sprite* s_pUnusedA[4] = {        // 0x4a0638  (0x437ea0)
+static Sprite* s_pUnusedA[4] = {        // 0x4a0d08  (0x438070)
     new Sprite(&g_lpDDSSprites, 300, 0xdc, 0x32, 0x14), new Sprite(&g_lpDDSSprites, 300, 0xf0, 0x32, 0x14),
     new Sprite(&g_lpDDSSprites, 300, 0x104, 0x32, 0x14), new Sprite(&g_lpDDSSprites, 300, 0x118, 0x32, 0x14)
 };
-static Sprite* s_pUnusedB[4] = {        // 0x4a0648  (0x438000)
+static Sprite* s_pUnusedB[4] = {        // 0x4a0d18  (0x4381d0)
     new Sprite(&g_lpDDSSprites, 0x168, 0xf8, 0x24, 0xd), new Sprite(&g_lpDDSSprites, 0x168, 0x105, 0x24, 0xd),
     new Sprite(&g_lpDDSSprites, 0x168, 0x112, 0x24, 0xd), new Sprite(&g_lpDDSSprites, 0x168, 0x11f, 0x24, 0xd)
 };
-static Sprite* s_pStatusBack = new Sprite(&g_lpDDSSprites, 0x140, 0, 0x5a, 0x6c);  // 0x4a0630  (0x438160)
-static WRect s_rcRadGauge = { 0x278, 0x3a, 4, 0x19e };     // 0x4a0618  (0x4381f0; 0x438220 registers
-                                                            // its empty destructor 0x414600 with atexit)
-static HBRUSH s_hbrUnused[4] = {        // 0x4a0658  (0x438240) unused
+static Sprite* s_pStatusBack = new Sprite(&g_lpDDSSprites, 0x140, 0, 0x5a, 0x6c);  // 0x4a0d00  (0x438330)
+static WRect s_rcRadGauge = { 0x278, 0x3a, 4, 0x19e };     // 0x4a0ce8  (0x4383c0; 0x4383f0 registers
+                                                            // its empty destructor 0x414640 with atexit)
+static HBRUSH s_hbrUnused[4] = {        // 0x4a0d28  (0x438410) unused
     CreateSolidBrush(0x0000ff), CreateSolidBrush(0x0080ff), CreateSolidBrush(0x00ffff),
     CreateSolidBrush(0x00ff00)
 };
-static WRect* s_pStatBar[4] = {         // 0x4a0668  (0x438290)
+static WRect* s_pStatBar[4] = {         // 0x4a0d38  (0x438460)
     new WRect{ 0xe, 0xc3, 0x5f, 4 }, new WRect{ 0xe, 0xf7, 0x5f, 4 },
     new WRect{ 0xe, 299, 0x5f, 4 }, new WRect{ 0xe, 0x15f, 0x5f, 4 }
 };
@@ -1079,17 +1099,17 @@ static const POINT s_ptDamageIcon[4] = {    // 0x44d628
     { 0x35, 0x9d }, { 0x35, 0xd1 }, { 0x35, 0x105 }, { 0x35, 0x139 }
 };
 static RECT s_rcTurnBar = { 4, 4, 0x27c, 0x15 };    // 0x44d648
-// 0x457d50  palette entries of the bars, one for each of their four rows: 0 lost (between the
+// 0x458400  palette entries of the bars, one for each of their four rows: 0 lost (between the
 // level and the maximum), 1 the radiation to come, 2-5 the level by quarters (5 worst)
 static int s_nBarColor[6][4] = {
     { 0x3b, 0x3f, 0x3b, 0x37 }, { 0xca, 0xcc, 0xca, 0xc9 }, { 0x4d, 0x4f, 0x4d, 0x4c },
     { 0xb2, 0xb6, 0xb2, 0xae }, { 0xae, 0xb0, 0xae, 0xac }, { 0x16, 0x18, 0x16, 0x15 }
 };
-static int s_nErrorStart = -100;        // 0x457db0  s_nIconFrame when the error went up
-static const char* s_pszError = "Error!";   // 0x457db4
-static unsigned s_nIconFrame;           // 0x4a0678  g_nFrame / 3 the icons were drawn at
+static int s_nErrorStart = -100;        // 0x458460  s_nIconFrame when the error went up
+static const char* s_pszError = "Error!";   // 0x458464
+static unsigned s_nIconFrame;           // 0x4a0d48  g_nFrame / 3 the icons were drawn at
 
-// 0x438350  the four damage icons (animated, eight frames, the row by the stat's quarter) and
+// 0x438520  the four damage icons (animated, eight frames, the row by the stat's quarter) and
 // the blinking "Error!" when the fire button was refused
 void DrawDamageIcons(IDirectDrawSurface* s)
 {
@@ -1113,21 +1133,21 @@ void DrawDamageIcons(IDirectDrawSurface* s)
         s->GetDC(&hdc);
         SelectObject(hdc, g_hfTimes24);
         SetTextAlign(hdc, TA_CENTER);
-        SetBkColor(hdc, RGB(255, 0, 0));      // palette.cpp's s_crRed (0x455e14)
+        SetBkColor(hdc, RGB(255, 0, 0));      // palette.cpp's s_crRed (0x4565a4)
         SetTextColor(hdc, g_crWhite);
         DrawPlainText(hdc, 0x51, 0x10a, s_pszError);
         s->ReleaseDC(hdc);
     }
 }
 
-// 0x438530  the fire button refused (shots.cpp)
+// 0x438700  the fire button refused (shots.cpp)
 void ShowFireError(void)
 {
     g_sndUI[8]->Play(g_nSoundLevel, false);
     s_nErrorStart = s_nIconFrame;
 }
 
-// 0x438550  the stat bars under the icons: the level, what is lost of the maximum, then black
+// 0x438720  the stat bars under the icons: the level, what is lost of the maximum, then black
 void DrawStatBars(IDirectDrawSurface* s)
 {
     DDSURFACEDESC dd;
@@ -1160,7 +1180,7 @@ void DrawStatBars(IDirectDrawSurface* s)
 
 static void FillShade(DDSURFACEDESC dd, RECT rc, BYTE color);
 
-// 0x438760  the turn order across the top: a shaded box in each tank's colour with its name
+// 0x438930  the turn order across the top: a shaded box in each tank's colour with its name
 void DrawTurnBar(IDirectDrawSurface* s)
 {
     int n = g_Turns.count;
@@ -1206,7 +1226,7 @@ void DrawTurnBar(IDirectDrawSurface* s)
     s->ReleaseDC(hdc);
 }
 
-// 0x438a70  the turn's time as 63 lights down the toolbar, lit as it runs out (the local
+// 0x438c40  the turn's time as 63 lights down the toolbar, lit as it runs out (the local
 // player's turn only)
 void DrawTurnTimer(IDirectDrawSurface* s)
 {
@@ -1238,7 +1258,7 @@ void DrawTurnTimer(IDirectDrawSurface* s)
     s->Unlock(dd.lpSurface);
 }
 
-// 0x438bc0  the radiation gauge on the right: the part still to come from the top, the
+// 0x438d90  the radiation gauge on the right: the part still to come from the top, the
 // radiation reached below it (red within 50 of the limit)
 void DrawRadGauge(IDirectDrawSurface* s)
 {
@@ -1273,8 +1293,9 @@ void DrawRadGauge(IDirectDrawSurface* s)
     s->Unlock(dd.lpSurface);
 }
 
-// 0x438cc0  the status box: whose turn, the player's name, kills and score; in a network
-// game before everyone is in, the time left to join
+// 0x438e90  the status box: whose turn, the player's name, score and kills; in a network
+// game before everyone is in, the time left to join. 2.04 moved the text 6 pixels left and up
+// and put the score above the kills (2.03: kills, then score).
 void DrawStatus(IDirectDrawSurface* s)
 {
     char sz[256];
@@ -1296,30 +1317,30 @@ void DrawStatus(IDirectDrawSurface* s)
             psz = "YOUR TURN!";
         else
             psz = "Waiting...";
-        DrawPlainText(hdc, 0x45, 0x2a, psz);
+        DrawPlainText(hdc, 0x3f, 0x24, psz);
         if (!g_bNetGame) {
             psz = me->name;
         } else {
             sprintf(sz, "(%d) %s", g_nLocalTank + 1, me->name);
             psz = sz;
         }
-        DrawPlainText(hdc, 0x45, 0x34, psz);
-        sprintf(sz, "Kills: %d", me->kills);
-        DrawPlainText(hdc, 0x45, 0x3e, sz);
+        DrawPlainText(hdc, 0x3f, 0x2e, psz);
         sprintf(sz, "Score: %d", me->damage);
-        y = 0x48;
+        DrawPlainText(hdc, 0x3f, 0x38, sz);
+        sprintf(sz, "Kills: %d", me->kills);
+        y = 0x42;
     } else {
-        DrawPlainText(hdc, 0x45, 0x2a, "Waiting...");
+        DrawPlainText(hdc, 0x3f, 0x24, "Waiting...");
         unsigned d = (unsigned)(time(NULL) - g_tScreenChange);
         unsigned left = d < 301 ? 300 - d : 0;
         sprintf(sz, "Time %d:%d%d", left / 60, (left / 10) % 6, left % 10);
-        y = 0x34;
+        y = 0x2e;
     }
-    DrawPlainText(hdc, 0x45, y, sz);
+    DrawPlainText(hdc, 0x3f, y, sz);
     s->ReleaseDC(hdc);
 }
 
-// 0x438f00  fills rc with the colour's shades in diagonal bands (12 bands, 6 for colours past
+// 0x4390e0  fills rc with the colour's shades in diagonal bands (12 bands, 6 for colours past
 // 4). QUIRK: the band is counted from the absolute row, not from rc.top.
 static void FillShade(DDSURFACEDESC dd, RECT rc, BYTE color)
 {
@@ -1339,7 +1360,7 @@ static void FillShade(DDSURFACEDESC dd, RECT rc, BYTE color)
 // appear one by one, every 750 ms, with a sound, in red boxes and quarter circles over the view.
 struct BannerPart { int x, y, w, h, shape; };      // shape: 0 box, 1-3 quarter circles
 
-static const BannerPart s_BannerDead[22] = {        // 0x457db8
+static const BannerPart s_BannerDead[22] = {        // 0x458468
     { 20, 140, 80, 40, 0 },   { 20, 300, 80, 40, 0 },   { 20, 180, 40, 120, 0 },
     { 100, 180, 40, 120, 0 }, { 100, 140, 40, 40, 2 },  { 100, 300, 40, 40, 3 },
     { 180, 140, 120, 40, 0 }, { 180, 300, 120, 40, 0 }, { 180, 180, 40, 120, 0 },
@@ -1349,8 +1370,8 @@ static const BannerPart s_BannerDead[22] = {        // 0x457db8
     { 500, 140, 80, 40, 0 },  { 500, 300, 80, 40, 0 },  { 500, 180, 40, 120, 0 },
     { 580, 180, 40, 120, 0 }, { 580, 140, 40, 40, 2 },  { 580, 300, 40, 40, 3 },
 };
-static const int s_nDeadParts[4] = { 6, 10, 16, 22 };     // 0x457f70  D, DE, DEA, DEAD
-static const BannerPart s_BannerRad[20] = {         // 0x457f80
+static const int s_nDeadParts[4] = { 6, 10, 16, 22 };     // 0x458620  D, DE, DEA, DEAD
+static const BannerPart s_BannerRad[20] = {         // 0x458630
     { 100, 140, 80, 40, 0 },  { 100, 180, 40, 160, 0 }, { 180, 140, 40, 40, 2 },
     { 140, 220, 60, 40, 0 },  { 180, 260, 40, 80, 0 },  { 180, 180, 40, 40, 0 },
     { 200, 220, 20, 20, 3 },  { 200, 240, 20, 20, 2 },
@@ -1359,19 +1380,19 @@ static const BannerPart s_BannerRad[20] = {         // 0x457f80
     { 420, 140, 80, 40, 0 },  { 420, 300, 80, 40, 0 },  { 420, 180, 40, 120, 0 },
     { 500, 180, 40, 120, 0 }, { 500, 140, 40, 40, 2 },  { 500, 300, 40, 40, 3 },
 };
-// 0x458110  R, RA, RAD. QUIRK: DrawBanner reads five counts; the last two are s_nBannerStep and
+// 0x4587c0  R, RA, RAD. QUIRK: DrawBanner reads five counts; the last two are s_nBannerStep and
 // s_nBannerSteps, which follow in memory. With three steps for RAD they are never reached.
 static const int s_nRadParts[3] = { 8, 14, 20 };
-static DWORD s_dwBannerStart;           // 0x4a062c
-static bool  s_bBannerRad;              // 0x4a0628
-static int   s_nBannerStep = 1;         // 0x45811c  letters shown - 1
-static int   s_nBannerSteps = 1;        // 0x458120  letters in the word
+static DWORD s_dwBannerStart;           // 0x4a0cfc
+static bool  s_bBannerRad;              // 0x4a0cf8
+static int   s_nBannerStep = 1;         // 0x4587cc  letters shown - 1
+static int   s_nBannerSteps = 1;        // 0x4587d0  letters in the word
 
 static void QuarterTopLeft(HDC hdc, LONG* rc);
 static void QuarterTopRight(HDC hdc, LONG* rc);
 static void QuarterBottomRight(HDC hdc, LONG* rc);
 
-// 0x438fb0
+// 0x439190
 void ShowBanner(bool rad)
 {
     s_dwBannerStart = GetTickCount();
@@ -1380,13 +1401,13 @@ void ShowBanner(bool rad)
     s_nBannerSteps = 4 - (rad != false);
 }
 
-// 0x438fe0  the banner is still being spelled out
+// 0x4391c0  the banner is still being spelled out
 bool BannerShowing(void)
 {
     return s_nBannerStep < s_nBannerSteps;
 }
 
-// 0x439000
+// 0x4391e0
 static void DrawBanner(void)
 {
     if (s_nBannerStep >= s_nBannerSteps)
@@ -1441,21 +1462,21 @@ static void DrawBanner(void)
     g_lpDDSBack->ReleaseDC(hdc);
 }
 
-// 0x439240  the quarter circle filling rc, round at the top left
+// 0x439420  the quarter circle filling rc, round at the top left
 static void QuarterTopLeft(HDC hdc, LONG* rc)
 {
     int l = rc[0], t = rc[1];
     Pie(hdc, l, t, rc[2] * 2 - l, rc[3] * 2 - t, rc[2], t, l, rc[3]);
 }
 
-// 0x439270  round at the top right
+// 0x439450  round at the top right
 static void QuarterTopRight(HDC hdc, LONG* rc)
 {
     int t = rc[1], r = rc[2];
     Pie(hdc, rc[0] * 2 - r, t, r, rc[3] * 2 - t, r, rc[3], rc[0], t);
 }
 
-// 0x4392a0  round at the bottom right
+// 0x439480  round at the bottom right
 static void QuarterBottomRight(HDC hdc, LONG* rc)
 {
     int r = rc[2], b = rc[3];

@@ -1,4 +1,4 @@
-// store.cpp - the store screen of Blast Doors (original module 0x4278d0-0x42f26f).
+// store.cpp - the store screen of Blast Doors (original module 0x427910-0x42f35f).
 //
 // Between rounds every human player shops here: weapons, supplies, devices (upgrades), bunker
 // improvements (the six stats), a weapon designer (single-player only) and prestige plus the
@@ -7,10 +7,10 @@
 // The screen: the garage picture slides in behind a clipboard ("board") that drops from the top;
 // the ordering form is a Panel (its own surface, faded in) holding a header, the page tabs and
 // six pages, one of which is shown. All widgets are static initialisers, defined here in the
-// original's order (0x429d10-0x42d290); BuildStore (0x42d760) puts them together each time the
+// original's order (0x429c70-0x42d39f); BuildStore (0x42d870) puts them together each time the
 // store opens.
 //
-// What the store sells is g_Loadout (0x49f7c8): LoadTankLoadout copies the tank's own loadout
+// What the store sells is g_Loadout (0x49fe80): LoadTankLoadout copies the tank's own loadout
 // there and adds stock that grows with the tank's prestige; "Avail" is that minus what is held.
 
 #include <stdio.h>
@@ -22,31 +22,31 @@
 // ---------------------------------------------------------------------------
 // Globals
 
-Tank*                       g_pStoreTank;           // 0x49f7c0  the tank shopping
-static IDirectDrawSurface*  s_lpDDSGarage;          // 0x49f950  Art/garage.bmp: the background
-static IDirectDrawSurface*  s_lpDDSBoard;           // 0x49f954  Art/board.bmp: the clipboard
-static IDirectDrawSurface*  s_lpDDSStore;           // 0x49f958  Art/store.bmp: buttons and tabs
-static IDirectDrawSurface*  s_lpDDSShop;            // 0x49f95c  Art/shop.bmp: bunker pictures
-static IDirectDrawSurface*  s_lpDDSPanel;           // 0x49f960  the ordering form (0x1e8 x 0x16d)
-static UINT                 s_nCloseMsg;            // 0x49f980  posted when the board has gone
-bool                        g_bHideSupply[NUM_SUPPLIES];    // 0x49f990  hidden by the player
-bool                        g_bHideUpgrade[NUM_UPGRADES];   // 0x49fab8
-bool                        g_bHideWeapon[NUM_WEAPONS];     // 0x49fae8
-static Container*           s_pStore;               // 0x49fb24  the root container
-static int                  s_nPage;                // 0x49fb28  page shown, 0-5
-bool                        g_bAllWeapons;          // 0x49fb2c  list everything, hidden or not
-bool                        g_bAllSupplies;         // 0x49fb30
-bool                        g_bAllUpgrades;         // 0x49fb34
-static int                  s_nWeapon  = -1;        // 0x456f24  selected weapon
-static int                  s_nSupply  = -1;        // 0x456f28
-static int                  s_nUpgrade = -1;        // 0x456f2c
-static int                  s_nDesign  = 0x29;      // 0x456f30  designer slot, weapon 41-48
-static int                  s_nWarhead = -1;        // 0x456f34  designer: warhead 0-8
+Tank*                       g_pStoreTank;           // 0x49fe78  the tank shopping
+static IDirectDrawSurface*  s_lpDDSGarage;          // 0x4a0008  Art/garage.bmp: the background
+static IDirectDrawSurface*  s_lpDDSBoard;           // 0x4a000c  Art/board.bmp: the clipboard
+static IDirectDrawSurface*  s_lpDDSStore;           // 0x4a0010  Art/store.bmp: buttons and tabs
+static IDirectDrawSurface*  s_lpDDSShop;            // 0x4a0014  Art/shop.bmp: bunker pictures
+static IDirectDrawSurface*  s_lpDDSPanel;           // 0x4a0018  the ordering form (0x1e8 x 0x16d)
+static UINT                 s_nCloseMsg;            // 0x4a0038  posted when the board has gone
+bool                        g_bHideSupply[NUM_SUPPLIES];    // 0x4a0050  hidden by the player
+bool                        g_bHideUpgrade[NUM_UPGRADES];   // 0x4a0180
+bool                        g_bHideWeapon[NUM_WEAPONS];     // 0x4a01b0
+static Container*           s_pStore;               // 0x4a01ec  the root container
+static int                  s_nPage;                // 0x4a01f0  page shown, 0-5
+bool                        g_bAllWeapons;          // 0x4a01f4  list everything, hidden or not
+bool                        g_bAllSupplies;         // 0x4a01f8
+bool                        g_bAllUpgrades;         // 0x4a01fc
+static int                  s_nWeapon  = -1;        // 0x457634  selected weapon
+static int                  s_nSupply  = -1;        // 0x457638
+static int                  s_nUpgrade = -1;        // 0x45763c
+static int                  s_nDesign  = 0x29;      // 0x457640  designer slot, weapon 41-48
+static int                  s_nWarhead = -1;        // 0x457644  designer: warhead 0-8
 
 #define FIRST_DESIGN 0x29       // the eight designer weapons are g_pWeapon[41..48]
 #define NUM_DESIGNS  8
 
-// The designer's class descriptions (0x4566a0), by weapon type; [10] is WT_NONE.
+// The designer's class descriptions (0x456db0), by weapon type; [10] is WT_NONE.
 // QUIRK: entries 3 and 4 are swapped: type 3 is Earth and type 4 Landmine.
 static const char* s_pszClassHelp[11] = {
     "Blast - this class will destroy terrain.  The EMP value cannot exceed the POWER value.",
@@ -61,14 +61,16 @@ static const char* s_pszClassHelp[11] = {
     "Burst - release multiple warheads on impact.",
     "EMPTY - select a class to begin weapon design.",
 };
-// The texts of the prestige and auto-shop page (0x4566cc)
-static const char* s_pszShopHelp[6] = {
-    "Increase your prestige\nby donating to diverse\nworthwhile charites",
-    "Exchange prestige for\ncash by appearing in\nsleazy advertisements",
-    "This will automatically spend your money\nin a completely random fashion.\n",
-    "This will automatically spend your money\nin a conservative, distributed fashion.\n",
-    "Your money is spent to buy mostly weapons,\ntargetting and offensive enhancements.\n",
-    "You money is spent to buy structure,\nshields and defensive enhancements.\n",
+// The texts of the prestige, bank and auto-shop page (0x456ddc). 2.04 rewrote them all and
+// added the bank's (2).
+static const char* s_pszShopHelp[7] = {
+    "Earn prestige by donating\nto worthwhile charites\n",
+    "Trade prestige for cash by\nappearing in sleazy ads.\n",
+    "Bank your cash.  Earn 1% each season.\nSave up for the REALLY BIG STUFF.\n",
+    "Spend your cash in a completely random fashion.\nEquipment is unbalanced, resources uncertain.\n",
+    "Spend your cash in a conservative fashion.  Even\ndistribution of weapons, supplies, and devices.\n",
+    "Your cash is mostly spent to buy weapons,\ntargetting and offensive enhancements.\n",
+    "You cash is mostly deployed for structure,\nshields and defensive enhancements.\n",
 };
 
 // Designer layout (0x44d5a8)
@@ -84,139 +86,145 @@ static void Append(char* buf, const char* s) { strcat(buf, s); }
 // ---------------------------------------------------------------------------
 // Functions used by the static initialisers
 
-static bool StorePoll(Container*);          // 0x427e90
-static bool PanelPoll(Container*);          // 0x427f00
-static bool HeaderPoll(Container*);         // 0x428080
-static bool WeaponsPoll(Container*);        // 0x428300
-static bool SuppliesPoll(Container*);       // 0x428590
-static bool DevicesPoll(Container*);        // 0x428790
-static bool BunkerPoll(Container*);         // 0x428910
-static bool DesignerPoll(Container*);       // 0x428ba0
-static bool DesignSpeedPoll(Container*);    // 0x428fc0
-static bool DesignSizePoll(Container*);     // 0x429140
-static bool DesignCritPoll(Container*);     // 0x429290
-static bool DesignPowerPoll(Container*);    // 0x429380
-static bool DesignEmpPoll(Container*);      // 0x429510
-static bool DesignHorzPoll(Container*);     // 0x4296a0
-static bool DesignVertPoll(Container*);     // 0x429880
-static bool AutoShopPoll(Container*);       // 0x429a10
-static int  WeaponText(int i, char* buf);   // 0x42deb0
-static int  SupplyText(int i, char* buf);   // 0x42e110
-static int  UpgradeText(int i, char* buf);  // 0x42e2c0
-static int  DesignText(int i, char* buf);   // 0x42ea10
-static int  WarheadText(int i, char* buf);  // 0x42ea80
-static int  SubText(int i, char* buf);      // 0x42eb80
-static int  DesignTypeSelect(int i);        // 0x42e970
-static int  DesignSelect(int i);            // 0x42e9a0
-static int  WarheadSelect(int i);           // 0x42ea50
-static int  SubSelect(int i);               // 0x42eaf0
-static int  OffsetKindSelect(int i);        // 0x42ebc0
-static void UpdateDesigner(void);           // 0x42ec50
-static void QuitClick(Button*);             // 0x42e4c0
-static void DoneClick(Button*);             // 0x42e4f0
-static void BuyWeapon25(Button*);           // 0x42e520
-static void SellWeapon25(Button*);          // 0x42e540
-static void BuyWeapon5(Button*);            // 0x42e560
-static void SellWeapon5(Button*);           // 0x42e580
-static void BuyWeapon1(Button*);            // 0x42e5a0
-static void SellWeapon1(Button*);           // 0x42e5c0
-static void AllWeapons(Button*);            // 0x42e5e0
-static void AvailWeapons(Button*);          // 0x42e600
-static void HideWeapon(Button*);            // 0x42e620
-static void UnhideWeapons(Button*);         // 0x42e640
-static void BuySupply25(Button*);           // 0x42e660
-static void SellSupply25(Button*);          // 0x42e680
-static void BuySupply5(Button*);            // 0x42e6a0
-static void SellSupply5(Button*);           // 0x42e6c0
-static void BuySupply1(Button*);            // 0x42e6e0
-static void SellSupply1(Button*);           // 0x42e700
-static void AllSupplies(Button*);           // 0x42e720
-static void AvailSupplies(Button*);         // 0x42e740
-static void HideSupply(Button*);            // 0x42e760
-static void UnhideSupplies(Button*);        // 0x42e780
-static void InstallUpgrade(Button*);        // 0x42e7a0
-static void AllUpgrades(Button*);           // 0x42e7d0
-static void AvailUpgrades(Button*);         // 0x42e7f0
-static void HideUpgrade(Button*);           // 0x42e810
-static void UnhideUpgrades(Button*);        // 0x42e830
-static void BuyStat0(Button*);              // 0x42e850
-static void BuyStat1(Button*);              // 0x42e860
-static void BuyStat2(Button*);              // 0x42e870
-static void BuyStat3(Button*);              // 0x42e880
-static void BuyStat4(Button*);              // 0x42e890
-static void BuyStat5(Button*);              // 0x42e8a0
-static void SellStat0(Button*);             // 0x42e8b0
-static void SellStat1(Button*);             // 0x42e8c0
-static void SellStat2(Button*);             // 0x42e8d0
-static void SellStat3(Button*);             // 0x42e8e0
-static void SellStat4(Button*);             // 0x42e8f0
-static void SellStat5(Button*);             // 0x42e900
-static void BuyPrestigeClick(Button*);      // 0x42e910
-static void SellPrestigeClick(Button*);     // 0x42e920
-static void AutoRandomClick(Button*);       // 0x42e930
-static void AutoConservativeClick(Button*); // 0x42e940
-static void AutoOffensiveClick(Button*);    // 0x42e950
-static void AutoDefensiveClick(Button*);    // 0x42e960
-static void SpeedUp10(Button*);             // 0x42ed70
-static void SpeedUp1(Button*);              // 0x42ed90
-static void SpeedDown10(Button*);           // 0x42edb0
-static void SpeedDown1(Button*);            // 0x42edd0
-static void SizeUp10(Button*);              // 0x42edf0
-static void SizeUp1(Button*);               // 0x42ee10
-static void SizeDown10(Button*);            // 0x42ee30
-static void SizeDown1(Button*);             // 0x42ee50
-static void CritUp(Button*);                // 0x42ee70
-static void CritDown(Button*);              // 0x42ee90
-static void PowerUp100(Button*);            // 0x42eeb0
-static void PowerUp10(Button*);             // 0x42eed0
-static void PowerUp1(Button*);              // 0x42eef0
-static void PowerDown100(Button*);          // 0x42ef10
-static void PowerDown10(Button*);           // 0x42ef30
-static void PowerDown1(Button*);            // 0x42ef50
-static void EmpUp100(Button*);              // 0x42ef70
-static void EmpUp10(Button*);               // 0x42ef90
-static void EmpUp1(Button*);                // 0x42efb0
-static void EmpDown100(Button*);            // 0x42efd0
-static void EmpDown10(Button*);             // 0x42eff0
-static void EmpDown1(Button*);              // 0x42f010
-static void HorzUp(Button*);                // 0x42f030
-static void HorzDown(Button*);              // 0x42f070
-static void VertUp(Button*);                // 0x42f0b0
-static void VertDown(Button*);              // 0x42f0f0
-static void SaveDesign(Button*);            // 0x42f130
-static void RevertDesign(Button*);          // 0x42f230
+static bool StorePoll(Container*);          // 0x427e80
+static bool PanelPoll(Container*);          // 0x427ef0
+static bool HeaderPoll(Container*);         // 0x428070
+static bool WeaponsPoll(Container*);        // 0x428320
+static bool SuppliesPoll(Container*);       // 0x4285b0
+static bool DevicesPoll(Container*);        // 0x4287b0
+static bool BunkerPoll(Container*);         // 0x428930
+static bool DesignerPoll(Container*);       // 0x428b10
+static bool DesignSpeedPoll(Container*);    // 0x428f30
+static bool DesignSizePoll(Container*);     // 0x4290b0
+static bool DesignCritPoll(Container*);     // 0x429200
+static bool DesignPowerPoll(Container*);    // 0x4292f0
+static bool DesignEmpPoll(Container*);      // 0x429480
+static bool DesignHorzPoll(Container*);     // 0x429610
+static bool DesignVertPoll(Container*);     // 0x4297f0
+static bool AutoShopPoll(Container*);       // 0x429980
+static int  WeaponText(int i, char* buf);   // 0x42df90
+static int  SupplyText(int i, char* buf);   // 0x42e1f0
+static int  UpgradeText(int i, char* buf);  // 0x42e3a0
+static int  DesignText(int i, char* buf);   // 0x42eb00
+static int  WarheadText(int i, char* buf);  // 0x42eb70
+static int  SubText(int i, char* buf);      // 0x42ec70
+static int  DesignTypeSelect(int i);        // 0x42ea60
+static int  DesignSelect(int i);            // 0x42ea90
+static int  WarheadSelect(int i);           // 0x42eb40
+static int  SubSelect(int i);               // 0x42ebe0
+static int  OffsetKindSelect(int i);        // 0x42ecb0
+static void UpdateDesigner(void);           // 0x42ed40
+static void QuitClick(Button*);             // 0x42e5a0
+static void DoneClick(Button*);             // 0x42e5c0
+static void BuyWeapon25(Button*);           // 0x42e5f0
+static void SellWeapon25(Button*);          // 0x42e610
+static void BuyWeapon5(Button*);            // 0x42e630
+static void SellWeapon5(Button*);           // 0x42e650
+static void BuyWeapon1(Button*);            // 0x42e670
+static void SellWeapon1(Button*);           // 0x42e690
+static void AllWeapons(Button*);            // 0x42e6b0
+static void AvailWeapons(Button*);          // 0x42e6d0
+static void HideWeapon(Button*);            // 0x42e6f0
+static void UnhideWeapons(Button*);         // 0x42e710
+static void BuySupply25(Button*);           // 0x42e730
+static void SellSupply25(Button*);          // 0x42e750
+static void BuySupply5(Button*);            // 0x42e770
+static void SellSupply5(Button*);           // 0x42e790
+static void BuySupply1(Button*);            // 0x42e7b0
+static void SellSupply1(Button*);           // 0x42e7d0
+static void AllSupplies(Button*);           // 0x42e7f0
+static void AvailSupplies(Button*);         // 0x42e810
+static void HideSupply(Button*);            // 0x42e830
+static void UnhideSupplies(Button*);        // 0x42e850
+static void InstallUpgrade(Button*);        // 0x42e870
+static void AllUpgrades(Button*);           // 0x42e8a0
+static void AvailUpgrades(Button*);         // 0x42e8c0
+static void HideUpgrade(Button*);           // 0x42e8e0
+static void UnhideUpgrades(Button*);        // 0x42e900
+static void BuyStat0(Button*);              // 0x42e920
+static void BuyStat1(Button*);              // 0x42e930
+static void BuyStat2(Button*);              // 0x42e940
+static void BuyStat3(Button*);              // 0x42e950
+static void BuyStat4(Button*);              // 0x42e960
+static void BuyStat5(Button*);              // 0x42e970
+static void SellStat0(Button*);             // 0x42e980
+static void SellStat1(Button*);             // 0x42e990
+static void SellStat2(Button*);             // 0x42e9a0
+static void SellStat3(Button*);             // 0x42e9b0
+static void SellStat4(Button*);             // 0x42e9c0
+static void SellStat5(Button*);             // 0x42e9d0
+static void BuyPrestigeClick(Button*);      // 0x42e9e0
+static void SellPrestigeClick(Button*);     // 0x42e9f0
+static void BankDepositClick(Button*);      // 0x42ea00
+static void BankWithdrawClick(Button*);     // 0x42ea10
+static void AutoRandomClick(Button*);       // 0x42ea20
+static void AutoConservativeClick(Button*); // 0x42ea30
+static void AutoOffensiveClick(Button*);    // 0x42ea40
+static void AutoDefensiveClick(Button*);    // 0x42ea50
+static void SpeedUp10(Button*);             // 0x42ee60
+static void SpeedUp1(Button*);              // 0x42ee80
+static void SpeedDown10(Button*);           // 0x42eea0
+static void SpeedDown1(Button*);            // 0x42eec0
+static void SizeUp10(Button*);              // 0x42eee0
+static void SizeUp1(Button*);               // 0x42ef00
+static void SizeDown10(Button*);            // 0x42ef20
+static void SizeDown1(Button*);             // 0x42ef40
+static void CritUp(Button*);                // 0x42ef60
+static void CritDown(Button*);              // 0x42ef80
+static void PowerUp100(Button*);            // 0x42efa0
+static void PowerUp10(Button*);             // 0x42efc0
+static void PowerUp1(Button*);              // 0x42efe0
+static void PowerDown100(Button*);          // 0x42f000
+static void PowerDown10(Button*);           // 0x42f020
+static void PowerDown1(Button*);            // 0x42f040
+static void EmpUp100(Button*);              // 0x42f060
+static void EmpUp10(Button*);               // 0x42f080
+static void EmpUp1(Button*);                // 0x42f0a0
+static void EmpDown100(Button*);            // 0x42f0c0
+static void EmpDown10(Button*);             // 0x42f0e0
+static void EmpDown1(Button*);              // 0x42f100
+static void HorzUp(Button*);                // 0x42f120
+static void HorzDown(Button*);              // 0x42f160
+static void VertUp(Button*);                // 0x42f1a0
+static void VertDown(Button*);              // 0x42f1e0
+static void SaveDesign(Button*);            // 0x42f220
+static void RevertDesign(Button*);          // 0x42f320
 
 // ---------------------------------------------------------------------------
-// Static initialisers 0x429d10-0x42d290, in the original's order
+// Static initialisers 0x429c70-0x42d39f, in the original's order
 
-// 0x429d10  the designer's working copy (atexit 0x429d40 does nothing)
-static Weapon s_Design;                     // 0x49f9b8
+// 0x429c70  the designer's working copy (atexit 0x429ca0 does nothing)
+static Weapon s_Design;                     // 0x4a0080
 
 #define SSPR(x, y, w, h) new Sprite(&s_lpDDSStore, x, y, w, h)
 
-// 0x429d60-0x42a480  shared button images
-static Sprite* s_sprBuy25    = SSPR(0x30, 0x6c, 0x27, 0x1b);   // 0x49fa98
-static Sprite* s_sprSell25   = SSPR(0x30, 0x87, 0x27, 0x1b);   // 0x49f9ac
-static Sprite* s_sprBuy10    = SSPR(0x57, 0x6c, 0x27, 0x1b);   // 0x49fa9c
-static Sprite* s_sprSell10   = SSPR(0x57, 0x87, 0x27, 0x1b);   // 0x49f9a8
-static Sprite* s_sprBuy5     = SSPR(0x7e, 0x6c, 0x27, 0x1b);   // 0x49f978
-static Sprite* s_sprSell5    = SSPR(0x7e, 0x87, 0x27, 0x1b);   // 0x49faa4
-static Sprite* s_sprBuy1     = SSPR(0xa5, 0x6c, 0x27, 0x1b);   // 0x49f974
-static Sprite* s_sprSell1    = SSPR(0xa5, 0x87, 0x27, 0x1b);   // 0x49faa0
-static Sprite* s_sprAll      = SSPR(0xcc, 0x6c, 0x41, 0x1b);   // 0x49fab4
-static Sprite* s_sprAvail    = SSPR(0xcc, 0x87, 0x41, 0x1b);   // 0x49fb1c
-static Sprite* s_sprHide     = SSPR(0x30, 0xa2, 0x41, 0x1b);   // 0x49f97c
-static Sprite* s_sprUnhide   = SSPR(0x71, 0xa2, 0x41, 0x1b);   // 0x49f9b0
-static Sprite* s_sprUp       = SSPR(0xa5, 0, 0xe, 0xd);        // 0x49f96c
-static Sprite* s_sprDown     = SSPR(0xa5, 0xd, 0xe, 0xd);      // 0x49f9a4
+// 0x429cb0, 0x429d40  NEW in 2.04: the bank's Deposit and Withdraw buttons
+static Sprite* s_sprDeposit  = SSPR(0x30, 0xde, 0x41, 0x1b);   // 0x4a006c
+static Sprite* s_sprWithdraw = SSPR(0x71, 0xde, 0x41, 0x1b);   // 0x4a0044
 
-// 0x42a510  the moving pictures
-static Mover* s_pGarage   = new Mover(new Sprite(&s_lpDDSGarage, 0, 0, 0x2d0, 0x21c), -40, -30, 200);  // 0x49fb38
-static Mover* s_pClip     = new Mover(new Sprite(&s_lpDDSBoard, 0, 0, 0x18, 0x1ac), 0x41, 0x1e0, 500);   // 0x49fb3c
-static Mover* s_pBoard    = new Mover(new Sprite(&s_lpDDSBoard, 0, 0, 0x1fe, 0x38), 0x41, 0x1e0, 500);   // 0x49fb40
-static Mover* s_pDesk     = new Mover(new Sprite(&s_lpDDSBoard, 0x18, 0x170, 0x23f, 0x70), 0, 0x1ec, 500); // 0x49fb44
-static Mover* s_pLamp     = new Mover(new Sprite(&s_lpDDSBoard, 0x1b8, 0x38, 200, 0xbe), 500, 0x1e0, 100); // 0x49fb48
-static Mover* s_pBunkerPic[6] = {           // 0x49fb4c
+// 0x429de0-0x42a500  shared button images
+static Sprite* s_sprBuy25    = SSPR(0x30, 0x6c, 0x27, 0x1b);   // 0x4a0160
+static Sprite* s_sprSell25   = SSPR(0x30, 0x87, 0x27, 0x1b);   // 0x4a0070
+static Sprite* s_sprBuy10    = SSPR(0x57, 0x6c, 0x27, 0x1b);   // 0x4a0164
+static Sprite* s_sprSell10   = SSPR(0x57, 0x87, 0x27, 0x1b);   // 0x4a0068
+static Sprite* s_sprBuy5     = SSPR(0x7e, 0x6c, 0x27, 0x1b);   // 0x4a0030
+static Sprite* s_sprSell5    = SSPR(0x7e, 0x87, 0x27, 0x1b);   // 0x4a016c
+static Sprite* s_sprBuy1     = SSPR(0xa5, 0x6c, 0x27, 0x1b);   // 0x4a002c
+static Sprite* s_sprSell1    = SSPR(0xa5, 0x87, 0x27, 0x1b);   // 0x4a0168
+static Sprite* s_sprAll      = SSPR(0xcc, 0x6c, 0x41, 0x1b);   // 0x4a017c
+static Sprite* s_sprAvail    = SSPR(0xcc, 0x87, 0x41, 0x1b);   // 0x4a01e4
+static Sprite* s_sprHide     = SSPR(0x30, 0xa2, 0x41, 0x1b);   // 0x4a0034
+static Sprite* s_sprUnhide   = SSPR(0x71, 0xa2, 0x41, 0x1b);   // 0x4a0074
+static Sprite* s_sprUp       = SSPR(0xa5, 0, 0xe, 0xd);        // 0x4a0024
+static Sprite* s_sprDown     = SSPR(0xa5, 0xd, 0xe, 0xd);      // 0x4a0064
+
+// 0x42a590  the moving pictures
+static Mover* s_pGarage   = new Mover(new Sprite(&s_lpDDSGarage, 0, 0, 0x2d0, 0x21c), -40, -30, 200);  // 0x4a0200
+static Mover* s_pClip     = new Mover(new Sprite(&s_lpDDSBoard, 0, 0, 0x18, 0x1ac), 0x41, 0x1e0, 500);   // 0x4a0204
+static Mover* s_pBoard    = new Mover(new Sprite(&s_lpDDSBoard, 0, 0, 0x1fe, 0x38), 0x41, 0x1e0, 500);   // 0x4a0208
+static Mover* s_pDesk     = new Mover(new Sprite(&s_lpDDSBoard, 0x18, 0x170, 0x23f, 0x70), 0, 0x1ec, 500); // 0x4a020c
+static Mover* s_pLamp     = new Mover(new Sprite(&s_lpDDSBoard, 0x1b8, 0x38, 200, 0xbe), 500, 0x1e0, 100); // 0x4a0210
+static Mover* s_pBunkerPic[6] = {           // 0x4a0214
     new Mover(new Sprite(&s_lpDDSShop, 0, 0, 0x6a, 0x4c), 0x37, 0x5e, 0),
     new Mover(new Sprite(&s_lpDDSShop, 0, 0x4c, 0x6a, 0x4c), 0x10e, 0x5e, 0),
     new Mover(new Sprite(&s_lpDDSShop, 0x6a, 0, 0x6a, 0x4c), 0x37, 0xbe, 0),
@@ -225,12 +233,12 @@ static Mover* s_pBunkerPic[6] = {           // 0x49fb4c
     new Mover(new Sprite(&s_lpDDSShop, 0x6a, 0x98, 0x6a, 0x4c), 0x10e, 0x11e, 0),
 };
 
-// 0x42aac0  the buttons
-static ImageButton* s_pQuitBtn    = new ImageButton(SSPR(0x30, 0x51, 0x3d, 0x1b), 0xdb, 0x26, QuitClick);       // 0x49fb68
-static ImageButton* s_pHelpBtn    = new ImageButton(SSPR(0x30, 0x36, 0x3d, 0x1b), 0x11d, 0x26, HelpClick);          // 0x49fb6c
-static ImageButton* s_pDoneBtn    = new ImageButton(SSPR(0x30, 0, 0x75, 0x1b), 0x13d, 7, DoneClick);            // 0x49fb70
-static ImageButton* s_pOptionsBtn = new ImageButton(SSPR(0x30, 0x1b, 0x55, 0x1b), 0x15d, 0x26, OptionsClick);   // 0x49fb74
-static ImageButton* s_pWeaponBtns[10] = {   // 0x49fb78
+// 0x42ab40  the buttons
+static ImageButton* s_pQuitBtn    = new ImageButton(SSPR(0x30, 0x51, 0x3d, 0x1b), 0xdb, 0x26, QuitClick);       // 0x4a0230
+static ImageButton* s_pHelpBtn    = new ImageButton(SSPR(0x30, 0x36, 0x3d, 0x1b), 0x11d, 0x26, HelpClick);          // 0x4a0234
+static ImageButton* s_pDoneBtn    = new ImageButton(SSPR(0x30, 0, 0x75, 0x1b), 0x13d, 7, DoneClick);            // 0x4a0238
+static ImageButton* s_pOptionsBtn = new ImageButton(SSPR(0x30, 0x1b, 0x55, 0x1b), 0x15d, 0x26, OptionsClick);   // 0x4a023c
+static ImageButton* s_pWeaponBtns[10] = {   // 0x4a0240
     new ImageButton(s_sprBuy25, 0x4b, 0x122, BuyWeapon25),
     new ImageButton(s_sprSell25, 0x4b, 0x145, SellWeapon25),
     new ImageButton(s_sprBuy5, 0x7d, 0x122, BuyWeapon5),
@@ -242,7 +250,7 @@ static ImageButton* s_pWeaponBtns[10] = {   // 0x49fb78
     new ImageButton(s_sprHide, 0x14a, 0xf2, HideWeapon),
     new ImageButton(s_sprUnhide, 0x18b, 0xf2, UnhideWeapons),
 };
-static ImageButton* s_pSupplyBtns[10] = {   // 0x49fba0
+static ImageButton* s_pSupplyBtns[10] = {   // 0x4a0268
     new ImageButton(s_sprBuy25, 0x4b, 0x122, BuySupply25),
     new ImageButton(s_sprSell25, 0x4b, 0x145, SellSupply25),
     new ImageButton(s_sprBuy5, 0x7d, 0x122, BuySupply5),
@@ -254,14 +262,14 @@ static ImageButton* s_pSupplyBtns[10] = {   // 0x49fba0
     new ImageButton(s_sprHide, 0x14a, 0xf2, HideSupply),
     new ImageButton(s_sprUnhide, 0x18b, 0xf2, UnhideSupplies),
 };
-static ImageButton* s_pUpgradeBtns[5] = {   // 0x49fbc8
+static ImageButton* s_pUpgradeBtns[5] = {   // 0x4a0290
     new ImageButton(SSPR(0x6d, 0x51, 0x5f, 0x1b), 0x5a, 0x136, InstallUpgrade),
     new ImageButton(s_sprAll, 0x140, 0xd7, AllUpgrades),
     new ImageButton(s_sprAvail, 0x181, 0xd7, AvailUpgrades),
     new ImageButton(s_sprHide, 0x14a, 0xf2, HideUpgrade),
     new ImageButton(s_sprUnhide, 0x18b, 0xf2, UnhideUpgrades),
 };
-static ImageButton* s_pBunkerBtns[12] = {   // 0x49fbdc
+static ImageButton* s_pBunkerBtns[12] = {   // 0x4a02a4
     new ImageButton(s_sprBuy5, 0xa5, 0x67, BuyStat0),
     new ImageButton(s_sprBuy5, 0x17c, 0x67, BuyStat1),
     new ImageButton(s_sprBuy5, 0xa5, 199, BuyStat2),
@@ -275,32 +283,36 @@ static ImageButton* s_pBunkerBtns[12] = {   // 0x49fbdc
     new ImageButton(s_sprSell10, 0xa5, 0x145, SellStat4),
     new ImageButton(s_sprSell1, 0x17c, 0x145, SellStat5),
 };
-static ImageButton* s_pAutoBtns[6] = {      // 0x49fc0c
-    new ImageButton(s_sprBuy10, 0x3c, 100, BuyPrestigeClick),
-    new ImageButton(s_sprSell10, 0x104, 100, SellPrestigeClick),
-    new ImageButton(SSPR(0xcc, 0, 0x41, 0x1b), 0x46, 0xa5, AutoRandomClick),
-    new ImageButton(SSPR(0xcc, 0x1b, 0x41, 0x1b), 0x46, 0xcd, AutoConservativeClick),
-    new ImageButton(SSPR(0xcc, 0x36, 0x41, 0x1b), 0x46, 0xf5, AutoOffensiveClick),
-    new ImageButton(SSPR(0xcc, 0x51, 0x41, 0x1b), 0x46, 0x11d, AutoDefensiveClick),
+// 2.04 laid the page out again: prestige buttons further apart, the bank's two buttons under
+// them, and the four strategies staggered in two columns.
+static ImageButton* s_pAutoBtns[8] = {      // 0x4a02d4
+    new ImageButton(s_sprBuy10, 0x46, 100, BuyPrestigeClick),
+    new ImageButton(s_sprSell10, 0x1a8, 100, SellPrestigeClick),
+    new ImageButton(s_sprDeposit, 0x55, 0x9b, BankDepositClick),
+    new ImageButton(s_sprWithdraw, 0x181, 0x9b, BankWithdrawClick),
+    new ImageButton(SSPR(0xcc, 0, 0x41, 0x1b), 0x50, 0xde, AutoRandomClick),
+    new ImageButton(SSPR(0xcc, 0x1b, 0x41, 0x1b), 0x82, 0x101, AutoConservativeClick),
+    new ImageButton(SSPR(0xcc, 0x36, 0x41, 0x1b), 0x50, 0x124, AutoOffensiveClick),
+    new ImageButton(SSPR(0xcc, 0x51, 0x41, 0x1b), 0x82, 0x147, AutoDefensiveClick),
 };
 // the designer's arrows
-static ImageButton* s_pSpeedBtns[4] = {     // 0x49fc24
+static ImageButton* s_pSpeedBtns[4] = {     // 0x4a02f4
     new ImageButton(s_sprUp, 0xff, 0x93, SpeedUp10),
     new ImageButton(s_sprUp, 0x10e, 0x93, SpeedUp1),
     new ImageButton(s_sprDown, 0xff, 0xb1, SpeedDown10),
     new ImageButton(s_sprDown, 0x10e, 0xb1, SpeedDown1),
 };
-static ImageButton* s_pSizeBtns[4] = {      // 0x49fc34
+static ImageButton* s_pSizeBtns[4] = {      // 0x4a0304
     new ImageButton(s_sprUp, 0x14f, 0x93, SizeUp10),
     new ImageButton(s_sprUp, 0x15e, 0x93, SizeUp1),
     new ImageButton(s_sprDown, 0x14f, 0xb1, SizeDown10),
     new ImageButton(s_sprDown, 0x15e, 0xb1, SizeDown1),
 };
-static ImageButton* s_pCritBtns[2] = {      // 0x49fc44
+static ImageButton* s_pCritBtns[2] = {      // 0x4a0314
     new ImageButton(s_sprUp, 0x1a9, 0x93, CritUp),
     new ImageButton(s_sprDown, 0x1a9, 0xb1, CritDown),
 };
-static ImageButton* s_pPowerBtns[6] = {     // 0x49fc4c
+static ImageButton* s_pPowerBtns[6] = {     // 0x4a031c
     new ImageButton(s_sprUp, 0x118, 0xc5, PowerUp100),
     new ImageButton(s_sprUp, 0x127, 0xc5, PowerUp10),
     new ImageButton(s_sprUp, 0x136, 0xc5, PowerUp1),
@@ -308,7 +320,7 @@ static ImageButton* s_pPowerBtns[6] = {     // 0x49fc4c
     new ImageButton(s_sprDown, 0x127, 0xe3, PowerDown10),
     new ImageButton(s_sprDown, 0x136, 0xe3, PowerDown1),
 };
-static ImageButton* s_pEmpBtns[6] = {       // 0x49fc64
+static ImageButton* s_pEmpBtns[6] = {       // 0x4a0334
     new ImageButton(s_sprUp, 0x17c, 0xc5, EmpUp100),
     new ImageButton(s_sprUp, 0x18b, 0xc5, EmpUp10),
     new ImageButton(s_sprUp, 0x19a, 0xc5, EmpUp1),
@@ -316,19 +328,19 @@ static ImageButton* s_pEmpBtns[6] = {       // 0x49fc64
     new ImageButton(s_sprDown, 0x18b, 0xe3, EmpDown10),
     new ImageButton(s_sprDown, 0x19a, 0xe3, EmpDown1),
 };
-static ImageButton* s_pHorzBtns[2] = {      // 0x49fc7c
+static ImageButton* s_pHorzBtns[2] = {      // 0x4a034c
     new ImageButton(s_sprUp, 0x1b8, 0x98, HorzUp),
     new ImageButton(s_sprDown, 0x1b8, 0xa7, HorzDown),
 };
-static ImageButton* s_pVertBtns[2] = {      // 0x49fc84
+static ImageButton* s_pVertBtns[2] = {      // 0x4a0354
     new ImageButton(s_sprUp, 0x1b8, 0xc6, VertUp),
     new ImageButton(s_sprDown, 0x1b8, 0xd5, VertDown),
 };
-static ImageButton* s_pSaveBtn   = new ImageButton(SSPR(0x30, 0xcc, 0x34, 0x12), 0x136, 0x4a, SaveDesign);   // 0x49fc8c
-static ImageButton* s_pRevertBtn = new ImageButton(SSPR(100, 0xcc, 0x34, 0x12), 0x16d, 0x4a, RevertDesign);  // 0x49fc90
+static ImageButton* s_pSaveBtn   = new ImageButton(SSPR(0x30, 0xcc, 0x34, 0x12), 0x136, 0x4a, SaveDesign);   // 0x4a035c
+static ImageButton* s_pRevertBtn = new ImageButton(SSPR(100, 0xcc, 0x34, 0x12), 0x16d, 0x4a, RevertDesign);  // 0x4a0360
 
-// 0x42c150  the page tabs
-static Widget* s_pTabItems[7] = {           // 0x49fc98
+// 0x42c250  the page tabs
+static Widget* s_pTabItems[7] = {           // 0x4a0368
     new ImageButton(SSPR(0, 0, 0x30, 0x30), 3, 0x4a, NULL),
     new ImageButton(SSPR(0, 0x30, 0x30, 0x30), 3, 0x7a, NULL),
     new ImageButton(SSPR(0, 0x60, 0x30, 0x30), 3, 0xaa, NULL),
@@ -337,11 +349,11 @@ static Widget* s_pTabItems[7] = {           // 0x49fc98
     new ImageButton(SSPR(0, 0xf0, 0x30, 0x30), 3, 0x13a, NULL),
     NULL,
 };
-// 0x42c460
-static ImageList* s_pTabs = new ImageList(SSPR(0, 0, 0x30, 0x120), 3, 0x4a, s_pTabItems, TabSelect);    // 0x49f9b4
+// 0x42c560
+static ImageList* s_pTabs = new ImageList(SSPR(0, 0, 0x30, 0x120), 3, 0x4a, s_pTabItems, TabSelect);    // 0x4a0078
 
-// 0x42c520  the designer's weapon classes
-static Widget* s_pTypeItems[12] = {         // 0x49fcb8
+// 0x42c620  the designer's weapon classes
+static Widget* s_pTypeItems[12] = {         // 0x4a0388
     new ImageButton(SSPR(0, 0x120, 0x2d, 0x10), 0xbe, 0x6e, NULL),
     new ImageButton(SSPR(0x2d, 0x120, 0x2d, 0x10), 0xeb, 0x6e, NULL),
     new ImageButton(SSPR(0x5a, 0x120, 0x2d, 0x10), 0x118, 0x6e, NULL),
@@ -355,37 +367,37 @@ static Widget* s_pTypeItems[12] = {         // 0x49fcb8
     new ImageButton(SSPR(200, 0x130, 0x2d, 0x10), 0x186, 0x7e, NULL),
     NULL,
 };
-// 0x42cac0
-static ImageList* s_pTypeList = new ImageList(SSPR(0, 0x120, 0x10e, 0x20), 0xbe, 0x6e, s_pTypeItems, DesignTypeSelect); // 0x49f968
+// 0x42cbc0
+static ImageList* s_pTypeList = new ImageList(SSPR(0, 0x120, 0x10e, 0x20), 0xbe, 0x6e, s_pTypeItems, DesignTypeSelect); // 0x4a0020
 
-// 0x42cb90  where a warhead goes: fixed offset, random, at the launch point
-static Widget* s_pOffsetItems[4] = {        // 0x49fce8
+// 0x42cc90  where a warhead goes: fixed offset, random, at the launch point
+static Widget* s_pOffsetItems[4] = {        // 0x4a03b8
     new ImageButton(SSPR(0x30, 0xbd, 0x2d, 0xf), 0x122, 0xeb, NULL),
     new ImageButton(SSPR(0x5d, 0xbd, 0x2d, 0xf), 0x14f, 0xeb, NULL),
     new ImageButton(SSPR(0x8a, 0xbd, 0x2d, 0xf), 0x17c, 0xeb, NULL),
     NULL,
 };
-// 0x42cd50
-static ImageList* s_pOffsetList = new ImageList(SSPR(0x30, 0xbd, 0x87, 0xf), 0x122, 0xeb, s_pOffsetItems, OffsetKindSelect); // 0x49fb20
+// 0x42ce50
+static ImageList* s_pOffsetList = new ImageList(SSPR(0x30, 0xbd, 0x87, 0xf), 0x122, 0xeb, s_pOffsetItems, OffsetKindSelect); // 0x4a01e8
 
-// 0x42ce20-0x42d0f0  the lists
-static ScrollBox* s_pWeaponList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, WeaponText, WeaponSelect);   // 0x49f970
-static ScrollBox* s_pSupplyList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, SupplyText, SupplySelect);   // 0x49fae0
-static ScrollBox* s_pUpgradeList = new ScrollBox(0x37, 0x6e, 0xfa, 0xc0, UpgradeText, UpgradeSelect); // 0x49f984
-static ScrollBox* s_pDesignList  = new ScrollBox(0x37, 0x6b, 0x78, 0x80, DesignText, DesignSelect);   // 0x49faac
-static ScrollBox* s_pWarheadList = new ScrollBox(0xb9, 0xc3, 100, 0x30, WarheadText, WarheadSelect);  // 0x49faa8
-static ScrollBox* s_pSubList     = new ScrollBox(0x122, 0x96, 0x55, 0x48, SubText, SubSelect);        // 0x49fab0
+// 0x42cf20-0x42d1f0  the lists
+static ScrollBox* s_pWeaponList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, WeaponText, WeaponSelect);   // 0x4a0028
+static ScrollBox* s_pSupplyList  = new ScrollBox(0x37, 0x7d, 0xfa, 0xa0, SupplyText, SupplySelect);   // 0x4a01a8
+static ScrollBox* s_pUpgradeList = new ScrollBox(0x37, 0x6e, 0xfa, 0xc0, UpgradeText, UpgradeSelect); // 0x4a003c
+static ScrollBox* s_pDesignList  = new ScrollBox(0x37, 0x6b, 0x78, 0x80, DesignText, DesignSelect);   // 0x4a0174
+static ScrollBox* s_pWarheadList = new ScrollBox(0xb9, 0xc3, 100, 0x30, WarheadText, WarheadSelect);  // 0x4a0170
+static ScrollBox* s_pSubList     = new ScrollBox(0x122, 0x96, 0x55, 0x48, SubText, SubSelect);        // 0x4a0178
 
-// 0x42d180, 0x42d210  the design's name and description. 2.03: read-only Text (2.01: Labels
+// 0x42d280, 0x42d310  the design's name and description. 2.03: read-only Text (2.01: Labels
 // that SetText made editable), so a design's name and description can no longer be typed.
-static Text* s_pNameLabel = new Text(0x3c, 0xf9, 200, 0x12, NULL);      // 0x49f98c
-static Text* s_pDescLabel = new Text(0x3c, 0x10f, 200, 0x5a, NULL);     // 0x49fadc
+static Text* s_pNameLabel = new Text(0x3c, 0xf9, 200, 0x12, NULL);      // 0x4a0048
+static Text* s_pDescLabel = new Text(0x3c, 0x10f, 200, 0x5a, NULL);     // 0x4a01a4
 
-// 0x42d2a0  the ordering form
-static Panel* s_pPanel = new Panel(new Sprite(&s_lpDDSPanel, 0, 0, 0x1e5, 0x16d), 0x59, 0x23, PanelPoll); // 0x49f988
+// 0x42d3a0  the ordering form
+static Panel* s_pPanel = new Panel(new Sprite(&s_lpDDSPanel, 0, 0, 0x1e5, 0x16d), 0x59, 0x23, PanelPoll); // 0x4a0040
 
-// 0x42d370  the header, the tab column, the six pages and the designer's value boxes
-static Container* s_pPage[15];              // 0x49fcf8
+// 0x42d480  the header, the tab column, the six pages and the designer's value boxes
+static Container* s_pPage[15];              // 0x4a03c8
 enum { PG_HEADER, PG_TABS, PG_WEAPONS, PG_SUPPLIES, PG_DEVICES, PG_BUNKER, PG_DESIGNER, PG_AUTO,
        PG_SPEED, PG_SIZE, PG_CRIT, PG_POWER, PG_EMP, PG_HORZ, PG_VERT };
 static struct StorePagesInit {
@@ -411,10 +423,10 @@ static struct StorePagesInit {
 // ---------------------------------------------------------------------------
 // Opening and closing
 
-static void BuildStore(void);               // 0x42d760
-static void StartStoreAnim(void);           // 0x42dcd0
+static void BuildStore(void);               // 0x42d870
+static void StartStoreAnim(void);           // 0x42ddb0
 
-// 0x4278d0
+// 0x427910
 bool ShowStore(void)
 {
     SetScreenMode(SCREEN_STORE);
@@ -435,7 +447,7 @@ bool ShowStore(void)
     return true;
 }
 
-// 0x4279b0
+// 0x4279f0
 void CloseStore(void)
 {
     KillTimer(g_hWnd, 1);
@@ -461,7 +473,7 @@ void CloseStore(void)
     }
 }
 
-// 0x427a30  several humans at one computer: the next one shops. False when there is none.
+// 0x427a70  several humans at one computer: the next one shops. False when there is none.
 static bool NextHuman(void)
 {
     if (g_Round.type != 1)
@@ -489,7 +501,7 @@ static bool NextHuman(void)
     return true;
 }
 
-// 0x427b00  the tank's loadout becomes the store's, plus stock for its prestige.
+// 0x427b40  the tank's loadout becomes the store's, plus stock for its prestige.
 // QUIRK: a weapon or supply with no fame divides by zero while prestige is under 35 (25).
 void LoadTankLoadout(int tank)
 {
@@ -515,7 +527,7 @@ void LoadTankLoadout(int tank)
     }
 }
 
-// 0x427c00  "Done": warns about leaving with no weapons, no supplies or lots of cash
+// 0x427c40  "Done": warns about leaving with no weapons, no supplies or lots of cash
 static bool CheckLeaveStore(void)
 {
     Tank* t = GetTank(g_nLocalTank);
@@ -531,7 +543,7 @@ static bool CheckLeaveStore(void)
     return true;
 }
 
-// 0x427c80
+// 0x427cc0
 LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg) {
@@ -572,22 +584,16 @@ LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         s_pStore->Redraw(0);
         PresentScreen();
         return 0;
-    case WM_BD_BATTLE:
-        Trace("ready tank");
+    case WM_BD_BATTLE:                  // 2.04 dropped the traces 2.03 had between these steps
         ReadyTank(g_pStoreTank);
-        Trace("next human");
         if (NextHuman())
             return 0;
-        Trace("net send");
         if (g_bNetGame) {
             NetSendLoadout(g_nLocalTank);
             NetSendStatus(g_nLocalTank);
         }
-        Trace("close store");
         CloseStore();
-        Trace("show battle");
         ShowBattle();
-        Trace("done");
         return 1;
     }
     return DefWindowProcA(hWnd, msg, wParam, lParam);
@@ -596,7 +602,7 @@ LRESULT CALLBACK StoreWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 // ---------------------------------------------------------------------------
 // Drawing
 
-// 0x427e90  the garage follows the mouse a little; the lamp follows it up and down
+// 0x427e80  the garage follows the mouse a little; the lamp follows it up and down
 static bool StorePoll(Container*)
 {
     POINT pt;
@@ -616,7 +622,7 @@ static bool StorePoll(Container*)
     return true;
 }
 
-// 0x429830  a widget's rectangle: its sprite's if it has one, else its own
+// 0x4297a0  a widget's rectangle: its sprite's if it has one, else its own
 static WRect WidgetRect(Widget* w)
 {
     if (w->sprite != NULL)
@@ -625,7 +631,7 @@ static WRect WidgetRect(Widget* w)
     return r;
 }
 
-// 0x427f00  the form: dark green with a bevelled green frame and a triple line under the header
+// 0x427ef0  the form: dark green with a bevelled green frame and a triple line under the header
 static bool PanelPoll(Container*)
 {
     if (s_lpDDSPanel == NULL)
@@ -656,7 +662,8 @@ static bool PanelPoll(Container*)
     return true;
 }
 
-// 0x428080  name, cash, prestige, round, devices, storage; the countdown in a network game
+// 0x428070  name, cash, round, storage; bank, prestige, devices; the countdown in a network game.
+// 2.04 added the bank line and moved prestige and devices into a second column at x 0x6e.
 static bool HeaderPoll(Container*)
 {
     char buf[260];
@@ -668,14 +675,16 @@ static bool HeaderPoll(Container*)
     DrawShadowText(hdc, 0x1e, 5, buf, g_crGrey, 0);
     sprintf(buf, "Cash $%d", t->cash);
     DrawShadowText(hdc, 0xf, 0x14, buf, g_crGrey, 0);
-    sprintf(buf, "Prestige %d", t->prestige);
-    DrawShadowText(hdc, 100, 0x14, buf, g_crGrey, 0);
     sprintf(buf, "Round %d/%d", g_Round.round, g_nRounds);
     DrawShadowText(hdc, 0xf, 0x23, buf, g_crGrey, 0);
-    sprintf(buf, "Devices %d/%d", t->loadout->UpgradeCount(), t->loadout->cap[5]);
-    DrawShadowText(hdc, 100, 0x23, buf, g_crGrey, 0);
     sprintf(buf, "Storage %d/%d", t->loadout->ItemCount(), t->loadout->cap[4]);
     DrawShadowText(hdc, 0xf, 0x32, buf, g_crGrey, 0);
+    sprintf(buf, "Bank %d", t->bank);
+    DrawShadowText(hdc, 0x6e, 0x14, buf, g_crGrey, 0);
+    sprintf(buf, "Prestige %d", t->prestige);
+    DrawShadowText(hdc, 0x6e, 0x23, buf, g_crGrey, 0);
+    sprintf(buf, "Devices %d/%d", t->loadout->UpgradeCount(), t->loadout->cap[5]);
+    DrawShadowText(hdc, 0x6e, 0x32, buf, g_crGrey, 0);
     if (g_bNetGame) {
         // five minutes from when the store opened, then everyone goes to battle
         unsigned elapsed = (unsigned)((int)time(NULL) - g_tScreenChange);
@@ -683,7 +692,7 @@ static bool HeaderPoll(Container*)
         if (left < 1)
             PostMessageA(g_hWnd, WM_BD_BATTLE, 0, 0);
         sprintf(buf, "Countdown %d:%d%d", left / 60, (left / 10) % 6, left % 10);
-        DrawShadowText(hdc, 200, 5, buf, g_crGrey, 0);
+        DrawShadowText(hdc, 200, 0x14, buf, g_crGrey, 0);      // 2.04: y 0x14 (2.03: 5)
     }
     s_lpDDSPanel->ReleaseDC(hdc);
     return true;
@@ -699,7 +708,7 @@ static void PageTitle(HDC hdc, int x, int y, const char* s)
     DrawPlainText(hdc, x, y, s);
 }
 
-// 0x428300
+// 0x428320
 static bool WeaponsPoll(Container*)
 {
     char buf[256];
@@ -734,7 +743,7 @@ static bool WeaponsPoll(Container*)
     return true;
 }
 
-// 0x428590
+// 0x4285b0
 // QUIRK: the column heading says "Weapon" here too.
 static bool SuppliesPoll(Container*)
 {
@@ -764,7 +773,7 @@ static bool SuppliesPoll(Container*)
     return false;
 }
 
-// 0x428790
+// 0x4287b0
 static bool DevicesPoll(Container*)
 {
     char buf[256];
@@ -788,7 +797,9 @@ static bool DevicesPoll(Container*)
     return false;
 }
 
-// 0x428910  the six stats with the price of a step up and the refund of a step down
+// 0x428930  the six stats with the price of a step up and the refund of a step down. 2.04
+// dropped 2.03's shareware page ("<<<Not Available for Shareware>>>" in an unregistered network
+// game): the improvements are always for sale.
 // QUIRK: allocates 16 bytes on every poll and never uses or frees them (kept in BD_ORIGINAL).
 static bool BunkerPoll(Container*)
 {
@@ -799,13 +810,6 @@ static bool BunkerPoll(Container*)
 #endif
     HDC hdc;
     s_lpDDSPanel->GetDC(&hdc);
-    if (g_bNetGame && !g_bNetRegistered) {
-        PageTitle(hdc, 0xdc, 0x4e, "Bunker Improvements");
-        SelectObject(hdc, g_hfTimes18);
-        DrawPlainText(hdc, 0xdc, 0x6e, "<<<Not Available for Shareware>>>");
-        s_lpDDSPanel->ReleaseDC(hdc);
-        return false;
-    }
     SelectObject(hdc, g_hfTimes24);
     for (int i = 0; i < NUM_STATS; i++) {
         int y = (i / 2) * 0x60 + 0x4a;
@@ -829,7 +833,7 @@ static bool BunkerPoll(Container*)
     return false;
 }
 
-// 0x428ba0  the designer: class help, cost, and for the multi-warhead classes the offset map
+// 0x428b10  the designer: class help, cost, and for the multi-warhead classes the offset map
 static bool DesignerPoll(Container*)
 {
     char rnd[88];
@@ -927,7 +931,7 @@ static void Sign(HDC hdc, int x, int y, int n)
     DrawPlainText(hdc, x, y, buf);
 }
 
-// 0x428fc0  accuracy, -99..99
+// 0x428f30  accuracy, -99..99
 static bool DesignSpeedPoll(Container* c)
 {
     int n = s_Design.speed;
@@ -945,7 +949,7 @@ static bool DesignSpeedPoll(Container* c)
     return true;
 }
 
-// 0x429140  size (radius), 0..99
+// 0x4290b0  size (radius), 0..99
 static bool DesignSizePoll(Container* c)
 {
     int n = s_Design.Radius();
@@ -960,7 +964,7 @@ static bool DesignSizePoll(Container* c)
     return true;
 }
 
-// 0x429290  critical-hit chance, 0..10
+// 0x429200  critical-hit chance, 0..10
 // QUIRK: the text alignment is left at TA_RIGHT, so the number ends at x+0x32.
 static bool DesignCritPoll(Container* c)
 {
@@ -974,7 +978,7 @@ static bool DesignCritPoll(Container* c)
     return true;
 }
 
-// 0x429380  power (damage), 0..999
+// 0x4292f0  power (damage), 0..999
 static bool DesignPowerPoll(Container* c)
 {
     int n = s_Design.Damage();
@@ -990,7 +994,7 @@ static bool DesignPowerPoll(Container* c)
     return true;
 }
 
-// 0x429510  EMP, 0..999
+// 0x429480  EMP, 0..999
 static bool DesignEmpPoll(Container* c)
 {
     int n = s_Design.Emp();
@@ -1006,7 +1010,7 @@ static bool DesignEmpPoll(Container* c)
     return true;
 }
 
-// 0x4296a0, 0x429880  the selected warhead's offset
+// 0x429610, 0x4297f0  the selected warhead's offset
 static void DrawOffset(Container* c, const char* caption, int n)
 {
     HDC hdc;
@@ -1034,7 +1038,8 @@ static bool DesignVertPoll(Container* c)
     return true;
 }
 
-// 0x429a10  prestige and the auto-shop strategies
+// 0x429980  prestige, the bank and the auto-shop strategies. 2.04: three headings instead of
+// one, the bank's text, a new layout, and no green triple line.
 // QUIRK: allocates its text rectangle on every poll and never frees it (kept in BD_ORIGINAL).
 static bool AutoShopPoll(Container*)
 {
@@ -1049,34 +1054,30 @@ static bool AutoShopPoll(Container*)
     HDC hdc;
     s_lpDDSPanel->GetDC(&hdc);
     SelectObject(hdc, g_hfTimes24);
-    DrawShadowText(hdc, 0x10a, 0x4a, "Raise/Lower Prestige", g_crGrey, 6);
+    DrawShadowText(hdc, 0x10a, 0x4b, "Raise/Lower Prestige", g_crGrey, 6);
+    DrawShadowText(hdc, 0x10a, 0x87, "Militech Banking Service", g_crGrey, 6);
+    DrawShadowText(hdc, 0x10a, 0xc3, "Automated Purchase Systems", g_crGrey, 6);
     SelectObject(hdc, g_hfArial15);
     SetTextAlign(hdc, TA_CENTER);
     SetTextColor(hdc, g_crGrey);
     SetBkMode(hdc, TRANSPARENT);
     sprintf(buf, "$%d", g_pStoreTank->PrestigeCost());
-    DrawPlainText(hdc, 0x50, 0x82, buf);
+    DrawPlainText(hdc, 0x5a, 0x53, buf);
     sprintf(buf, "$%d", g_pStoreTank->PrestigeRefund());
-    DrawPlainText(hdc, 0x118, 0x82, buf);
+    DrawPlainText(hdc, 0x1bc, 0x53, buf);
     SetTextAlign(hdc, TA_LEFT);
-    static const int box[6][4] = {      // x, y, w, h
-        { 0x6e, 100, 200, 0x32 }, { 0x136, 100, 200, 0x32 }, { 0x8c, 0xa5, 300, 0x28 },
-        { 0x8c, 0xcd, 300, 0x28 }, { 0x8c, 0xf5, 300, 0x28 }, { 0x8c, 0x11d, 300, 0x28 },
+    static const int box[7][5] = {      // x, y, w, h, format
+        { 0x76, 0x62, 200, 0x32, 0 }, { 0xd8, 0x62, 200, 0x32, 2 }, { 0x88, 0x9d, 0x104, 0x32, 1 },
+        { 0x9b, 0xdc, 0x118, 0x28, 0 }, { 0xcd, 0xff, 0x118, 0x28, 0 },
+        { 0x9b, 0x122, 0x118, 0x28, 0 }, { 0xcd, 0x145, 0x118, 0x28, 0 },
     };
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
         rc->left = box[i][0];
         rc->top = box[i][1];
         rc->right = box[i][2];
         rc->bottom = box[i][3];
-        DrawShadowTextRect(hdc, s_pszShopHelp[i], rc, g_crGrey, 0);
+        DrawShadowTextRect(hdc, s_pszShopHelp[i], rc, g_crGrey, box[i][4]);
     }
-    SelectObject(hdc, g_hpenGreen1);
-    MoveToEx(hdc, 0x33, 0x96, NULL);
-    LineTo(hdc, 0x1e5, 0x96);
-    MoveToEx(hdc, 0x33, 0x98, NULL);
-    LineTo(hdc, 0x1e5, 0x98);
-    MoveToEx(hdc, 0x33, 0x9a, NULL);
-    LineTo(hdc, 0x1e5, 0x9a);
     s_lpDDSPanel->ReleaseDC(hdc);
     return false;
 }
@@ -1084,9 +1085,9 @@ static bool AutoShopPoll(Container*)
 // ---------------------------------------------------------------------------
 // Building the screen
 
-static void ResetHidden(void);              // 0x42dcb0
+static void ResetHidden(void);              // 0x42dd90
 
-// 0x42d760
+// 0x42d870
 static void BuildStore(void)
 {
     if (s_pStore == NULL)
@@ -1126,12 +1127,11 @@ static void BuildStore(void)
     for (int i = 0; i < 5; i++)
         s_pPage[PG_DEVICES]->AddChild(s_pUpgradeBtns[i]);
     s_pPage[PG_DEVICES]->AddChild(s_pUpgradeList);
-    if (!g_bNetGame || g_bNetRegistered) {
-        for (int i = 0; i < 6; i++)
-            s_pPage[PG_BUNKER]->AddChild(s_pBunkerPic[i]);
-        for (int i = 0; i < 12; i++)
-            s_pPage[PG_BUNKER]->AddChild(s_pBunkerBtns[i]);
-    }
+    // 2.04: always (2.03 left the bunker page empty in an unregistered network game)
+    for (int i = 0; i < 6; i++)
+        s_pPage[PG_BUNKER]->AddChild(s_pBunkerPic[i]);
+    for (int i = 0; i < 12; i++)
+        s_pPage[PG_BUNKER]->AddChild(s_pBunkerBtns[i]);
 
     if (g_Round.type == 0) {
         p = s_pPage[PG_DESIGNER];
@@ -1173,11 +1173,11 @@ static void BuildStore(void)
         s_pPage[PG_DESIGNER]->Clear();
     }
 
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 8; i++)
         s_pPage[PG_AUTO]->AddChild(s_pAutoBtns[i]);
 }
 
-// 0x42dcb0
+// 0x42dd90
 static void ResetHidden(void)
 {
     UnhideWeapons(NULL);
@@ -1187,13 +1187,13 @@ static void ResetHidden(void)
 
 // The board animation: drops in, then the form fades in; on leaving the form fades out, the
 // board goes down and away, then s_nCloseMsg is posted.
-static void BoardDown(void);                // 0x42dd50
-static void ShowForm(void);                 // 0x42dd80
-static void BoardUp(Container*);            // 0x42dd90
-static void BoardAway(void);                // 0x42ddd0
-static void BoardGone(void);                // 0x42de10
+static void BoardDown(void);                // 0x42de30
+static void ShowForm(void);                 // 0x42de60
+static void BoardUp(Container*);            // 0x42de70
+static void BoardAway(void);                // 0x42deb0
+static void BoardGone(void);                // 0x42def0
 
-// 0x42dcd0
+// 0x42ddb0
 static void StartStoreAnim(void)
 {
     s_pClip->MoveTo(0x41, -0xf);
@@ -1203,27 +1203,27 @@ static void StartStoreAnim(void)
     s_pPanel->state = 0;
 }
 
-// 0x42dd30
+// 0x42de10
 static void LeaveStore(UINT msg)
 {
     s_nCloseMsg = msg;
     s_pPanel->StartShowHide(BoardUp);
 }
 
-// 0x42dd50
+// 0x42de30
 static void BoardDown(void)
 {
     s_pClip->MoveTo(0x41, 0xb);
     s_pBoard->MoveTo(0x41, 0xb, ShowForm);
 }
 
-// 0x42dd80
+// 0x42de60
 static void ShowForm(void)
 {
     s_pPanel->StartShowHide(NULL);
 }
 
-// 0x42dd90
+// 0x42de70
 static void BoardUp(Container*)
 {
     s_pClip->MoveTo(0x41, 0x15e);
@@ -1231,7 +1231,7 @@ static void BoardUp(Container*)
     s_pLamp->MoveTo(500, 0x1e0);
 }
 
-// 0x42ddd0
+// 0x42deb0
 static void BoardAway(void)
 {
     s_pClip->MoveTo(0x41, 0x1e0);
@@ -1239,7 +1239,7 @@ static void BoardAway(void)
     s_pDesk->MoveTo(0, 0x1ec);
 }
 
-// 0x42de10
+// 0x42def0
 static void BoardGone(void)
 {
     PostMessageA(g_hWnd, s_nCloseMsg, 0, 0);
@@ -1248,7 +1248,7 @@ static void BoardGone(void)
 // ---------------------------------------------------------------------------
 // The lists. TextFn(-1) gives the number of lines; SelectFn(-1) the selected line.
 
-// 0x42de30
+// 0x42df10
 int TabSelect(int i)
 {
     if (i >= 0) {
@@ -1260,7 +1260,7 @@ int TabSelect(int i)
     return s_nPage;
 }
 
-// 0x42de80  not listed (unless "All"): none held and none for sale, or hidden by the player
+// 0x42df60  not listed (unless "All"): none held and none for sale, or hidden by the player
 static bool WeaponHidden(int i)
 {
     if (g_pStoreTank->loadout->weapons[i] == 0 && g_Loadout.weapons[i] == 0)
@@ -1268,7 +1268,7 @@ static bool WeaponHidden(int i)
     return g_bHideWeapon[i];
 }
 
-// 0x42deb0
+// 0x42df90
 static int WeaponText(int i, char* buf)
 {
     if (i < 0 || buf == NULL) {
@@ -1291,7 +1291,7 @@ static int WeaponText(int i, char* buf)
     return i;
 }
 
-// 0x42dfd0
+// 0x42e0b0
 int WeaponSelect(int i)
 {
     if (g_bAllWeapons) {
@@ -1318,7 +1318,7 @@ int WeaponSelect(int i)
     return n;
 }
 
-// 0x42e0e0
+// 0x42e1c0
 static bool SupplyHidden(int i)
 {
     if (g_pStoreTank->loadout->supplies[i] == 0 && g_Loadout.supplies[i] == 0)
@@ -1326,7 +1326,7 @@ static bool SupplyHidden(int i)
     return g_bHideSupply[i];
 }
 
-// 0x42e110
+// 0x42e1f0
 static int SupplyText(int i, char* buf)
 {
     if (i < 0 || buf == NULL) {
@@ -1349,7 +1349,7 @@ static int SupplyText(int i, char* buf)
     return i;
 }
 
-// 0x42e1f0
+// 0x42e2d0
 int SupplySelect(int i)
 {
     if (g_bAllSupplies) {
@@ -1376,7 +1376,7 @@ int SupplySelect(int i)
     return n;
 }
 
-// 0x42e290  not listed (unless "All"): not enough prestige, or hidden by the player
+// 0x42e370  not listed (unless "All"): not enough prestige, or hidden by the player
 static bool UpgradeHidden(int i)
 {
     if (g_pStoreTank->prestige < g_pUpgrade[i]->prestige)
@@ -1384,7 +1384,7 @@ static bool UpgradeHidden(int i)
     return g_bHideUpgrade[i];
 }
 
-// 0x42e2c0  "Yes"/" No" (owned), the name, "*" if hidden in the "All" list
+// 0x42e3a0  "Yes"/" No" (owned), the name, "*" if hidden in the "All" list
 static int UpgradeText(int i, char* buf)
 {
     if (i < 0 || buf == NULL) {
@@ -1421,7 +1421,7 @@ static int UpgradeText(int i, char* buf)
     return i;
 }
 
-// 0x42e420
+// 0x42e500
 int UpgradeSelect(int i)
 {
     if (g_bAllUpgrades) {
@@ -1451,72 +1451,72 @@ int UpgradeSelect(int i)
 // ---------------------------------------------------------------------------
 // The buttons
 
-// 0x42e4c0
+// 0x42e5a0
 static void QuitClick(Button*)
 {
-    if (AskYesNo("Are you SURE you want to Quit?"))
+    if (ConfirmQuit())                  // 2.04: the shared Quit question (dialogs.cpp)
         LeaveStore(WM_BD_QUITGAME);
 }
 
-// 0x42e4e0  the Help buttons of the entry screen, the store and the battle (new in 2.03; 2.01's
+// 0x43c450  the Help buttons of the entry screen, the store and the battle (new in 2.03; 2.01's
 // called the empty F1Pressed): the help dialog
 void HelpClick(Button*)
 {
     ShowHelpDialog();
 }
 
-// 0x42e4f0
+// 0x42e5c0
 static void DoneClick(Button*)
 {
     if (CheckLeaveStore())
         LeaveStore(WM_BD_BATTLE);
 }
 
-static void BuyWeapon25(Button*)  { g_pStoreTank->BuyWeapon(s_nWeapon, 25); }      // 0x42e520
-static void SellWeapon25(Button*) { g_pStoreTank->SellWeapon(s_nWeapon, 25); }     // 0x42e540
-static void BuyWeapon5(Button*)   { g_pStoreTank->BuyWeapon(s_nWeapon, 5); }       // 0x42e560
-static void SellWeapon5(Button*)  { g_pStoreTank->SellWeapon(s_nWeapon, 5); }      // 0x42e580
-static void BuyWeapon1(Button*)   { g_pStoreTank->BuyWeapon(s_nWeapon, 1); }       // 0x42e5a0
-static void SellWeapon1(Button*)  { g_pStoreTank->SellWeapon(s_nWeapon, 1); }      // 0x42e5c0
-static void AllWeapons(Button*)   { g_bAllWeapons = true;  s_nWeapon = -1; }       // 0x42e5e0
-static void AvailWeapons(Button*) { g_bAllWeapons = false; s_nWeapon = -1; }       // 0x42e600
+static void BuyWeapon25(Button*)  { g_pStoreTank->BuyWeapon(s_nWeapon, 25); }      // 0x42e5f0
+static void SellWeapon25(Button*) { g_pStoreTank->SellWeapon(s_nWeapon, 25); }     // 0x42e610
+static void BuyWeapon5(Button*)   { g_pStoreTank->BuyWeapon(s_nWeapon, 5); }       // 0x42e630
+static void SellWeapon5(Button*)  { g_pStoreTank->SellWeapon(s_nWeapon, 5); }      // 0x42e650
+static void BuyWeapon1(Button*)   { g_pStoreTank->BuyWeapon(s_nWeapon, 1); }       // 0x42e670
+static void SellWeapon1(Button*)  { g_pStoreTank->SellWeapon(s_nWeapon, 1); }      // 0x42e690
+static void AllWeapons(Button*)   { g_bAllWeapons = true;  s_nWeapon = -1; }       // 0x42e6b0
+static void AvailWeapons(Button*) { g_bAllWeapons = false; s_nWeapon = -1; }       // 0x42e6d0
 
-// 0x42e620
+// 0x42e6f0
 static void HideWeapon(Button*)
 {
     if (s_nWeapon >= 0)
         g_bHideWeapon[s_nWeapon] = !g_bHideWeapon[s_nWeapon];
 }
 
-// 0x42e640
+// 0x42e710
 static void UnhideWeapons(Button*)
 {
     memset(g_bHideWeapon, 0, sizeof g_bHideWeapon);
 }
 
-static void BuySupply25(Button*)  { g_pStoreTank->BuySupply(s_nSupply, 25); }      // 0x42e660
-static void SellSupply25(Button*) { g_pStoreTank->SellSupply(s_nSupply, 25); }     // 0x42e680
-static void BuySupply5(Button*)   { g_pStoreTank->BuySupply(s_nSupply, 5); }       // 0x42e6a0
-static void SellSupply5(Button*)  { g_pStoreTank->SellSupply(s_nSupply, 5); }      // 0x42e6c0
-static void BuySupply1(Button*)   { g_pStoreTank->BuySupply(s_nSupply, 1); }       // 0x42e6e0
-static void SellSupply1(Button*)  { g_pStoreTank->SellSupply(s_nSupply, 1); }      // 0x42e700
-static void AllSupplies(Button*)  { g_bAllSupplies = true;  s_nSupply = -1; }      // 0x42e720
-static void AvailSupplies(Button*){ g_bAllSupplies = false; s_nSupply = -1; }      // 0x42e740
+static void BuySupply25(Button*)  { g_pStoreTank->BuySupply(s_nSupply, 25); }      // 0x42e730
+static void SellSupply25(Button*) { g_pStoreTank->SellSupply(s_nSupply, 25); }     // 0x42e750
+static void BuySupply5(Button*)   { g_pStoreTank->BuySupply(s_nSupply, 5); }       // 0x42e770
+static void SellSupply5(Button*)  { g_pStoreTank->SellSupply(s_nSupply, 5); }      // 0x42e790
+static void BuySupply1(Button*)   { g_pStoreTank->BuySupply(s_nSupply, 1); }       // 0x42e7b0
+static void SellSupply1(Button*)  { g_pStoreTank->SellSupply(s_nSupply, 1); }      // 0x42e7d0
+static void AllSupplies(Button*)  { g_bAllSupplies = true;  s_nSupply = -1; }      // 0x42e7f0
+static void AvailSupplies(Button*){ g_bAllSupplies = false; s_nSupply = -1; }      // 0x42e810
 
-// 0x42e760
+// 0x42e830
 static void HideSupply(Button*)
 {
     if (s_nSupply >= 0)
         g_bHideSupply[s_nSupply] = !g_bHideSupply[s_nSupply];
 }
 
-// 0x42e780
+// 0x42e850
 static void UnhideSupplies(Button*)
 {
     memset(g_bHideSupply, 0, sizeof g_bHideSupply);
 }
 
-// 0x42e7a0  install the selected device, or remove it if it is installed
+// 0x42e870  install the selected device, or remove it if it is installed
 static void InstallUpgrade(Button*)
 {
     if (!g_pStoreTank->loadout->upgrades[s_nUpgrade])
@@ -1525,45 +1525,47 @@ static void InstallUpgrade(Button*)
         g_pStoreTank->SellUpgrade(s_nUpgrade);
 }
 
-static void AllUpgrades(Button*)  { g_bAllUpgrades = true;  s_nUpgrade = -1; }     // 0x42e7d0
-static void AvailUpgrades(Button*){ g_bAllUpgrades = false; s_nUpgrade = -1; }     // 0x42e7f0
+static void AllUpgrades(Button*)  { g_bAllUpgrades = true;  s_nUpgrade = -1; }     // 0x42e8a0
+static void AvailUpgrades(Button*){ g_bAllUpgrades = false; s_nUpgrade = -1; }     // 0x42e8c0
 
-// 0x42e810
+// 0x42e8e0
 static void HideUpgrade(Button*)
 {
     if (s_nUpgrade >= 0)
         g_bHideUpgrade[s_nUpgrade] = !g_bHideUpgrade[s_nUpgrade];
 }
 
-// 0x42e830
+// 0x42e900
 static void UnhideUpgrades(Button*)
 {
     memset(g_bHideUpgrade, 0, sizeof g_bHideUpgrade);
 }
 
-static void BuyStat0(Button*)  { g_pStoreTank->BuyStat(0); }       // 0x42e850
-static void BuyStat1(Button*)  { g_pStoreTank->BuyStat(1); }       // 0x42e860
-static void BuyStat2(Button*)  { g_pStoreTank->BuyStat(2); }       // 0x42e870
-static void BuyStat3(Button*)  { g_pStoreTank->BuyStat(3); }       // 0x42e880
-static void BuyStat4(Button*)  { g_pStoreTank->BuyStat(4); }       // 0x42e890
-static void BuyStat5(Button*)  { g_pStoreTank->BuyStat(5); }       // 0x42e8a0
-static void SellStat0(Button*) { g_pStoreTank->SellStat(0); }      // 0x42e8b0
-static void SellStat1(Button*) { g_pStoreTank->SellStat(1); }      // 0x42e8c0
-static void SellStat2(Button*) { g_pStoreTank->SellStat(2); }      // 0x42e8d0
-static void SellStat3(Button*) { g_pStoreTank->SellStat(3); }      // 0x42e8e0
-static void SellStat4(Button*) { g_pStoreTank->SellStat(4); }      // 0x42e8f0
-static void SellStat5(Button*) { g_pStoreTank->SellStat(5); }      // 0x42e900
-static void BuyPrestigeClick(Button*)      { g_pStoreTank->BuyPrestige(); }        // 0x42e910
-static void SellPrestigeClick(Button*)     { g_pStoreTank->SellPrestige(); }       // 0x42e920
-static void AutoRandomClick(Button*)       { g_pStoreTank->AutoShopRandom(); }     // 0x42e930
-static void AutoConservativeClick(Button*) { g_pStoreTank->AutoShopConservative(); } // 0x42e940
-static void AutoOffensiveClick(Button*)    { g_pStoreTank->AutoShopOffensive(); }  // 0x42e950
-static void AutoDefensiveClick(Button*)    { g_pStoreTank->AutoShopDefensive(); }  // 0x42e960
+static void BuyStat0(Button*)  { g_pStoreTank->BuyStat(0); }       // 0x42e920
+static void BuyStat1(Button*)  { g_pStoreTank->BuyStat(1); }       // 0x42e930
+static void BuyStat2(Button*)  { g_pStoreTank->BuyStat(2); }       // 0x42e940
+static void BuyStat3(Button*)  { g_pStoreTank->BuyStat(3); }       // 0x42e950
+static void BuyStat4(Button*)  { g_pStoreTank->BuyStat(4); }       // 0x42e960
+static void BuyStat5(Button*)  { g_pStoreTank->BuyStat(5); }       // 0x42e970
+static void SellStat0(Button*) { g_pStoreTank->SellStat(0); }      // 0x42e980
+static void SellStat1(Button*) { g_pStoreTank->SellStat(1); }      // 0x42e990
+static void SellStat2(Button*) { g_pStoreTank->SellStat(2); }      // 0x42e9a0
+static void SellStat3(Button*) { g_pStoreTank->SellStat(3); }      // 0x42e9b0
+static void SellStat4(Button*) { g_pStoreTank->SellStat(4); }      // 0x42e9c0
+static void SellStat5(Button*) { g_pStoreTank->SellStat(5); }      // 0x42e9d0
+static void BuyPrestigeClick(Button*)      { g_pStoreTank->BuyPrestige(); }        // 0x42e9e0
+static void SellPrestigeClick(Button*)     { g_pStoreTank->SellPrestige(); }       // 0x42e9f0
+static void BankDepositClick(Button*)      { g_pStoreTank->BankDeposit(); }        // 0x42ea00  NEW in 2.04
+static void BankWithdrawClick(Button*)     { g_pStoreTank->BankWithdraw(); }       // 0x42ea10  NEW in 2.04
+static void AutoRandomClick(Button*)       { g_pStoreTank->AutoShopRandom(); }     // 0x42ea20
+static void AutoConservativeClick(Button*) { g_pStoreTank->AutoShopConservative(); } // 0x42ea30
+static void AutoOffensiveClick(Button*)    { g_pStoreTank->AutoShopOffensive(); }  // 0x42ea40
+static void AutoDefensiveClick(Button*)    { g_pStoreTank->AutoShopDefensive(); }  // 0x42ea50
 
 // ---------------------------------------------------------------------------
 // The designer
 
-// 0x42e970  the weapon class
+// 0x42ea60  the weapon class
 static int DesignTypeSelect(int i)
 {
     if (i < 0)
@@ -1574,7 +1576,7 @@ static int DesignTypeSelect(int i)
     return r;
 }
 
-// 0x42e9a0  which of the eight designer weapons is edited
+// 0x42ea90  which of the eight designer weapons is edited
 static int DesignSelect(int i)
 {
     if (i < 0)
@@ -1589,7 +1591,7 @@ static int DesignSelect(int i)
     return s_nDesign - FIRST_DESIGN;
 }
 
-// 0x42ea10
+// 0x42eb00
 static int DesignText(int i, char* buf)
 {
     if (i < 0 || buf == NULL)
@@ -1602,7 +1604,7 @@ static int DesignText(int i, char* buf)
     return -1;
 }
 
-// 0x42ea50  which warhead of a multi-warhead design is edited
+// 0x42eb40  which warhead of a multi-warhead design is edited
 static int WarheadSelect(int i)
 {
     if (i >= 0) {
@@ -1612,7 +1614,7 @@ static int WarheadSelect(int i)
     return s_nWarhead;
 }
 
-// 0x42ea80
+// 0x42eb70
 static int WarheadText(int i, char* buf)
 {
     if (i < 0 || buf == NULL)
@@ -1628,7 +1630,7 @@ static int WarheadText(int i, char* buf)
     return i;
 }
 
-// 0x42eaf0  the weapon a warhead carries; choosing it again empties the warhead.
+// 0x42ebe0  the weapon a warhead carries; choosing it again empties the warhead.
 // QUIRK: meant to stop a design carrying itself, it asks whether the design being edited
 // uses itself (s_Design.Uses(s_nDesign)), which is never so.
 static int SubSelect(int i)
@@ -1649,7 +1651,7 @@ static int SubSelect(int i)
     return cur < NUM_STOCK ? i : -1;
 }
 
-// 0x42eb80
+// 0x42ec70
 static int SubText(int i, char* buf)
 {
     if (i < 0 || buf == NULL)
@@ -1662,7 +1664,7 @@ static int SubText(int i, char* buf)
     return -1;
 }
 
-// 0x42ebc0  where the warhead goes: 0 at an offset, 1 random (dx 100), 2 at the launch point
+// 0x42ecb0  where the warhead goes: 0 at an offset, 1 random (dx 100), 2 at the launch point
 // (dx -100)
 static int OffsetKindSelect(int i)
 {
@@ -1681,7 +1683,7 @@ static int OffsetKindSelect(int i)
     return dx == -100 ? 2 : 0;
 }
 
-// 0x42ec50  shows the controls the design's class uses
+// 0x42ed40  shows the controls the design's class uses
 static void UpdateDesigner(void)
 {
     int type = s_Design.type;
@@ -1705,40 +1707,40 @@ static void UpdateDesigner(void)
     s_pPage[PG_VERT]->state = full;
 }
 
-static void SpeedUp10(Button*)   { if (s_Design.speed < 90)  s_Design.SetSpeed(s_Design.speed + 10); }  // 0x42ed70
-static void SpeedUp1(Button*)    { if (s_Design.speed < 99)  s_Design.SetSpeed(s_Design.speed + 1); }   // 0x42ed90
-static void SpeedDown10(Button*) { if (s_Design.speed > -90) s_Design.SetSpeed(s_Design.speed - 10); }  // 0x42edb0
-static void SpeedDown1(Button*)  { if (s_Design.speed > -99) s_Design.SetSpeed(s_Design.speed - 1); }   // 0x42edd0
+static void SpeedUp10(Button*)   { if (s_Design.speed < 90)  s_Design.SetSpeed(s_Design.speed + 10); }  // 0x42ee60
+static void SpeedUp1(Button*)    { if (s_Design.speed < 99)  s_Design.SetSpeed(s_Design.speed + 1); }   // 0x42ee80
+static void SpeedDown10(Button*) { if (s_Design.speed > -90) s_Design.SetSpeed(s_Design.speed - 10); }  // 0x42eea0
+static void SpeedDown1(Button*)  { if (s_Design.speed > -99) s_Design.SetSpeed(s_Design.speed - 1); }   // 0x42eec0
 
-static void SizeUp10(Button*)   { int n = s_Design.Radius(); if (n < 90) s_Design.SetRadius(n + 10); }  // 0x42edf0
-static void SizeUp1(Button*)    { int n = s_Design.Radius(); if (n < 99) s_Design.SetRadius(n + 1); }   // 0x42ee10
-static void SizeDown10(Button*) { int n = s_Design.Radius(); if (n > 9)  s_Design.SetRadius(n - 10); }  // 0x42ee30
-static void SizeDown1(Button*)  { int n = s_Design.Radius(); if (n > 0)  s_Design.SetRadius(n - 1); }   // 0x42ee50
+static void SizeUp10(Button*)   { int n = s_Design.Radius(); if (n < 90) s_Design.SetRadius(n + 10); }  // 0x42eee0
+static void SizeUp1(Button*)    { int n = s_Design.Radius(); if (n < 99) s_Design.SetRadius(n + 1); }   // 0x42ef00
+static void SizeDown10(Button*) { int n = s_Design.Radius(); if (n > 9)  s_Design.SetRadius(n - 10); }  // 0x42ef20
+static void SizeDown1(Button*)  { int n = s_Design.Radius(); if (n > 0)  s_Design.SetRadius(n - 1); }   // 0x42ef40
 
-static void CritUp(Button*)   { int n = s_Design.Crit(); if (n < 10) s_Design.SetCrit(n + 1); }         // 0x42ee70
-static void CritDown(Button*) { int n = s_Design.Crit(); if (n > 0)  s_Design.SetCrit(n - 1); }         // 0x42ee90
+static void CritUp(Button*)   { int n = s_Design.Crit(); if (n < 10) s_Design.SetCrit(n + 1); }         // 0x42ef60
+static void CritDown(Button*) { int n = s_Design.Crit(); if (n > 0)  s_Design.SetCrit(n - 1); }         // 0x42ef80
 
 // QUIRK: the ones "down" arrow of Power and EMP sets the value to 0 instead of taking 1 off.
-static void PowerUp100(Button*)   { int n = s_Design.Damage(); if (n < 900) s_Design.SetDamage(n + 100); } // 0x42eeb0
-static void PowerUp10(Button*)    { int n = s_Design.Damage(); if (n < 990) s_Design.SetDamage(n + 10); }  // 0x42eed0
-static void PowerUp1(Button*)     { int n = s_Design.Damage(); if (n < 999) s_Design.SetDamage(n + 1); }   // 0x42eef0
-static void PowerDown100(Button*) { int n = s_Design.Damage(); if (n >= 100) s_Design.SetDamage(n - 100); } // 0x42ef10
-static void PowerDown10(Button*)  { int n = s_Design.Damage(); if (n >= 10) s_Design.SetDamage(n - 10); }  // 0x42ef30
-static void PowerDown1(Button*)   { s_Design.Damage(); s_Design.SetDamage(0); }                           // 0x42ef50
+static void PowerUp100(Button*)   { int n = s_Design.Damage(); if (n < 900) s_Design.SetDamage(n + 100); } // 0x42efa0
+static void PowerUp10(Button*)    { int n = s_Design.Damage(); if (n < 990) s_Design.SetDamage(n + 10); }  // 0x42efc0
+static void PowerUp1(Button*)     { int n = s_Design.Damage(); if (n < 999) s_Design.SetDamage(n + 1); }   // 0x42efe0
+static void PowerDown100(Button*) { int n = s_Design.Damage(); if (n >= 100) s_Design.SetDamage(n - 100); } // 0x42f000
+static void PowerDown10(Button*)  { int n = s_Design.Damage(); if (n >= 10) s_Design.SetDamage(n - 10); }  // 0x42f020
+static void PowerDown1(Button*)   { s_Design.Damage(); s_Design.SetDamage(0); }                           // 0x42f040
 
-static void EmpUp100(Button*)   { int n = s_Design.Emp(); if (n < 900) s_Design.SetEmp(n + 100); }     // 0x42ef70
-static void EmpUp10(Button*)    { int n = s_Design.Emp(); if (n < 990) s_Design.SetEmp(n + 10); }      // 0x42ef90
-static void EmpUp1(Button*)     { int n = s_Design.Emp(); if (n < 999) s_Design.SetEmp(n + 1); }       // 0x42efb0
-static void EmpDown100(Button*) { int n = s_Design.Emp(); if (n >= 100) s_Design.SetEmp(n - 100); }    // 0x42efd0
-static void EmpDown10(Button*)  { int n = s_Design.Emp(); if (n >= 10) s_Design.SetEmp(n - 10); }      // 0x42eff0
-static void EmpDown1(Button*)   { s_Design.Emp(); s_Design.SetEmp(0); }                               // 0x42f010
+static void EmpUp100(Button*)   { int n = s_Design.Emp(); if (n < 900) s_Design.SetEmp(n + 100); }     // 0x42f060
+static void EmpUp10(Button*)    { int n = s_Design.Emp(); if (n < 990) s_Design.SetEmp(n + 10); }      // 0x42f080
+static void EmpUp1(Button*)     { int n = s_Design.Emp(); if (n < 999) s_Design.SetEmp(n + 1); }       // 0x42f0a0
+static void EmpDown100(Button*) { int n = s_Design.Emp(); if (n >= 100) s_Design.SetEmp(n - 100); }    // 0x42f0c0
+static void EmpDown10(Button*)  { int n = s_Design.Emp(); if (n >= 10) s_Design.SetEmp(n - 10); }      // 0x42f0e0
+static void EmpDown1(Button*)   { s_Design.Emp(); s_Design.SetEmp(0); }                               // 0x42f100
 
-static void HorzUp(Button*)   { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x + 5, y); } // 0x42f030
-static void HorzDown(Button*) { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x - 5, y); } // 0x42f070
-static void VertUp(Button*)   { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x, y + 5); } // 0x42f0b0
-static void VertDown(Button*) { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x, y - 5); } // 0x42f0f0
+static void HorzUp(Button*)   { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x + 5, y); } // 0x42f120
+static void HorzDown(Button*) { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x - 5, y); } // 0x42f160
+static void VertUp(Button*)   { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x, y + 5); } // 0x42f1a0
+static void VertDown(Button*) { int x = s_Design.Dx(s_nWarhead), y = s_Design.Dy(s_nWarhead); s_Design.SetOffset(s_nWarhead, x, y - 5); } // 0x42f1e0
 
-// 0x42f130  "Save": the design replaces its slot. Every held copy of it, and of any designer
+// 0x42f220  "Save": the design replaces its slot. Every held copy of it, and of any designer
 // weapon that carries it, is sold back and their stock emptied; then the designer weapons
 // are recalculated and the empty ones restocked for the tank's prestige.
 static void SaveDesign(Button*)
@@ -1765,7 +1767,7 @@ static void SaveDesign(Button*)
     }
 }
 
-// 0x42f230  "Revert": back to the saved design
+// 0x42f320  "Revert": back to the saved design
 static void RevertDesign(Button*)
 {
     memcpy(&s_Design, g_pWeapon[s_nDesign], sizeof(Weapon));

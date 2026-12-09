@@ -1,0 +1,233 @@
+0x401250	widget.cpp widget.h
+0x401450	widget.cpp widget.h
+0x4014d0	widget.cpp widget.h
+0x4015d0	widget.cpp widget.h
+0x4015e0	objects.cpp objects.h widget.cpp widget.h
+0x4015f0	widget.cpp widget.h
+0x401600	widget.cpp widget.h
+0x401610	widget.cpp widget.h
+0x401620	objects.cpp objects.h widget.cpp widget.h
+0x401630	widget.cpp widget.h
+0x401710	widget.cpp widget.h
+0x4017f0	widget.cpp widget.h
+0x4018a0	widget.cpp widget.h
+0x401b60	objects.cpp objects.h widget.cpp widget.h
+0x401b70	widget.cpp widget.h
+0x401b80	widget.cpp widget.h
+0x401c00	widget.cpp widget.h
+0x402290	widget.cpp widget.h
+0x402740	widget.cpp widget.h
+0x4027a0	widget.cpp
+0x4027b0	widget.cpp
+0x4027d0	widget.cpp
+0x4027e0	widget.cpp
+0x402800	widget.cpp widget.h
+0x402910	widget.cpp widget.h
+0x4029d0	widget.cpp widget.h
+0x402a80	widget.cpp widget.h
+0x402a90	widget.cpp widget.h
+0x402af0	widget.cpp widget.h
+0x402c40	widget.cpp widget.h
+0x402d00	widget.cpp widget.h
+0x402f00	widget.cpp widget.h
+0x403020	widget.cpp widget.h
+0x403070	widget.cpp widget.h
+0x403190	widget.cpp widget.h
+0x4032d0	widget.cpp widget.h
+0x403320	widget.cpp widget.h
+0x403330	widget.cpp widget.h
+0x4034c0	widget.cpp widget.h
+0x4034d0	widget.cpp widget.h
+0x4034e0	widget.cpp widget.h
+0x4035a0	widget.cpp widget.h
+0x403600	widget.cpp widget.h
+0x403bf0	widget.cpp widget.h
+0x403c40	widget.cpp widget.h
+0x403e70	widget.cpp widget.h
+0x403e80	widget.cpp widget.h
+0x4041a0	widget.cpp widget.h
+0x4047c0	widget.cpp widget.h
+0x404880	widget.cpp widget.h
+0x404b80	widget.cpp widget.h
+0x404c10	widget.cpp widget.h
+0x404dd0	widget.cpp widget.h
+0x404ea0	widget.cpp widget.h
+0x4054a0	widget.cpp widget.h
+0x405510	sound.h
+0x4078bf	shots.h
+0x40793f	shots.cpp
+0x407940	fire.cpp shots.h
+0x407950	fire.cpp
+0x40abe0	fire.cpp
+0x40aca0	fire.cpp
+0x40b2e0	effects.cpp
+0x40ba5f	ai.cpp ai.h
+0x40ba60	items.cpp items.h
+0x40bf80	items.cpp
+0x40d0d0	objects.h tank.cpp
+0x40dc60	objects.h tank.cpp
+0x40dd00	objects.h tank.cpp
+0x40dd70	objects.h tank.cpp
+0x40dde0	objects.h tank.cpp
+0x40de60	objects.h tank.cpp widget.h
+0x40de6f	tank.cpp
+0x40de70	items.h weapons.cpp
+0x40de80	weapons.cpp
+0x40de90	weapons.cpp
+0x40fecf	items.h weapons.cpp
+0x40fed0	objects.cpp objects.h round.cpp world.cpp
+0x40fee0	objects.cpp
+0x410480	objects.cpp objects.h tank.cpp
+0x410520	objects.cpp objects.h tank.cpp
+0x410530	objects.cpp objects.h
+0x410740	objects.cpp objects.h
+0x410870	objects.cpp objects.h
+0x410960	objects.cpp objects.h
+0x410a50	objects.cpp objects.h
+0x410ad0	objects.cpp objects.h widget.h
+0x410ae0	objects.cpp objects.h widget.h
+0x410af0	objects.cpp objects.h
+0x410b00	objects.cpp objects.h tank.cpp
+0x410b10	objects.cpp objects.h widget.h
+0x4145ef	effects.cpp render.cpp shots.h
+0x4145f0	render.cpp render.h
+0x416aaf	render.cpp shots.h
+0x416ab0	terrain.cpp
+0x416b90	terrain.cpp
+0x416c90	terrain.cpp
+0x416ef0	terrain.cpp
+0x4171c0	terrain.cpp
+0x417490	terrain.cpp
+0x417780	terrain.cpp
+0x417a30	terrain.cpp
+0x417d10	terrain.cpp
+0x418000	terrain.cpp
+0x41ac80	ddraw.cpp
+0x41bd50	palette.cpp
+0x41c0f0	palette.cpp
+0x41c9b0	blast.h dialogs.cpp
+0x41d4b0	dialogs.cpp
+0x41e180	dialogs.cpp
+0x41ee40	dialogs.cpp
+0x41f440	dialogs.cpp
+0x41f470	dialogs.cpp widget.h
+0x41f570	dialogs.cpp
+0x41f600	dialogs.cpp
+0x41f690	dialogs.cpp
+0x41f720	dialogs.cpp
+0x41f9a0	dialogs.cpp
+0x41fd80	text.cpp
+0x4200cf	blast.h text.cpp
+0x4200d0	battle.h blast.h entry.cpp
+0x4200f0	blast.h entry.cpp
+0x420160	blast.h entry.cpp
+0x420650	entry.cpp
+0x420900	entry.cpp
+0x420990	entry.cpp
+0x420a20	entry.cpp
+0x420ab0	entry.cpp
+0x421e60	entry.cpp
+0x422a70	entry.cpp
+0x42312f	entry.cpp
+0x424100	entry.cpp
+0x424110	entry.cpp
+0x4242f0	entry.cpp
+0x42694f	blast.h entry.cpp
+0x426950	blast.h results.cpp
+0x4269e0	results.cpp
+0x426aa0	results.cpp
+0x426b60	results.cpp
+0x4278b0	results.cpp
+0x429d10	store.cpp
+0x42d290	store.cpp
+0x42dc10	widget.h
+0x42dc20	widget.cpp widget.h
+0x42dd80	store.cpp
+0x42ddd0	store.cpp
+0x42de10	store.cpp
+0x43091f	settings.cpp
+0x430920	net.cpp net.h
+0x433160	net.cpp
+0x4339a0	net.cpp
+0x435680	panels.cpp
+0x435700	panels.cpp
+0x435cf0	panels.cpp
+0x436e00	panels.cpp
+0x436e50	panels.cpp
+0x438240	panels.cpp
+0x438290	panels.cpp
+0x43bd20	blast.cpp
+0x43bd60	battle.cpp
+0x43bdb0	battle.cpp
+0x43ccef	blast.h
+0x43ccf0	blast.cpp blast.h
+0x43d3f0	blast.cpp sound.h
+0x44d5a8	store.cpp
+0x44d5b8	store.cpp
+0x44d5c8	store.cpp
+0x44d5d8	store.cpp
+0x452350	widget.h
+0x452450	shots.cpp
+0x452730	ai.cpp
+0x454178	items.h weapons.cpp
+0x45420c	weapons.cpp
+0x455a58	render.cpp
+0x455e0c	palette.cpp
+0x455e10	palette.cpp
+0x455e18	palette.cpp
+0x455e28	palette.cpp
+0x455fac	entry.cpp
+0x455fb0	entry.cpp
+0x455fd0	entry.cpp
+0x455fe8	entry.cpp
+0x456000	entry.cpp
+0x4562d8	entry.cpp net.cpp net.h
+0x4565d8	results.cpp
+0x4566a0	store.cpp
+0x4566cc	store.cpp
+0x457114	settings.cpp
+0x4575e0	net.cpp
+0x4575e8	net.cpp
+0x4578ac	net.cpp
+0x457910	panels.cpp
+0x457940	panels.cpp
+0x457c98	battle.h panels.cpp
+0x4582a8	battle.cpp
+0x45b620	widget.cpp
+0x45b624	widget.cpp
+0x463898	objects.cpp objects.h
+0x49dc18	terrain.cpp
+0x49dc1c	terrain.cpp
+0x49dc20	terrain.cpp
+0x49e1bc	music.cpp
+0x49e260	blast.h ddraw.cpp
+0x49e280	palette.cpp
+0x49e294	palette.cpp
+0x49e2a0	palette.cpp
+0x49e2a4	palette.cpp
+0x49e2a8	palette.cpp
+0x49e2ac	palette.cpp
+0x49e2b0	palette.cpp
+0x49e2b4	palette.cpp
+0x49e2bc	palette.cpp
+0x49e6cc	palette.cpp
+0x49e78c	dialogs.cpp
+0x49f400	entry.cpp
+0x49f440	entry.cpp
+0x49f480	entry.cpp
+0x49f484	entry.cpp
+0x4a0208	net.cpp
+0x4a02c8	net.cpp net.h
+0x4a0338	net.cpp net.h
+0x4a03e0	net.cpp net.h
+0x4a05b8	panels.cpp
+0x4a05d8	panels.cpp
+0x4a0658	panels.cpp
+0x4a0770	battle.cpp battle.h
+0x4a07e0	battle.cpp battle.h
+0x4a08a4	battle.cpp
+0x4a08c8	battle.cpp
+0x4a0abc	blast.cpp
+0x4a0ac4	blast.cpp
+0x4a0ac8	blast.cpp
+0x4a0ad0	blast.cpp

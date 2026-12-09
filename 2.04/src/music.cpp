@@ -1,6 +1,6 @@
-// music.cpp - MIDI file streaming player (original 0x4182e0-0x419a7f). See music.h.
+// music.cpp - MIDI file streaming player (original 0x418320-0x419abf). See music.h.
 //
-// Ported from 1.1b (1.1b 0x402c20-0x4042ff): the converter is unchanged. 2.01 changes the player:
+// Ported from 1.1b (1.1b 0x402b80-0x4042df): the converter is unchanged. 2.01 changes the player:
 // the channel volume cache starts at the music level, the callback applies channel volume
 // changes itself (1.1b posted them to the window) and no longer reports the end of a song,
 // starting a song no longer sets the channel volumes, and the random song is any Music\*.mid.
@@ -13,39 +13,39 @@
 // ---------------------------------------------------------------------------
 // Data
 
-static HANDLE       hInFile = INVALID_HANDLE_VALUE;     // 0x455b60
-static UINT         uMIDIDeviceID = (UINT)MIDI_MAPPER;  // 0x455cbc
-static DWORD        dwTempoMultiplier = 100;            // 0x455cc0
-int                 g_nMusicLevel = 100;               // 0x455ca8
+static HANDLE       hInFile = INVALID_HANDLE_VALUE;     // 0x456308
+static UINT         uMIDIDeviceID = (UINT)MIDI_MAPPER;  // 0x456464
+static DWORD        dwTempoMultiplier = 100;            // 0x456468
+int                 g_nMusicLevel = 100;               // 0x456450
 
-static DWORD        tkCurrentTime;                      // 0x49dc38
-static InFileState  ifs;                                // 0x49dc40
-static DWORD        tkNext;                             // 0x49dc54
-static TrackState*  ptsFound;                           // 0x49dc58
-static char         szTemp[256];                        // 0x49dc60
-static TempEvent    teTemp;                             // 0x49dd60
-static TrackState*  ptsTrack;                           // 0x49dd70
-static DWORD        dwStatus;                           // 0x49dd74
-static BOOL         bInsertTempo;                       // 0x49dd78  never set: the tempo insert is dead code
-static DWORD        dwMallocBlocks;                     // 0x49dd7c
-static int          nCurrentBuffer;                     // 0x49dd80
-static UINT         uCallbackStatus;                    // 0x49dd84
-DWORD               g_dwProgressBytes;                  // 0x49dd88
-static DWORD        dwCurrentTempo;                     // 0x49df98
-static char         szFileBuffer[264];                  // 0x49dfa0
-static DWORD        dwBufferTickLength;                 // 0x49e0a8
-static ConvertInfo  ciStreamBuffers[NUM_STREAM_BUFFERS];// 0x49e0b0
-int                 g_nEmptyBuffers;                    // 0x49e154
-static DWORD        dwVolCache[16];                     // 0x49e158
-static HMIDISTRM    hStream;                            // 0x49e198
-static BOOL         bFileOpen;                          // 0x49e1a0
-bool                g_bMusicPlaying;                    // 0x49e1a4
-static BOOL         bBuffersPrepared;                   // 0x49e1a8
-int                 g_bMusicPaused;                     // 0x49e1ac
-static BOOL         bLooping;                           // 0x49e1b0  never set: songs play once
-static HANDLE       hBufferReturnEvent;                 // 0x49e1b4
-MMRESULT            g_mmrMusic;                         // 0x49e1b8
-static BOOL         bReachedEnd;                        // 0x49e1bc  written, never read
+static DWORD        tkCurrentTime;                      // 0x49e2e8
+static InFileState  ifs;                                // 0x49e2f0
+static DWORD        tkNext;                             // 0x49e304
+static TrackState*  ptsFound;                           // 0x49e308
+static char         szTemp[256];                        // 0x49e310
+static TempEvent    teTemp;                             // 0x49e410
+static TrackState*  ptsTrack;                           // 0x49e420
+static DWORD        dwStatus;                           // 0x49e424
+static BOOL         bInsertTempo;                       // 0x49e428  never set: the tempo insert is dead code
+static DWORD        dwMallocBlocks;                     // 0x49e42c
+static int          nCurrentBuffer;                     // 0x49e430
+static UINT         uCallbackStatus;                    // 0x49e434
+DWORD               g_dwProgressBytes;                  // 0x49e438
+static DWORD        dwCurrentTempo;                     // 0x49e648
+static char         szFileBuffer[264];                  // 0x49e650
+static DWORD        dwBufferTickLength;                 // 0x49e758
+static ConvertInfo  ciStreamBuffers[NUM_STREAM_BUFFERS];// 0x49e760
+int                 g_nEmptyBuffers;                    // 0x49e804
+static DWORD        dwVolCache[16];                     // 0x49e808
+static HMIDISTRM    hStream;                            // 0x49e848
+static BOOL         bFileOpen;                          // 0x49e850
+bool                g_bMusicPlaying;                    // 0x49e854
+static BOOL         bBuffersPrepared;                   // 0x49e858
+int                 g_bMusicPaused;                     // 0x49e85c
+static BOOL         bLooping;                           // 0x49e860  never set: songs play once
+static HANDLE       hBufferReturnEvent;                 // 0x49e864
+MMRESULT            g_mmrMusic;                         // 0x49e868
+static BOOL         bReachedEnd;                        // 0x49e86c  written (at 0x41957d), never read
 
 static DWORD SwapDWord(DWORD x)
 {
@@ -66,7 +66,7 @@ static void MusicError(const char* text)
 // Converter: reads a standard MIDI file track by track and merges the tracks into
 // MIDIEVENT stream buffers.
 
-// 0x4182e0  returns 0 on success
+// 0x418320  returns 0 on success
 int ConverterInit(LPCSTR szInFile)
 {
     BOOL fRet = TRUE;
@@ -156,7 +156,7 @@ Done:
     return fRet;
 }
 
-// 0x418630  returns 0 when exactly count bytes were read
+// 0x418670  returns 0 when exactly count bytes were read
 int ReadFileExact(void* buf, DWORD count)
 {
     DWORD nRead;
@@ -165,7 +165,7 @@ int ReadFileExact(void* buf, DWORD count)
     return 0;
 }
 
-// 0x418670
+// 0x4186b0
 void ConverterCleanup(void)
 {
     if (hInFile != INVALID_HANDLE_VALUE) {
@@ -198,7 +198,7 @@ static BOOL IsEndOfTrack(const TempEvent* pte)
     return pte->byShortData[0] == 0xff && pte->byShortData[1] == 0x2f;
 }
 
-// 0x418720  fill one stream buffer. Returns 0, a CONVERTERR_ code, or 1 on a bad event.
+// 0x418760  fill one stream buffer. Returns 0, a CONVERTERR_ code, or 1 on a bad event.
 int ConvertToBuffer(DWORD dwFlags, ConvertInfo* lpciInfo)
 {
     int nChkErr;
@@ -281,7 +281,7 @@ Fail:
     return 1;
 }
 
-// 0x418960  back to the start of every track
+// 0x4189a0  back to the start of every track
 BOOL RewindConverter(void)
 {
     DWORD cbRead;
@@ -316,7 +316,7 @@ ReadError:
     return idx != 0;
 }
 
-// 0x418aa0  read a variable-length quantity
+// 0x418ae0  read a variable-length quantity
 int GetTrackVDWord(TrackState* pts, DWORD* lpdw)
 {
     BYTE b;
@@ -337,7 +337,7 @@ int GetTrackVDWord(TrackState* pts, DWORD* lpdw)
     return 0;
 }
 
-// 0x418b10  read the next event of a track and the delta time that follows it
+// 0x418b50  read the next event of a track and the delta time that follows it
 int GetTrackEvent(TrackState* pts, TempEvent* pteTemp)
 {
     BYTE byByte;
@@ -440,7 +440,7 @@ int GetTrackEvent(TrackState* pts, TempEvent* pteTemp)
     return 0;
 }
 
-// 0x418dd0
+// 0x418e10
 int GetTrackByte(TrackState* pts, BYTE* lpbyByte)
 {
     if (pts->dwLeftInBuffer == 0) {
@@ -452,7 +452,7 @@ int GetTrackByte(TrackState* pts, BYTE* lpbyByte)
     return 0;
 }
 
-// 0x418e10
+// 0x418e50
 int RefillTrackBuffer(TrackState* pts)
 {
     DWORD cbRead;
@@ -476,7 +476,7 @@ int RefillTrackBuffer(TrackState* pts)
     return 1;
 }
 
-// 0x418ee0  append one event to the stream buffer as a 12-byte MIDIEVENT
+// 0x418f20  append one event to the stream buffer as a 12-byte MIDIEVENT
 int AddEventToStreamBuffer(TempEvent* pteTemp, ConvertInfo* lpciInfo)
 {
     MIDIEVENT* pmeEvent = (MIDIEVENT*)(lpciInfo->mhBuffer.lpData + lpciInfo->dwStartOffset
@@ -553,13 +553,13 @@ int AddEventToStreamBuffer(TempEvent* pteTemp, ConvertInfo* lpciInfo)
 // ---------------------------------------------------------------------------
 // Player
 
-// 0x419150
+// 0x419190
 BOOL Music_NoError(void)
 {
     return g_mmrMusic == MMSYSERR_NOERROR;
 }
 
-// 0x419160
+// 0x4191a0
 void StreamBufferCleanup(void)
 {
     int idx;
@@ -580,7 +580,7 @@ void StreamBufferCleanup(void)
     }
 }
 
-// 0x4191e0  open the stream, load szFileBuffer and queue the first two buffers.
+// 0x419220  open the stream, load szFileBuffer and queue the first two buffers.
 // Returns 0 on success.
 int StreamBufferSetup(void)
 {
@@ -663,7 +663,7 @@ int StreamBufferSetup(void)
     return 0;
 }
 
-// 0x4193d0  stream callback: refills each buffer as it comes back, and follows
+// 0x419410  stream callback: refills each buffer as it comes back, and follows
 // channel volume changes. Runs on the multimedia thread, as in the original.
 void CALLBACK MidiProc(HMIDIOUT hMidi, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
@@ -727,7 +727,7 @@ void CALLBACK MidiProc(HMIDIOUT hMidi, UINT uMsg, DWORD_PTR dwInstance, DWORD_PT
     }
 }
 
-// 0x4195c0  dwVolume is per mille of each channel's own volume
+// 0x419600  dwVolume is per mille of each channel's own volume
 void SetAllChannelVolumes(DWORD dwVolume)
 {
     if (!g_bMusicPlaying)
@@ -742,7 +742,7 @@ void SetAllChannelVolumes(DWORD dwVolume)
     }
 }
 
-// 0x419630
+// 0x419670
 void SetChannelVolume(DWORD dwChannel, DWORD dwVolume)
 {
     if (!g_bMusicPlaying)
@@ -753,13 +753,13 @@ void SetChannelVolume(DWORD dwChannel, DWORD dwVolume)
         g_mmrMusic = mmr;
 }
 
-// 0x419680
+// 0x4196c0
 void CreateBufferEvent(void)
 {
     hBufferReturnEvent = CreateEventA(NULL, FALSE, FALSE, "Wait For Buffer Return");
 }
 
-// 0x4196a0
+// 0x4196e0
 void Music_Start(void)
 {
     if (!g_nMusicLevel)
@@ -785,7 +785,7 @@ void Music_Start(void)
     g_bMusicPlaying = true;
 }
 
-// 0x419710
+// 0x419750
 void Music_Stop(void)
 {
     MMRESULT mmr;
@@ -823,14 +823,14 @@ void Music_Stop(void)
     }
 }
 
-// 0x419800
+// 0x419840
 void Music_Resume(void)
 {
     midiStreamRestart(hStream);
     g_bMusicPaused = FALSE;
 }
 
-// 0x419820  any file in Music\*.mid
+// 0x419860  any file in Music\*.mid
 void PlayRandomMusic(void)
 {
     char name[260];
@@ -838,7 +838,7 @@ void PlayRandomMusic(void)
     PlayMusic(name);
 }
 
-// 0x419850  Music/<name>
+// 0x419890  Music/<name>
 void PlayMusic(LPCSTR name)
 {
     Trace("StreamPlay");
@@ -850,7 +850,7 @@ void PlayMusic(LPCSTR name)
     Music_Start();
 }
 
-// 0x4198a0
+// 0x4198e0
 void MusicShutdown(void)
 {
     if (hStream != NULL)
@@ -865,7 +865,7 @@ void MusicShutdown(void)
     CloseHandle(hBufferReturnEvent);
 }
 
-// 0x4198f0
+// 0x419930
 void SetMusicLevel(int volume)
 {
     if (!Music_NoError())
@@ -879,7 +879,7 @@ void SetMusicLevel(int volume)
 }
 
 
-// 0x419930  how many files (not folders) match the pattern
+// 0x419970  how many files (not folders) match the pattern
 int CountFiles(LPCSTR pattern)
 {
     struct _finddata_t fd;
@@ -895,7 +895,7 @@ int CountFiles(LPCSTR pattern)
     return n;
 }
 
-// 0x419990  the name (without the folder) of the i-th file matching the pattern; "" if none
+// 0x4199d0  the name (without the folder) of the i-th file matching the pattern; "" if none
 bool NthFile(LPCSTR pattern, int i, char* name)
 {
     struct _finddata_t fd;
@@ -918,7 +918,7 @@ bool NthFile(LPCSTR pattern, int i, char* name)
     return false;
 }
 
-// 0x419a40  a random file matching the pattern; "" if none
+// 0x419a80  a random file matching the pattern; "" if none
 bool RandomFile(LPCSTR pattern, char* name)
 {
     int n = CountFiles(pattern);

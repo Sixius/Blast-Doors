@@ -1,4 +1,4 @@
-// entry.cpp - the entry screen of Blast Doors (original module 0x4200d0-0x42694f): the main
+// entry.cpp - the entry screen of Blast Doors (original module 0x4200e0-0x42696f): the main
 // menu, the game set-up pages, the network connection pages, the player slots, the chat and
 // (new in 2.03) the Blast Net "Online Demolition League" page with its rankings and chat region.
 //
@@ -22,23 +22,23 @@
 #include "net.h"
 
 // ---------------------------------------------------------------------------
-// Static initialisers 0x4200d0-0x4201cf
+// Static initialisers 0x4200e0-0x4201df
 
-TurnQueue g_Turns;                  // 0x49e970  (0x4200d0: inline constructor -> Reset)
+TurnQueue g_Turns;                  // 0x49f020  (0x4200e0 / 0x4200f0: inline constructor -> Reset)
 
-// 0x4200f0  game settings (the set-up page edits them)
-int g_nTanks      = 4;              // 0x49e800  tanks in the game, 2-8
-int g_nHumans     = 1;              // 0x49e804  of which human
-int g_nStartCash  = 5000;           // 0x49e808
-int g_nGravity    = 10;             // 0x49e80c  1-21
-int g_nRadLimit   = 600;            // 0x49e810  75-600
-int g_nMaxPlayers = 4;              // 0x49e814  network players, 2-tanks
-int g_nEdge       = 4;              // 0x49e818  EDGE_*: Void, Rock, Bounce, Wrap, Random
-int g_nRounds     = 10;             // 0x49e81c  -1: unlimited
-int g_nBrains     = 2;              // 0x49e820  computer skill: Mouse, Cat, Pig, Human, Computer
-int g_nTeams      = 2;              // 0x49e824  Comp++, Comp, Even, Human, Human++
+// 0x420100 / 0x420110  game settings (the set-up page edits them)
+int g_nTanks      = 4;              // 0x49eeb0  tanks in the game, 2-8
+int g_nHumans     = 1;              // 0x49eeb4  of which human
+int g_nStartCash  = 5000;           // 0x49eeb8
+int g_nGravity    = 10;             // 0x49eebc  1-21
+int g_nRadLimit   = 600;            // 0x49eec0  75-600
+int g_nMaxPlayers = 4;              // 0x49eec4  network players, 2-tanks
+int g_nEdge       = 4;              // 0x49eec8  EDGE_*: Void, Rock, Bounce, Wrap, Random
+int g_nRounds     = 10;             // 0x49eecc  -1: unlimited
+int g_nBrains     = 2;              // 0x49eed0  computer skill: Mouse, Cat, Pig, Human, Computer
+int g_nTeams      = 2;              // 0x49eed4  Comp++, Comp, Even, Human, Human++
 
-// 0x420160  the round state; NewGame (0x412c10) resets it the same way
+// 0x420170 / 0x420180  the round state; NewGame (0x412c60) resets it the same way
 RoundState g_Round = {
     0, 0, 0, 0, 0, 0, 0, 0,
     { 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -47,70 +47,72 @@ RoundState g_Round = {
     { -1, -1, -1, -1, -1, -1, -1, -1 },
 };
 
-int         g_nLocalTank;           // 0x49e9cc  the tank of this computer's player
-int         g_nScreenMode;          // 0x49e9d0  SCREEN_*
-bool        g_bNetRegistered;       // 0x49e9d4  the network game is the full version (net.cpp)
-const char* g_szAiNames[8] = {      // 0x4557c0  computer players' names
+int         g_nLocalTank;           // 0x49f07c  the tank of this computer's player
+int         g_nScreenMode;          // 0x49f080  SCREEN_*
+bool        g_bNetRegistered;       // 0x49f084  the network game is the full version (net.cpp)
+const char* g_szAiNames[8] = {      // 0x455f98  computer players' names
     "Ai Gene", "ai Bert", "ai Eddy", "ai Phil", "ai Sam", "ai Tor", "ai Hank", "ai Fred",
 };
 
 // ---------------------------------------------------------------------------
 // Globals
 
-IDirectDrawSurface* g_lpDDSPlates;   // 0x49e828  Art/plates.bmp: the set-up pages
-static char       s_szSlotName[8][0x14];    // 0x49e830  2.03: the slot name fields' own buffers
-static IDirectDrawSurface* s_lpDDSEntry;    // 0x49e8d0  Art/entry.bmp: the menu screen
-HWND       g_hWndEntry;              // 0x49e960  the window, saved by EntryWndProc
-static IDirectDrawSurface* s_lpDDSNetplay;  // 0x49e968  Art/netplay.bmp (new in 2.03)
-static Container* s_pEntry;                 // 0x49e9c8  the root container
-DWORD             g_dwEntryBusyUntil;       // 0x49e9d8  wait cursor until this tick
-static int        s_nShownTanks;            // 0x49e9dc  slots shown by SlotsPoll
-static int        s_nPageOf[7];             // 0x49eaa0  the page each area shows; 0x29 none
-char              g_szChat[0x400];          // 0x49eac0  the chat log
-char              g_szChatIn[0x80];         // 0x49ef78  the line being typed
-static char       s_szInfo[0x400];          // 0x49eff8  session / player information
-static char       s_szGravityText[8];       // 0x49f3f8  "%100" (gravity in per cent)
-static char       s_szTcpAddr[0x40];        // 0x49f400
-static char       s_szPhone[0x40];          // 0x49f440
-static int        s_nRankScore;             // 0x49f480  league list: 0 most kills, 1 top score
-static int        s_nRankPeriod;            // 0x49f484  0 today, 1 week, 2 month, 3 year
-static const char* s_pszVersion = "Network v2.03";      // 0x455fa8
-static int        s_nRoundsIdx = 2;         // 0x455fac  index into s_nRoundsTable
+IDirectDrawSurface* g_lpDDSPlates;   // 0x49eed8  Art/plates.bmp: the set-up pages
+static char       s_szSlotName[8][0x14];    // 0x49eee0  2.03: the slot name fields' own buffers
+static IDirectDrawSurface* s_lpDDSEntry;    // 0x49ef80  Art/entry.bmp: the menu screen
+HWND       g_hWndEntry;              // 0x49f010  the window, saved by EntryWndProc
+static IDirectDrawSurface* s_lpDDSNetplay;  // 0x49f018  Art/netplay.bmp (new in 2.03)
+static Container* s_pEntry;                 // 0x49f078  the root container
+DWORD             g_dwEntryBusyUntil;       // 0x49f088  wait cursor until this tick
+static int        s_nShownTanks;            // 0x49f08c  slots shown by SlotsPoll
+static int        s_nPageOf[7];             // 0x49f150  the page each area shows; 0x29 none
+char              g_szChat[0x400];          // 0x49f170  the chat log
+char              g_szChatIn[0x80];         // 0x49f628  the line being typed
+static char       s_szInfo[0x400];          // 0x49f6a8  session / player information
+static char       s_szGravityText[8];       // 0x49faa8  "%100" (gravity in per cent)
+static char       s_szTcpAddr[0x40];        // 0x49fab0
+static char       s_szPhone[0x40];          // 0x49faf0
+static int        s_nRankScore;             // 0x49fb30  league list: 0 most kills, 1 top score
+static int        s_nRankPeriod;            // 0x49fb34  0 today, 1 week, 2 month, 3 year
+static const char* s_pszVersion = "Network v2.04";      // 0x456718
+static int        s_nRoundsIdx = 2;         // 0x45671c  index into s_nRoundsTable
 
-static const int   s_nRoundsTable[8] = { 1, 5, 10, 25, 50, 100, 250, -1 };     // 0x455fb0
-static const char* s_szEdgeNames[5]  = { "Void", "Rock", "Bounce", "Wrap", "Random" };     // 0x455fd0
-static const char* s_szBrainNames[5] = { "Mouse", "Cat", "Pig", "Human", "Computer" };    // 0x455fe8
-static const char* s_szTeamNames[5]  = { "Comp++", "Comp", "Even", "Human", "Human++" };  // 0x456000
-const char* g_szPlaces[12] = {       // 0x456200  "<callsign>'s <place>" names a session
+static const int   s_nRoundsTable[8] = { 1, 5, 10, 25, 50, 100, 250, -1 };     // 0x456720
+static const char* s_szEdgeNames[5]  = { "Void", "Rock", "Bounce", "Wrap", "Random" };     // 0x456740
+static const char* s_szBrainNames[5] = { "Mouse", "Cat", "Pig", "Human", "Computer" };    // 0x456758
+static const char* s_szTeamNames[5]  = { "Comp++", "Comp", "Even", "Human", "Human++" };  // 0x456770
+const char* g_szPlaces[12] = {       // 0x456920  "<callsign>'s <place>" names a session
     "Kingdom", "Territory", "Arena", "House", "Station", "Square",
     "Circle", "Campground", "Barroom", "Desktop", "Court", "Stadium",
 };
-// 0x4562d8  the league list's headings (g_nRankMode, net.cpp)
-static const char* s_szRankHeadings[10] = {
+// 0x4569f8  the league list's headings (g_nRankMode, net.cpp)
+// g_nRankMode starts at 10, one past "Waiting For Server...", where the table holds a NULL.
+static const char* s_szRankHeadings[11] = {
     "---Players In Chat Region",
     "---Most Kills Today", "---Most Kills This Week", "---Most Kills This Month", "---Most Kills This Year",
     "---Top Score Today", "---Top Score This Week", "---Top Score This Month", "---Top Score This Year",
     "Waiting For Server...",
+    NULL,
 };
 
 #define NPAGES 41
 
-extern Container* g_pEntryPage[NPAGES];     // 0x49f638  defined with the pages below
-static void BuildEntry(void);               // 0x4218c0
-void InitPages(bool keep);                  // 0x4223e0  (net.cpp too)
-static void SetupMenu(void);                // 0x422430
-static void NetMenu(void);                  // 0x422470
-static void SlotsMenu(void);                // 0x4224c0
-static void ProtocolMenu(void);             // 0x422510
-static void ChatMenu(void);                 // 0x422600
-static void ConnectMenu(void);              // 0x422740
-static int  SetSlotHuman(int slot, int v);  // 0x421830
-static void InitSlotNames(void);            // 0x4216c0
+extern Container* g_pEntryPage[NPAGES];     // 0x49fcf0  defined with the pages below
+static void BuildEntry(void);               // 0x421870
+void InitPages(bool keep);                  // 0x422370  (net.cpp too)
+static void SetupMenu(void);                // 0x4223c0
+static void NetMenu(void);                  // 0x422400
+static void SlotsMenu(void);                // 0x422450
+static void ProtocolMenu(void);             // 0x4224a0
+static void ChatMenu(void);                 // 0x422590
+static void ConnectMenu(void);              // 0x4226d0
+static int  SetSlotHuman(int slot, int v);  // 0x4217e0
+static void InitSlotNames(void);            // 0x421690
 
 // ===========================================================================
 // The screen
 
-// 0x4201d0
+// 0x4201e0
 bool ShowEntryScreen(void)
 {
     SetScreenMode(SCREEN_ENTRY);
@@ -131,7 +133,7 @@ bool ShowEntryScreen(void)
     return true;
 }
 
-// 0x4202b0
+// 0x4202c0
 // QUIRK: no NULL tests; a missing picture crashes here (as in 2.01 for entry/plates).
 void CloseEntryScreen(void)
 {
@@ -142,7 +144,7 @@ void CloseEntryScreen(void)
     s_lpDDSNetplay->Release();
 }
 
-// 0x4202f0  writes the version under the menu, into the picture itself
+// 0x420300  writes the version under the menu, into the picture itself
 void DrawVersion(void)
 {
     if (s_lpDDSEntry != NULL) {
@@ -154,7 +156,7 @@ void DrawVersion(void)
     }
 }
 
-// 0x420350
+// 0x420360
 LRESULT CALLBACK EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     g_hWndEntry = hWnd;
@@ -193,7 +195,6 @@ LRESULT CALLBACK EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     case WM_BD_STORE: {
         // Leave for the store. wParam is subtracted from g_tScreenChange.
-        Trace("PREPARE STORE");
         if (g_bNetGame && g_bHost) {
             // close the gaps in the slot list, find the local slot, mark who controls what
             for (int i = 0; i < 8; i++) {
@@ -210,13 +211,10 @@ LRESULT CALLBACK EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
             for (int i = 0; i < 8; i++)
                 g_Round.control[i] = (i == g_Round.localSlot) + 1;
         }
-        Trace("playerIndex=%d", g_nLocalTank);
         CloseEntryScreen();
-        StartRound();
+        StartNewRound();    // 0x412d00 (round.cpp): StartRound, then ResetRoundState
         ShowStore();
-        Trace("playerIndex=%d", g_nLocalTank);
         g_tScreenChange -= (int)wParam;
-        Trace("PREPARE STORE-done");
         return 0;
     }
     case WM_BD_BATTLE:
@@ -235,7 +233,7 @@ LRESULT CALLBACK EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// 0x420650  DirectPlay player enumeration: adds the player's name to s_szInfo
+// 0x420620  DirectPlay player enumeration: adds the player's name to s_szInfo
 // (2.01 used sprintf with s_szInfo as its own first argument; 2.03 appends with StrCatf)
 static BOOL PASCAL EnumPlayersCb(DPID id, DWORD type, LPCDPNAME name, DWORD flags, LPVOID ctx)
 {
@@ -245,7 +243,7 @@ static BOOL PASCAL EnumPlayersCb(DPID id, DWORD type, LPCDPNAME name, DWORD flag
     return TRUE;
 }
 
-// 0x420690  poll of the host's session page: once a second, the players and the settings
+// 0x420660  poll of the host's session page: once a second, the players and the settings
 static bool HostInfoPoll(Container* c)
 {
     DWORD now = timeGetTime();
@@ -269,7 +267,7 @@ static bool HostInfoPoll(Container* c)
     return true;
 }
 
-// 0x4207e0  poll of the joined player's page: the players and the chat log
+// 0x4207b0  poll of the joined player's page: the players and the chat log
 // QUIRK: the text is rebuilt on every call, not once a second like the network poll.
 static bool JoinInfoPoll(Container* c)
 {
@@ -285,35 +283,35 @@ static bool JoinInfoPoll(Container* c)
     return true;
 }
 
-// 0x420880-0x4208f0  the human / computer choice of slots 0-7
-static int Slot0Select(int v) { return SetSlotHuman(0, v); }   // 0x420880
-static int Slot1Select(int v) { return SetSlotHuman(1, v); }   // 0x420890
-static int Slot2Select(int v) { return SetSlotHuman(2, v); }   // 0x4208a0
-static int Slot3Select(int v) { return SetSlotHuman(3, v); }   // 0x4208b0
-static int Slot4Select(int v) { return SetSlotHuman(4, v); }   // 0x4208c0
-static int Slot5Select(int v) { return SetSlotHuman(5, v); }   // 0x4208d0
-static int Slot6Select(int v) { return SetSlotHuman(6, v); }   // 0x4208e0
-static int Slot7Select(int v) { return SetSlotHuman(7, v); }   // 0x4208f0
+// 0x420850-0x4208c0  the human / computer choice of slots 0-7
+static int Slot0Select(int v) { return SetSlotHuman(0, v); }   // 0x420850
+static int Slot1Select(int v) { return SetSlotHuman(1, v); }   // 0x420860
+static int Slot2Select(int v) { return SetSlotHuman(2, v); }   // 0x420870
+static int Slot3Select(int v) { return SetSlotHuman(3, v); }   // 0x420880
+static int Slot4Select(int v) { return SetSlotHuman(4, v); }   // 0x420890
+static int Slot5Select(int v) { return SetSlotHuman(5, v); }   // 0x4208a0
+static int Slot6Select(int v) { return SetSlotHuman(6, v); }   // 0x4208b0
+static int Slot7Select(int v) { return SetSlotHuman(7, v); }   // 0x4208c0
 
 // ===========================================================================
-// Player slots (static initialisers 0x420900-0x4216bf)
+// Player slots (static initialisers 0x4208d0-0x42165f)
 
-static Sprite* s_sprNameBg   = new Sprite(&g_lpDDSPlates, 0x118, 0x221, 0x7a, 0x14);   // 0x49e8d4  (0x420900)
-static Sprite* s_sprSlotList = new Sprite(&g_lpDDSPlates, 0x166, 0x1d1, 0x34, 0x1a);   // 0x49e96c  (0x420990)
-static Sprite* s_sprBtnHuman = new Sprite(&g_lpDDSPlates, 0x166, 0x1b8, 0x1a, 0x1a);   // 0x49e964  (0x420a20)
-static Sprite* s_sprBtnComp  = new Sprite(&g_lpDDSPlates, 0x180, 0x1b8, 0x1a, 0x1a);   // 0x49e95c  (0x420ab0)
+static Sprite* s_sprNameBg   = new Sprite(&g_lpDDSPlates, 0x118, 0x221, 0x7a, 0x14);   // 0x49ef84  (0x4208d0)
+static Sprite* s_sprSlotList = new Sprite(&g_lpDDSPlates, 0x166, 0x1d1, 0x34, 0x1a);   // 0x49f01c  (0x420960)
+static Sprite* s_sprBtnHuman = new Sprite(&g_lpDDSPlates, 0x166, 0x1b8, 0x1a, 0x1a);   // 0x49f014  (0x4209f0)
+static Sprite* s_sprBtnComp  = new Sprite(&g_lpDDSPlates, 0x180, 0x1b8, 0x1a, 0x1a);   // 0x49f00c  (0x420a80)
 
-// 0x420b50  the two choices of each slot's list
+// 0x420b20  the two choices of each slot's list
 #define SLOT_ITEMS(y) { new Button(s_sprBtnHuman, 0x188, y, NULL), \
                         new Button(s_sprBtnComp, 0x1a2, y, NULL), NULL }
-static Widget* s_pSlotItems[8][3] = {       // 0x49e9e0
+static Widget* s_pSlotItems[8][3] = {       // 0x49f090
     SLOT_ITEMS(0x26),  SLOT_ITEMS(0x59),  SLOT_ITEMS(0x8c),  SLOT_ITEMS(0xbf),
     SLOT_ITEMS(0xf2),  SLOT_ITEMS(0x125), SLOT_ITEMS(0x158), SLOT_ITEMS(0x18b),
 };
 #undef SLOT_ITEMS
 
-// 0x420fb0
-static Text* s_pSlotTitle[8] = {            // 0x49ea40
+// 0x420f80
+static Text* s_pSlotTitle[8] = {            // 0x49f0f0
     new Text(0x13c, 0x24,  100, 0x19, (char*)"Player #1"),
     new Text(0x13c, 0x57,  100, 0x19, (char*)"Player #2"),
     new Text(0x13c, 0x8a,  100, 0x19, (char*)"Player #3"),
@@ -324,9 +322,9 @@ static Text* s_pSlotTitle[8] = {            // 0x49ea40
     new Text(0x13c, 0x189, 100, 0x19, (char*)"Player #8"),
 };
 
-// 0x4211f0  2.03: editable fields on buffers of their own (2.01: labels pointed at the tanks'
+// 0x4211c0  2.03: editable fields on buffers of their own (2.01: labels pointed at the tanks'
 // names, centred). QUIRK: what is typed here is never copied back to the tank.
-static TextField* s_pSlotName[8] = {        // 0x49ea60
+static TextField* s_pSlotName[8] = {        // 0x49f110
     new TextField(s_sprNameBg, 0x142, 0x41,  s_szSlotName[0], 0x14),
     new TextField(s_sprNameBg, 0x142, 0x74,  s_szSlotName[1], 0x14),
     new TextField(s_sprNameBg, 0x142, 0xa7,  s_szSlotName[2], 0x14),
@@ -337,8 +335,8 @@ static TextField* s_pSlotName[8] = {        // 0x49ea60
     new TextField(s_sprNameBg, 0x142, 0x1a6, s_szSlotName[7], 0x14),
 };
 
-// 0x421450  QUIRK: the last two lists sit a pixel above their buttons
-static List* s_pSlotList[8] = {             // 0x49ea80
+// 0x421420  QUIRK: the last two lists sit a pixel above their buttons
+static List* s_pSlotList[8] = {             // 0x49f130
     new List(s_sprSlotList, 0x188, 0x26,  s_pSlotItems[0], Slot0Select),
     new List(s_sprSlotList, 0x188, 0x59,  s_pSlotItems[1], Slot1Select),
     new List(s_sprSlotList, 0x188, 0x8c,  s_pSlotItems[2], Slot2Select),
@@ -349,7 +347,7 @@ static List* s_pSlotList[8] = {             // 0x49ea80
     new List(s_sprSlotList, 0x188, 0x18a, s_pSlotItems[7], Slot7Select),
 };
 
-// 0x4216c0  slot 0 is this player; the others show their human's name or the AI's name
+// 0x421690  slot 0 is this player; the others show their human's name or the AI's name
 // (2.03: copied into the fields' buffers; strncpy, so a 20-char name has no NUL)
 static void InitSlotNames(void)
 {
@@ -369,11 +367,10 @@ static void InitSlotNames(void)
     }
 }
 
-// 0x421760  poll of the slots page: once a second, rebuild it if the number of tanks changed
+// 0x421730  poll of the slots page: once a second, rebuild it if the number of tanks changed
 static bool SlotsPoll(Container* c)
 {
     DWORD now = timeGetTime();
-    Trace("HOTSEAT-UPDATE %d/%d", g_nTanks, s_nShownTanks);
     if (now - c->animStart < 1000)
         return false;
     c->animStart = now;
@@ -393,7 +390,7 @@ static bool SlotsPoll(Container* c)
     return true;
 }
 
-// 0x421830  v: 0 human, 1 computer, < 0 only asks. Returns the slot's choice.
+// 0x4217e0  v: 0 human, 1 computer, < 0 only asks. Returns the slot's choice.
 static int SetSlotHuman(int slot, int v)
 {
     Tank* t = GetTank(slot);
@@ -416,75 +413,76 @@ static int SetSlotHuman(int slot, int v)
 // ===========================================================================
 // Callbacks used by the static initialisers below (defined further down, in address order)
 
-static void NewGameClick(Button*);          // 0x421e90
-static void LoadClick(Button*);             // 0x421ea0
-static void QuitClick(Button*);             // 0x421ec0
-static void LogoClick(Button*);             // 0x421ed0
-static void PlayLocalClick(Button*);        // 0x421ef0
-static void PlayHostClick(Button*);         // 0x421f20
-static void HostClick(Button*);             // 0x421f40
-static void JoinClick(Button*);             // 0x421fb0
-static void ChatClick(Button*);             // 0x421fd0
-static void ConnectClick(Button*);          // 0x421fe0
-static void StartClick(Button*);            // 0x421ff0
-static void BackClick(Button*);             // 0x422010
-static void NetworkClick(Button*);          // 0x422020
-static void NetBackClick(Button*);          // 0x422030
-static void SessionBackClick(Button*);      // 0x422050
-static void HostBackClick(Button*);         // 0x422070
-static void JoinedClick(Button*);           // 0x422080
-static void NetDoneClick(Button*);          // 0x422090
-static void CloseClick(Button*);            // 0x4220b0
-static void LeaveLobbyClick(Button*);       // 0x4220c0
-static void SlotsClick(Button*);            // 0x422100
-static void LobbyClick(Button*);            // 0x422110
-static void IpxClick(Button*);              // 0x422170
-static void TcpClick(Button*);              // 0x4221a0
-static void ModemClick(Button*);            // 0x4221e0
-static void SerialClick(Button*);           // 0x422220
-static void RankChatClick(Button*);         // 0x422250
-static void RankKillsClick(Button*);        // 0x422260
-static void RankScoreClick(Button*);        // 0x422280
-static void RankTodayClick(Button*);        // 0x4222a0
-static void RankWeekClick(Button*);         // 0x4222d0
-static void RankMonthClick(Button*);        // 0x422300
-static void RankYearClick(Button*);         // 0x422330
-static int  EdgeSelect(int v);              // 0x422780
-static int  RoundsSelect(int v);            // 0x4227a0
-static int  BrainsSelect(int v);            // 0x4227d0
-static int  TeamsSelect(int v);             // 0x4227f0
-static int  TanksSelect(int v);             // 0x422810
-static int  CashSelect(int v);              // 0x422870
-static int  RadSelect(int v);               // 0x4228d0
-static int  MaxPlayersSelect(int v);        // 0x422930
-static int  GravitySelect(int v);           // 0x422970
-static int  ServerRankLine(int i, char* out); // 0x4229a0
+static void NewGameClick(Button*);          // 0x421e30
+static void LoadClick(Button*);             // 0x421e40
+static void QuitClick(Button*);             // 0x421e70
+static void LogoClick(Button*);             // 0x421e80
+static void PlayLocalClick(Button*);        // 0x421ea0
+static void PlayHostClick(Button*);         // 0x421ed0
+static void HostClick(Button*);             // 0x421ef0
+static void JoinClick(Button*);             // 0x421f60
+static void ChatClick(Button*);             // 0x421f80
+static void ConnectClick(Button*);          // 0x421f90
+static void StartClick(Button*);            // 0x421fa0
+static void BackClick(Button*);             // 0x421fc0
+static void NetworkClick(Button*);          // 0x421e60
+static void NetBackClick(Button*);          // 0x421fd0
+static void SessionBackClick(Button*);      // 0x421ff0
+static void HostBackClick(Button*);         // 0x422010
+static void JoinedClick(Button*);           // 0x422030
+static void NetDoneClick(Button*);          // 0x422040
+static void CloseClick(Button*);            // 0x422060
+static void LeaveLobbyClick(Button*);       // 0x422020
+static void SlotsClick(Button*);            // 0x4220a0
+static void LobbyClick(Button*);            // 0x4220b0
+static void IpxClick(Button*);              // 0x422110
+static void TcpClick(Button*);              // 0x422140
+static void ModemClick(Button*);            // 0x422180
+static void SerialClick(Button*);           // 0x4221c0
+static void RankChatClick(Button*);         // 0x4221f0
+static void RankKillsClick(Button*);        // 0x422200
+static void RankScoreClick(Button*);        // 0x422220
+static void RankTodayClick(Button*);        // 0x422240
+static void RankWeekClick(Button*);         // 0x422260
+static void RankMonthClick(Button*);        // 0x422290
+static void RankYearClick(Button*);         // 0x4222c0
+static int  EdgeSelect(int v);              // 0x422710
+static int  RoundsSelect(int v);            // 0x422730
+static int  BrainsSelect(int v);            // 0x422760
+static int  TeamsSelect(int v);             // 0x422780
+static int  TanksSelect(int v);             // 0x4227a0
+static int  CashSelect(int v);              // 0x422800
+static int  RadSelect(int v);               // 0x422860
+static int  MaxPlayersSelect(int v);        // 0x4228c0
+static int  GravitySelect(int v);           // 0x422900
+static int  ServerRankLine(int i, char* out); // 0x422930
 
 #define ESPR(x, y, w, h) new Sprite(&s_lpDDSEntry, x, y, w, h)
 #define PSPR(x, y, w, h) new Sprite(&g_lpDDSPlates, x, y, w, h)
 #define NSPR(x, y, w, h) new Sprite(&s_lpDDSNetplay, x, y, w, h)
 
 // ===========================================================================
-// Shared sprites (static initialisers 0x422a70-0x42312f)
+// Shared sprites (static initialisers 0x422a00-0x42315f)
 
-static Sprite* s_sprInfo       = PSPR(0x118, 0, 0xa0, 0x1b8);      // 0x49f4bc  the information pages
-static Sprite* s_sprBtnTop     = PSPR(0x1ca, 0x13b, 0x7e, 0x37);   // 0x49f4b4  upper menu button
-static Sprite* s_sprNetBtnTop  = NSPR(0x1ca, 0x13b, 0x7e, 0x37);   // 0x49f49c
-static Sprite* s_sprBtnBottom  = PSPR(0x1ca, 0x176, 0x7e, 0x37);   // 0x49f490  lower menu button
-static Sprite* s_sprMenu       = PSPR(0x1b8, 0xdc, 0xa0, 0xdc);    // 0x49f4b0  menu plates
-static Sprite* s_sprNetMenu    = NSPR(0x1b8, 0xdc, 0xa0, 0xdc);    // 0x49f4ac
-static Sprite* s_sprNetMenu2   = NSPR(0x1b8, 0, 0xa0, 0xdc);       // 0x49f4c8
-static Sprite* s_sprNetRow0    = NSPR(0, 0, 0x118, 0x91);          // 0x49f4a4  (never used)
-static Sprite* s_sprNetRow1    = NSPR(0, 0x91, 0x118, 100);        // 0x49f4d8  (never used)
-static Sprite* s_sprKnobRound  = PSPR(0x196, 0x204, 0x19, 0x19);   // 0x49f4dc  slider knobs
-static Sprite* s_sprKnobHorz   = PSPR(0x1b0, 0x204, 0x13, 0xe);    // 0x49f4d4
-static Sprite* s_sprKnobVert   = PSPR(0x1b0, 0x212, 0xe, 0x13);    // 0x49f494
+static Sprite* s_sprInfo       = PSPR(0x118, 0, 0xa0, 0x1b8);      // 0x49fb6c  the information pages
+static Sprite* s_sprBtnTop     = PSPR(0x1ca, 0x13b, 0x7e, 0x37);   // 0x49fb64  upper menu button
+static Sprite* s_sprNetBtnTop  = NSPR(0x1ca, 0x13b, 0x7e, 0x37);   // 0x49fb4c
+static Sprite* s_sprBtnBottom  = PSPR(0x1ca, 0x176, 0x7e, 0x37);   // 0x49fb40  lower menu button
+static Sprite* s_sprNetBtnBottom = NSPR(0x1ca, 0x9a, 0x7e, 0x37);  // 0x49fb90  new in 2.04: lower button of the net menus
+static Sprite* s_sprMenu       = PSPR(0x1b8, 0xdc, 0xa0, 0xdc);    // 0x49fb60  menu plates
+static Sprite* s_sprNetMenu    = NSPR(0x1b8, 0xdc, 0xa0, 0xdc);    // 0x49fb5c
+static Sprite* s_sprNetMenu2   = NSPR(0x1b8, 0, 0xa0, 0xdc);       // 0x49fb78
+static Sprite* s_sprNetRow0    = NSPR(0, 0, 0x118, 0x91);          // 0x49fb54  (never used)
+static Sprite* s_sprNetRow1    = NSPR(0, 0x91, 0x118, 100);        // 0x49fb88  (never used)
+static Sprite* s_sprKnobRound  = PSPR(0x196, 0x204, 0x19, 0x19);   // 0x49fb8c  slider knobs
+static Sprite* s_sprKnobHorz   = PSPR(0x1b0, 0x204, 0x13, 0xe);    // 0x49fb84
+static Sprite* s_sprKnobVert   = PSPR(0x1b0, 0x212, 0xe, 0x13);    // 0x49fb44
 
 // ===========================================================================
-// Buttons (0x423140). The menu buttons of entry.bmp, then the buttons of the set-up plates,
+// Buttons (0x423160). The menu buttons of entry.bmp, then the buttons of the set-up plates,
 // positioned by hand, then (2.03) the network menu and the league page on netplay.bmp.
 
-Button* g_pEntryBtn[NPAGES] = {             // 0x49f4e0
+Button* g_pEntryBtn[NPAGES] = {             // 0x49fb98
     new Button(ESPR(0x1de, 0x26,  0x7d, 0x36), NewGameClick),                  // 0
     new Button(ESPR(0x1de, 0x67,  0x7d, 0x36), LoadClick),                     // 1
     new Button(ESPR(0x1de, 0xa8,  0x7d, 0x36), NetworkClick),                  // 2
@@ -496,7 +494,7 @@ Button* g_pEntryBtn[NPAGES] = {             // 0x49f4e0
     new Button(s_sprBtnTop,    0x1de, 0x73, PlayLocalClick),                   // 8
     new Button(s_sprBtnTop,    0x1de, 0x73, PlayHostClick),                    // 9
     new Button(s_sprNetBtnTop, 0x1de, 0x73, HostClick),                        // 10
-    new Button(s_sprNetBtnTop, 0x1de, 0x74, JoinClick),                        // 11
+    new Button(s_sprNetBtnTop, 0x1de, 0x73, JoinClick),                        // 11 (2.03: y 0x74)
     new Button(s_sprBtnTop,    0x1de, 0x73, ChatClick),                        // 12
     new Button(s_sprBtnTop,    0x1de, 0x73, StartClick),                       // 13
     new Button(s_sprBtnTop,    0x1de, 0x73, ConnectClick),                     // 14
@@ -510,9 +508,10 @@ Button* g_pEntryBtn[NPAGES] = {             // 0x49f4e0
     new Button(s_sprBtnBottom, 0x1de, 0xae, HostBackClick),                    // 22
     new Button(s_sprBtnBottom, 0x1de, 0xae, LeaveLobbyClick),                  // 23
     new Button(s_sprBtnBottom, 0x1de, 0xae, JoinedClick),                      // 24
-    new Button(s_sprBtnBottom, 0x1de, 0xac, NetDoneClick),                     // 25
-    new Button(s_sprBtnBottom, 0x1de, 0xac, CloseClick),                       // 26
-    new Button(s_sprBtnBottom, 0x1de, 0xac, LeaveLobbyClick),                  // 27
+    // 25-27: 2.04 draws them from netplay.bmp, 2 pixels lower (2.03: s_sprBtnBottom at y 0xac)
+    new Button(s_sprNetBtnBottom, 0x1de, 0xae, NetDoneClick),                  // 25
+    new Button(s_sprNetBtnBottom, 0x1de, 0xae, CloseClick),                    // 26
+    new Button(s_sprNetBtnBottom, 0x1de, 0xae, LeaveLobbyClick),               // 27
     new Button(NSPR(600, 0x37,  0x7d, 0x36), SlotsClick),                      // 28
     new Button(NSPR(600, 0x6e,  0x7d, 0x36), LobbyClick),                      // 29
     new Button(NSPR(600, 0xa5,  0x7d, 0x36), IpxClick),                        // 30
@@ -529,7 +528,7 @@ Button* g_pEntryBtn[NPAGES] = {             // 0x49f4e0
 };
 
 // ===========================================================================
-// Set-up choices (static initialisers 0x424100-0x42514f)
+// Set-up choices (static initialisers 0x424120-0x42516f)
 
 static WRect* NewWRect(int x, int y, int w, int h)
 {
@@ -538,29 +537,29 @@ static WRect* NewWRect(int x, int y, int w, int h)
     return r;
 }
 
-// 0x424110  the edge pictures (2.03 moved the first four)
-static WRect* s_pEdgeRects[6] = {           // 0x49f588
+// 0x424120 / 0x424130  the edge pictures (2.03 moved the first four)
+static WRect* s_pEdgeRects[6] = {           // 0x49fc40
     NewWRect(0x1d, 199, 0x42, 0x37), NewWRect(0x5f, 199, 0x42, 0x37),
     NewWRect(0xa1, 199, 0x40, 0x37), NewWRect(0xe1, 199, 0x40, 0x37),
     NewWRect(0x9f, 0xaf, 0x83, 0x16), NULL,
 };
-// 0x424220
+// 0x424240
 static RectList* s_pEdgeList = new RectList(PSPR(8, 0x9a, 0x108, 0x52), 0x1c, 0xae,
-                                            s_pEdgeRects, EdgeSelect);     // 0x49f4c0
+                                            s_pEdgeRects, EdgeSelect);     // 0x49fb70
 
-// 0x4242f0  the rounds digits
-static WRect* s_pRoundsRects[9] = {         // 0x49f5a0
+// 0x424300 / 0x424310  the rounds digits
+static WRect* s_pRoundsRects[9] = {         // 0x49fc58
     NewWRect(0xac, 0x11f, 0x1a, 0x1a), NewWRect(0xca, 0x11f, 0x1a, 0x1a),
     NewWRect(0xe8, 0x11f, 0x1a, 0x1a), NewWRect(0x106, 0x11f, 0x1a, 0x1a),
     NewWRect(0xac, 0x13b, 0x1a, 0x1a), NewWRect(0xca, 0x13b, 0x1a, 0x1a),
     NewWRect(0xe8, 0x13b, 0x1a, 0x1a), NewWRect(0x106, 0x13b, 0x1a, 0x1a), NULL,
 };
-// 0x424460
+// 0x424480
 static RectList* s_pRoundsList = new RectList(PSPR(0x98, 0x10b, 0x78, 0x3c), 0xac, 0x11f,
-                                              s_pRoundsRects, RoundsSelect);   // 0x49f4c4
+                                              s_pRoundsRects, RoundsSelect);   // 0x49fb74
 
-// 0x424530
-static Widget* s_pBrainsItems[6] = {        // 0x49f5c8
+// 0x424550
+static Widget* s_pBrainsItems[6] = {        // 0x49fc80
     new Button(PSPR(0x118, 0x1b8, 0x1a, 0x1a), 0x88,  0x188, NULL),
     new Button(PSPR(0x132, 0x1b8, 0x1a, 0x1a), 0xa6,  0x188, NULL),
     new Button(PSPR(0x14c, 0x1b8, 0x1a, 0x1a), 0xc4,  0x188, NULL),
@@ -568,12 +567,12 @@ static Widget* s_pBrainsItems[6] = {        // 0x49f5c8
     new Button(PSPR(0x180, 0x1b8, 0x1a, 0x1a), 0x100, 0x188, NULL),
     NULL,
 };
-// 0x424800
+// 0x424820
 static List* s_pBrainsList = new List(PSPR(0x74, 0x174, 0x92, 0x1a), 0x88, 0x188,
-                                      s_pBrainsItems, BrainsSelect);      // 0x49f48c
+                                      s_pBrainsItems, BrainsSelect);      // 0x49fb3c
 
-// 0x4248d0
-static Widget* s_pTeamsItems[6] = {         // 0x49f5e0
+// 0x4248f0
+static Widget* s_pTeamsItems[6] = {         // 0x49fc98
     new Button(PSPR(0x19a, 0x1b8, 0x1a, 0x1a), 0x88,  0x1a6, NULL),
     new Button(PSPR(0x1b4, 0x1b8, 0x1a, 0x1a), 0xa6,  0x1a6, NULL),
     new Button(PSPR(0x1ce, 0x1b8, 0x1a, 0x1a), 0xc4,  0x1a6, NULL),
@@ -581,31 +580,34 @@ static Widget* s_pTeamsItems[6] = {         // 0x49f5e0
     new Button(PSPR(0x202, 0x1b8, 0x1a, 0x1a), 0x100, 0x1a6, NULL),
     NULL,
 };
-// 0x424ba0  QUIRK: the list keeps 2.01's place (0x85, 0x1a8) while 2.03 moved its items to
+// 0x424bc0  QUIRK: the list keeps 2.01's place (0x85, 0x1a8) while 2.03 moved its items to
 // (0x88.., 0x1a6); the brains list was moved with its items.
 static List* s_pTeamsList = new List(PSPR(0x71, 0x194, 0x92, 0x1a), 0x85, 0x1a8,
-                                     s_pTeamsItems, TeamsSelect);         // 0x49f4cc
+                                     s_pTeamsItems, TeamsSelect);         // 0x49fb7c
 
 static Slider* s_pTanksSlider = new Slider(PSPR(0x2c, 0x1d, 0xbd, 0x19), 0x40, 0x31,
-                                           s_sprKnobRound, TanksSelect, 7);        // 0x49f498  (0x424c70)
+                                           s_sprKnobRound, TanksSelect, 7);        // 0x49fb48  (0x424c90)
 static Slider* s_pCashSlider  = new Slider(PSPR(2, 0x5d, 0x10e, 0x19), 0x16, 0x71,
-                                           s_sprKnobRound, CashSelect, 10);        // 0x49f488  (0x424d40)
-static Slider* s_pRadSlider   = new Slider(NSPR(0x124, 0x48, 0x1e, 0x78), 0x138, 0x5c,
-                                           s_sprKnobHorz, RadSelect, 8);           // 0x49f4a8  (0x424e10)
-static Slider* s_pMaxPlayersSlider = new Slider(NSPR(0x16f, 0x47, 0x1e, 0x69), 0x183, 0x5b,
-                                           s_sprKnobHorz, MaxPlayersSelect, 7);    // 0x49f4b8  (0x424ee0)
-static Slider* s_pGravitySlider = new Slider(NSPR(300, 0xe6, 0x7e, 0x19), 0x140, 0xfa,
-                                           s_sprKnobVert, GravitySelect, 0x15);    // 0x49f4a0  (0x424fb0)
+                                           s_sprKnobRound, CashSelect, 10);        // 0x49fb38  (0x424d60)
+// The three sliders of the join-info page were moved and resized in 2.04 (netplay.bmp is
+// the same file as in 2.03). 2.03: (0x124, 0x48, 0x1e, 0x78) at (0x138, 0x5c);
+// (0x16f, 0x47, 0x1e, 0x69) at (0x183, 0x5b); (300, 0xe6, 0x7e, 0x19) at (0x140, 0xfa).
+static Slider* s_pRadSlider   = new Slider(NSPR(0x122, 0x41, 0x1e, 0x80), 0x136, 0x55,
+                                           s_sprKnobHorz, RadSelect, 8);           // 0x49fb58  (0x424e30)
+static Slider* s_pMaxPlayersSlider = new Slider(NSPR(0x16d, 0x3f, 0x1e, 0x70), 0x181, 0x53,
+                                           s_sprKnobHorz, MaxPlayersSelect, 7);    // 0x49fb68  (0x424f00)
+static Slider* s_pGravitySlider = new Slider(NSPR(0x12a, 0xe3, 0x7e, 0x19), 0x13e, 0xf7,
+                                           s_sprKnobVert, GravitySelect, 0x15);    // 0x49fb50  (0x424fd0)
 
-// 0x425080  the league page's rankings list (new in 2.03)
+// 0x4250a0  the league page's rankings list (new in 2.03)
 static ScrollList* s_pRankList = new ScrollList(NSPR(0xc, 0x152, 0x101, 0x5e), 0x20, 0x166,
-                                                ServerRankLine, NULL);       // 0x49f4d0
+                                                ServerRankLine, NULL);       // 0x49fb80
 
 // ===========================================================================
-// Texts (0x425150) and edit fields (0x4254a0). 2.01 had one Label array (g_pEntryLabel).
+// Texts (0x425170) and edit fields (0x4254c0). 2.01 had one Label array (g_pEntryLabel).
 // net.cpp uses g_pEntryText[3]/[4] and g_pEntryField[6]/[7] (the chat widgets).
 
-Text* g_pEntryText[7] = {                   // 0x49f5f8
+Text* g_pEntryText[7] = {                   // 0x49fcb0
     new Text(PSPR(0x129, 0x10, 0x80, 0x19b), 0x13d, 0x24, s_szInfo),       // 0 host info
     new Text(NSPR(0x129, 0x10d, 0x7f, 0x9b), 0x13e, 0x122, s_szInfo),      // 1 join info
     new Text(NSPR(0x174, 200, 0x34, 0x11), 0x188, 0xdc, s_szGravityText),  // 2 gravity per cent
@@ -616,7 +618,7 @@ Text* g_pEntryText[7] = {                   // 0x49f5f8
 };
 
 // 2.03: the owner page's callsign field allows 0x14 chars (2.01: 0x20 in the 0x18-byte buffer)
-TextField* g_pEntryField[8] = {             // 0x49f618
+TextField* g_pEntryField[8] = {             // 0x49fcd0
     new TextField(PSPR(0x11, 0x127, 0x7f, 0x14), 0x25, 0x13b, g_szOwnerCallsign, 0x14),  // 0 set-up callsign
     new TextField(PSPR(0x42, 0x1c5, 0xca, 0x10), 0x56, 0x21, g_szOwnerName, 0x80),       // 1-5 owner page
     new TextField(PSPR(0x42, 0x1df, 0xca, 0x10), 0x56, 0x3b, g_szOwnerAddr1, 0x80),
@@ -639,16 +641,16 @@ TextField* g_pEntryField[8] = {             // 0x49f618
 #define s_pServerChatEdit   g_pEntryField[7]
 
 // ===========================================================================
-// Pages (0x425910). Areas: 0 menu top, 1 menu bottom, 2 right column, 3-6 set-up rows,
+// Pages (0x425930). Areas: 0 menu top, 1 menu bottom, 2 right column, 3-6 set-up rows,
 // 7 the frame.
 
-static const int s_nPageGroup[NPAGES] = {   // 0x456230
+static const int s_nPageGroup[NPAGES] = {   // 0x456950
     7, 7, 7, 7,  0, 1, 2, 3, 4, 5, 6,  1, 3, 4, 5, 6,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  2, 2, 2, 2, 2, 2,
     3, 3, 4, 3, 4, 5, 6,
 };
 
-Container* g_pEntryPage[NPAGES] = {         // 0x49f638
+Container* g_pEntryPage[NPAGES] = {         // 0x49fcf0
     new Container(ESPR(0, 0, 0x280, 0x14),        0, 0, NULL),          // 0
     new Container(ESPR(0, 0x1cc, 0x280, 0x14),    0, 0x1cc, NULL),      // 1
     new Container(ESPR(0, 0x14, 0x14, 0x1b8),     0, 0x14, NULL),       // 2
@@ -699,10 +701,10 @@ Container* g_pEntryPage[NPAGES] = {         // 0x49f638
 // ===========================================================================
 // Building and navigation
 
-static int ChatEnter(TextField*);           // 0x421e50
-static int ServerChatEnter(TextField*);     // 0x421e60
+static int ChatEnter(TextField*);           // 0x421df0
+static int ServerChatEnter(TextField*);     // 0x421e00
 
-// 0x4218c0
+// 0x421870
 static void BuildEntry(void)
 {
     InitPages(false);
@@ -765,81 +767,81 @@ static void BuildEntry(void)
     p[26]->AddChild(b[26]);
     p[27]->AddChild(b[27]);
     p[35]->AddChild(s_pChatLog);
-    s_pChatLog->SetStyle(g_hfArial12, g_crWhite, 0, 0);
+    s_pChatLog->SetStyle(g_hfArial12, g_crWhite, 0);
     p[36]->AddChild(s_pChatTitle);
-    s_pChatTitle->SetStyle(g_hfSystem12, g_crYellow, 0, TEXT_CENTRE);
+    s_pChatTitle->SetStyle(g_hfSystem12, g_crYellow, TEXT_CENTRE);
     p[36]->AddChild(s_pChatEdit);
-    s_pChatEdit->SetStyle(g_hfArial15, g_crWhite, 0, 1, ChatEnter);
+    s_pChatEdit->SetStyle(g_hfArial15, g_crWhite, 1, ChatEnter);
     p[37]->AddChild(s_pServerChatLog);
-    s_pServerChatLog->SetStyle(g_hfArial12, g_crWhite, 0, 0);
+    s_pServerChatLog->SetStyle(g_hfArial12, g_crWhite, 0);
     p[38]->AddChild(s_pServerChatTitle);
-    s_pServerChatTitle->SetStyle(g_hfSystem12, g_crYellow, 0, TEXT_CENTRE);
+    s_pServerChatTitle->SetStyle(g_hfSystem12, g_crYellow, TEXT_CENTRE);
     p[38]->AddChild(s_pServerChatEdit);
-    s_pServerChatEdit->SetStyle(g_hfArial15, g_crWhite, 0, 1, ServerChatEnter);
+    s_pServerChatEdit->SetStyle(g_hfArial15, g_crWhite, 1, ServerChatEnter);
     p[30]->AddChild(s_pHostInfo);
-    s_pHostInfo->SetStyle(g_hfArial12, g_crWhite, 0, 0);
+    s_pHostInfo->SetStyle(g_hfArial12, g_crWhite, 0);
     for (int i = 34; i <= 40; i++)
         p[39]->AddChild(b[i]);
     p[40]->AddChild(s_pRankList);
     s_pRankList->selColor = g_crBlack;
-    s_pRankList->font = g_hfArial12;
+    s_pRankList->font = g_hfFixedsys9;      // 2.04 (2.03: Arial 12)
     s_pRankList->color = g_crGreen2;
 }
 
-// 0x421e50  Enter in the chat line (2.01 also traced "Send Chat")
+// 0x421df0  Enter in the chat line (2.01 also traced "Send Chat")
 static int ChatEnter(TextField*)
 {
     NetSendChat();
     return 1;
 }
 
-// 0x421e60  Enter in the league's chat line: to the Blast Net server
+// 0x421e00  Enter in the league's chat line: to the Blast Net server
 static int ServerChatEnter(TextField*)
 {
     ServerSendChat();
     return 1;
 }
 
-// 0x421e70  the session chat region is shown: its title, an empty log
+// 0x421e10  the session chat region is shown: its title, an empty log
 static void ChatInit(void)
 {
     s_pChatTitle->SetTextCopy("Blast Doors Network Game\ntype message, hit enter");
     g_szChat[0] = '\0';
 }
 
-static void NewGameClick(Button*)   { SetupMenu(); }                        // 0x421e90
+static void NewGameClick(Button*)   { SetupMenu(); }                        // 0x421e30
 
-static void LoadClick(Button*)                                              // 0x421ea0
+static void LoadClick(Button*)                                              // 0x421e40
 {
     if (LoadGame())
         PostMessageA(g_hWndEntry, WM_BD_STORE, 0, 0);
 }
 
-// 0x42e510 lies in store.cpp's range (store.cpp's HelpClick 0x42e4e0 is next to it); it stays
+// 0x42e5e0 lies in store.cpp's range (store.cpp's HelpClick 0x43c450 is next to it); it stays
 // here as in the 2.01 reconstruction
-void OptionsClick(Button*)          { ShowOptions(false); }                 // 0x42e510
-static void QuitClick(Button*)      { PostQuitMessage(0); }                 // 0x421ec0
+void OptionsClick(Button*)          { ShowOptions(false); }                 // 0x42e5e0
+static void QuitClick(Button*)      { PostQuitMessage(0); }                 // 0x421e70
 
-static void LogoClick(Button*)                                              // 0x421ed0
+static void LogoClick(Button*)                                              // 0x421e80
 {
     g_pEntryPage[5]->StartShowHide(NULL);
     g_pEntryPage[11]->StartShowHide(NULL);
 }
 
-static void PlayLocalClick(Button*)                                         // 0x421ef0
+static void PlayLocalClick(Button*)                                         // 0x421ea0
 {
     g_Round.type = 0;
     g_nHumans = 1;
     PostMessageA(g_hWnd, WM_BD_STORE, 0, 0);
 }
 
-static void PlayHostClick(Button*)                                          // 0x421f20
+static void PlayHostClick(Button*)                                          // 0x421ed0
 {
     g_Round.type = 1;
     PostMessageA(g_hWnd, WM_BD_STORE, 0, 0);
 }
 
-static void HostClick(Button*)                                              // 0x421f40
+static void HostClick(Button*)                                              // 0x421ef0
 {
     char name[256];
     g_Round.startTime = timeGetTime();
@@ -848,7 +850,7 @@ static void HostClick(Button*)                                              // 0
         HostMenu();
 }
 
-static void JoinClick(Button*)                                              // 0x421fb0
+static void JoinClick(Button*)                                              // 0x421f60
 {
     if (NetServerHost())
         NetLobbyHost();
@@ -856,25 +858,25 @@ static void JoinClick(Button*)                                              // 0
         PlayBoing();
 }
 
-static void ChatClick(Button*)      { ChatMenu(); }                         // 0x421fd0
-static void ConnectClick(Button*)   { ConnectMenu(); }                      // 0x421fe0
+static void ChatClick(Button*)      { ChatMenu(); }                         // 0x421f80
+static void ConnectClick(Button*)   { ConnectMenu(); }                      // 0x421f90
 
-static void StartClick(Button*)                                             // 0x421ff0
+static void StartClick(Button*)                                             // 0x421fa0
 {
     NetStartGame();
     PostMessageA(g_hWnd, WM_BD_STORE, 0, 0);
 }
 
-static void BackClick(Button*)      { InitPages(true); }                    // 0x422010
+static void BackClick(Button*)      { InitPages(true); }                    // 0x421fc0
 
-static void NetworkClick(Button*)                                           // 0x422020
+static void NetworkClick(Button*)                                           // 0x421e60
 {
     NetOpen();
     NetMenuInit();
     NetMenu();
 }
 
-static void NetBackClick(Button*)                                           // 0x422030
+static void NetBackClick(Button*)                                           // 0x421fd0
 {
     KillTimer(g_hWnd, 2);
     NetOpen();
@@ -882,7 +884,7 @@ static void NetBackClick(Button*)                                           // 0
     NetMenu();
 }
 
-static void SessionBackClick(Button*)                                       // 0x422050
+static void SessionBackClick(Button*)                                       // 0x421ff0
 {
     NetCloseServer();
     NetOpen();
@@ -890,25 +892,25 @@ static void SessionBackClick(Button*)                                       // 0
     NetMenu();
 }
 
-static void HostBackClick(Button*)   { HostMenu(); }                        // 0x422070
-static void JoinedClick(Button*)     { JoinedMenu(); }                      // 0x422080
+static void HostBackClick(Button*)   { HostMenu(); }                        // 0x422010
+static void JoinedClick(Button*)     { JoinedMenu(); }                      // 0x422030
 
-static void NetDoneClick(Button*)                                           // 0x422090
+static void NetDoneClick(Button*)                                           // 0x422040
 {
     NetClose();
     InitPages(true);
     SaveSettings();
 }
 
-static void CloseClick(Button*)                                             // 0x4220b0
+static void CloseClick(Button*)                                             // 0x422060
 {
     g_lpDP->Close();
     ProtocolMenu();
 }
 
-static void LeaveLobbyClick(Button*) { NetLeaveLobby(); }                   // 0x4220c0
+static void LeaveLobbyClick(Button*) { NetLeaveLobby(); }                   // 0x422020
 
-// 0x4220d0  a network game needs a callsign
+// 0x422070  a network game needs a callsign
 static bool CheckCallsign(void)
 {
     if (strlen(g_szOwnerCallsign) == 0) {
@@ -918,13 +920,13 @@ static bool CheckCallsign(void)
     return true;
 }
 
-static void SlotsClick(Button*)                                             // 0x422100
+static void SlotsClick(Button*)                                             // 0x4220a0
 {
     NetClose();
     SlotsMenu();
 }
 
-// 0x422110  "Blast Net": three tries to reach the server, then the league page (2.03; 2.01
+// 0x4220b0  "Blast Net": three tries to reach the server, then the league page (2.03; 2.01
 // went to the server's game list)
 static void LobbyClick(Button*)
 {
@@ -943,7 +945,7 @@ static void LobbyClick(Button*)
     ShowMessage("Could Not Establish Connection.  Please Check Your Settings and Try Again.");
 }
 
-static void IpxClick(Button*)                                               // 0x422170
+static void IpxClick(Button*)                                               // 0x422110
 {
     if (CheckCallsign() && g_lpDP->InitializeConnection(g_pConn[0], 0) == 0) {
         ProtocolMenu();
@@ -951,7 +953,7 @@ static void IpxClick(Button*)                                               // 0
     }
 }
 
-static void TcpClick(Button*)                                               // 0x4221a0
+static void TcpClick(Button*)                                               // 0x422140
 {
     if (CheckCallsign() && AskAddress((char*)"Enter TCPIP Address: (Blank to Host)", s_szTcpAddr, 0x40)
         && NetConnectTcp(s_szTcpAddr)) {
@@ -960,7 +962,7 @@ static void TcpClick(Button*)                                               // 0
     }
 }
 
-static void ModemClick(Button*)                                             // 0x4221e0
+static void ModemClick(Button*)                                             // 0x422180
 {
     if (CheckCallsign() && AskAddress((char*)"Enter Phone Number: (Blank to Host)", s_szPhone, 0x40)
         && NetConnectModem(s_szPhone)) {
@@ -969,7 +971,7 @@ static void ModemClick(Button*)                                             // 0
     }
 }
 
-static void SerialClick(Button*)                                            // 0x422220
+static void SerialClick(Button*)                                            // 0x4221c0
 {
     if (CheckCallsign() && g_lpDP->InitializeConnection(g_pConn[3], 0) == 0) {
         ProtocolMenu();
@@ -977,47 +979,47 @@ static void SerialClick(Button*)                                            // 0
     }
 }
 
-// 0x422250-0x422330  the league page's buttons ask the server for a ranking list:
+// 0x4221f0-0x4222c0  the league page's buttons ask the server for a ranking list:
 // 0 the players in the chat region, 1-4 most kills, 5-8 top score (today/week/month/year)
-static void RankChatClick(Button*)  { ServerAskRanking(0); }                // 0x422250
+static void RankChatClick(Button*)  { ServerAskRanking(0); }                // 0x4221f0
 
-static void RankKillsClick(Button*)                                         // 0x422260
+static void RankKillsClick(Button*)                                         // 0x422200
 {
     s_nRankScore = 0;
     ServerAskRanking(s_nRankPeriod + 1);
 }
 
-static void RankScoreClick(Button*)                                         // 0x422280
+static void RankScoreClick(Button*)                                         // 0x422220
 {
     s_nRankScore = 1;
     ServerAskRanking(s_nRankPeriod + 5);
 }
 
-static void RankTodayClick(Button*)                                         // 0x4222a0
+static void RankTodayClick(Button*)                                         // 0x422240
 {
     s_nRankPeriod = 0;
     ServerAskRanking((s_nRankScore ? 4 : 0) + 1);
 }
 
-static void RankWeekClick(Button*)                                          // 0x4222d0
+static void RankWeekClick(Button*)                                          // 0x422260
 {
     s_nRankPeriod = 1;
     ServerAskRanking((s_nRankScore ? 4 : 0) + 2);
 }
 
-static void RankMonthClick(Button*)                                         // 0x422300
+static void RankMonthClick(Button*)                                         // 0x422290
 {
     s_nRankPeriod = 2;
     ServerAskRanking((s_nRankScore ? 4 : 0) + 3);
 }
 
-static void RankYearClick(Button*)                                          // 0x422330
+static void RankYearClick(Button*)                                          // 0x4222c0
 {
     s_nRankPeriod = 3;
     ServerAskRanking((s_nRankScore ? 4 : 0) + 4);
 }
 
-// 0x422360  shows page p in its area. If the page it replaces has the same picture, the
+// 0x4222f0  shows page p in its area. If the page it replaces has the same picture, the
 // switch is immediate; otherwise both slide.
 void EntrySetPage(int p)
 {
@@ -1042,7 +1044,7 @@ void EntrySetPage(int p)
     page->state = 1;
 }
 
-// 0x4223e0  the main menu; keep: leave the other pages as they are (they slide out)
+// 0x422370  the main menu; keep: leave the other pages as they are (they slide out)
 void InitPages(bool keep)
 {
     if (!keep) {
@@ -1055,48 +1057,48 @@ void InitPages(bool keep)
         EntrySetPage(i);
 }
 
-static void SetupMenu(void)                                                 // 0x422430
+static void SetupMenu(void)                                                 // 0x4223c0
 {
     EntrySetPage(16); EntrySetPage(6); EntrySetPage(12); EntrySetPage(13); EntrySetPage(14); EntrySetPage(15);
 }
 
-static void NetMenu(void)                                                   // 0x422470
+static void NetMenu(void)                                                   // 0x422400
 {
     NetMenuInit();
     EntrySetPage(25); EntrySetPage(28); EntrySetPage(34); EntrySetPage(8); EntrySetPage(9); EntrySetPage(10);
 }
 
-static void SlotsMenu(void)                                                 // 0x4224c0
+static void SlotsMenu(void)                                                 // 0x422450
 {
     InitSlotNames();
     EntrySetPage(17); EntrySetPage(32); EntrySetPage(12); EntrySetPage(13); EntrySetPage(14); EntrySetPage(15);
 }
 
-static void ProtocolMenu(void)                                              // 0x422510
+static void ProtocolMenu(void)                                              // 0x4224a0
 {
     SessionListInit();
     EntrySetPage(18); EntrySetPage(29); EntrySetPage(7); EntrySetPage(8); EntrySetPage(9); EntrySetPage(10);
 }
 
-void HostMenu(void)                                                         // 0x422560
+void HostMenu(void)                                                         // 0x4224f0
 {
     ChatInit();
     EntrySetPage(21); EntrySetPage(33); EntrySetPage(12); EntrySetPage(13); EntrySetPage(14); EntrySetPage(15);
 }
 
-// 0x4225b0  joined a game: 2.03 shows the chat on the left (2.01: pages 35, 8)
+// 0x422540  joined a game: 2.03 shows the chat on the left (2.01: pages 35, 8)
 void ClientMenu(void)
 {
     ChatInit();
     EntrySetPage(26); EntrySetPage(30); EntrySetPage(35); EntrySetPage(36); EntrySetPage(9); EntrySetPage(10);
 }
 
-static void ChatMenu(void)                                                  // 0x422600
+static void ChatMenu(void)                                                  // 0x422590
 {
     EntrySetPage(22); EntrySetPage(30); EntrySetPage(35); EntrySetPage(36); EntrySetPage(9); EntrySetPage(10);
 }
 
-// 0x422640  the Blast Net page: the server's game list on the right, the Online Demolition
+// 0x4225d0  the Blast Net page: the server's game list on the right, the Online Demolition
 // League (chat region and rankings) on the left (2.01: the game list over the menu art)
 void SessionMenu(void)
 {
@@ -1106,19 +1108,19 @@ void SessionMenu(void)
     EntrySetPage(19); EntrySetPage(31); EntrySetPage(37); EntrySetPage(38); EntrySetPage(39); EntrySetPage(40);
 }
 
-void JoinedMenu(void)                                                       // 0x4226a0
+void JoinedMenu(void)                                                       // 0x422630
 {
     ChatInit();
     EntrySetPage(23); EntrySetPage(33); EntrySetPage(12); EntrySetPage(13); EntrySetPage(14); EntrySetPage(15);
 }
 
-void LobbyClientMenu(void)                                                  // 0x4226f0
+void LobbyClientMenu(void)                                                  // 0x422680
 {
     ChatInit();
     EntrySetPage(27); EntrySetPage(30); EntrySetPage(35); EntrySetPage(36); EntrySetPage(9); EntrySetPage(10);
 }
 
-static void ConnectMenu(void)                                               // 0x422740
+static void ConnectMenu(void)                                               // 0x4226d0
 {
     EntrySetPage(24); EntrySetPage(30); EntrySetPage(35); EntrySetPage(36); EntrySetPage(9); EntrySetPage(10);
 }
@@ -1126,7 +1128,7 @@ static void ConnectMenu(void)                                               // 0
 // ===========================================================================
 // Set-up selections: v < 0 returns the current choice, otherwise sets it
 
-static int EdgeSelect(int v)                                                // 0x422780
+static int EdgeSelect(int v)                                                // 0x422710
 {
     if (v < 0)
         return g_nEdge;
@@ -1135,7 +1137,7 @@ static int EdgeSelect(int v)                                                // 0
     return g_nEdge = v;
 }
 
-static int RoundsSelect(int v)                                              // 0x4227a0
+static int RoundsSelect(int v)                                              // 0x422730
 {
     if (v < 0)
         return s_nRoundsIdx;
@@ -1146,7 +1148,7 @@ static int RoundsSelect(int v)                                              // 0
     return v;
 }
 
-static int BrainsSelect(int v)                                              // 0x4227d0
+static int BrainsSelect(int v)                                              // 0x422760
 {
     if (v < 0)
         return g_nBrains;
@@ -1155,7 +1157,7 @@ static int BrainsSelect(int v)                                              // 0
     return g_nBrains = v;
 }
 
-static int TeamsSelect(int v)                                               // 0x4227f0
+static int TeamsSelect(int v)                                               // 0x422780
 {
     if (v < 0)
         return g_nTeams;
@@ -1164,7 +1166,7 @@ static int TeamsSelect(int v)                                               // 0
     return g_nTeams = v;
 }
 
-// 0x422810  2-8 tanks, never fewer than the humans; the network limit follows
+// 0x4227a0  2-8 tanks, never fewer than the humans; the network limit follows
 static int TanksSelect(int v)
 {
     if (v < 0)
@@ -1178,7 +1180,7 @@ static int TanksSelect(int v)
     return g_nTanks - 2;
 }
 
-static int CashSelect(int v)                                                // 0x422870
+static int CashSelect(int v)                                                // 0x422800
 {
     if (v < 0)
         return g_nStartCash / 1000 - 1;
@@ -1186,7 +1188,7 @@ static int CashSelect(int v)                                                // 0
     return g_nStartCash / 1000 - 1;
 }
 
-static int RadSelect(int v)                                                 // 0x4228d0
+static int RadSelect(int v)                                                 // 0x422860
 {
     if (v < 0)
         return g_nRadLimit / 75 - 1;
@@ -1194,7 +1196,7 @@ static int RadSelect(int v)                                                 // 0
     return g_nRadLimit / 75 - 1;
 }
 
-static int MaxPlayersSelect(int v)                                          // 0x422930
+static int MaxPlayersSelect(int v)                                          // 0x4228c0
 {
     if (v < 0)
         return g_nMaxPlayers - 2;
@@ -1205,7 +1207,7 @@ static int MaxPlayersSelect(int v)                                          // 0
     return g_nMaxPlayers - 2;
 }
 
-static int GravitySelect(int v)                                             // 0x422970
+static int GravitySelect(int v)                                             // 0x422900
 {
     if (v < 0)
         return g_nGravity - 1;
@@ -1217,10 +1219,10 @@ static int GravitySelect(int v)                                             // 0
     return g_nGravity - 1;
 }
 
-// 0x4229a0  the rankings list's text (new in 2.03): line 0 is the heading, lines 1.. the
+// 0x422930  the rankings list's text (new in 2.03): line 0 is the heading, lines 1.. the
 // entries; at least 2 lines ("List Currently Empty").
-// QUIRK: the bracketed number is taken from the next entry's g_nRankNumber (index i, where
-// the name and value use i - 1); for the last entry that is past the received ones.
+// 2.04 reads all three fields of entry i - 1 (2.03 took the first number from entry i, past the
+// received ones on the last line; 2.04 fixed that along with RecvRankList).
 static int ServerRankLine(int i, char* out)
 {
     if (i == -1)
@@ -1228,22 +1230,25 @@ static int ServerRankLine(int i, char* out)
     if (out == NULL)
         return 0;
     if (i == 0) {
-        strcpy(out, s_szRankHeadings[g_nRankMode]);
+#ifndef BD_ORIGINAL
+        // WIN11: before the first answer g_nRankMode is 10, whose heading is NULL; the
+        // original would strcpy from address 0 if the list were drawn before any request
+        if (s_szRankHeadings[g_nRankMode] == NULL) {
+            out[0] = 0;
+            return 0;
+        }
+#endif
+        strcpy(out, s_szRankHeadings[g_nRankMode]);   // QUIRK: NULL while g_nRankMode is 10
         return 0;
     }
     if (i == 1 && g_nRanks == 0) {
         sprintf(out, "List Currently Empty");
         return 0;
     }
-    if (g_nRankMode == 0) {
+    if (g_nRankMode == 8) {     // 2.04 (2.03: 0, the chat region's players)
         sprintf(out, "%d - %s", i, g_szRankName[i - 1]);
         return 0;
     }
-#ifdef BD_ORIGINAL
-    int number = g_nRankNumber[i];
-#else
-    int number = i < 20 ? g_nRankNumber[i] : 0;     // WIN11: the original reads past the array
-#endif
-    sprintf(out, "%d [%d] - %s", number, g_nRankValue[i - 1], g_szRankName[i - 1]);
+    sprintf(out, "%d [%d] - %s", g_nRankNumber[i - 1], g_nRankValue[i - 1], g_szRankName[i - 1]);
     return 0;
 }

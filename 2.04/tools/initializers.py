@@ -1,4 +1,4 @@
-"""List the CRT __xc static-initializer table (0x450004-0x4502d8) of Blast.exe 2.03.
+"""List the CRT __xc static-initializer table (0x450004-0x4502d8) of Blast.exe 2.04.
 
 Each entry is a 5-10 byte stub that jumps to (or calls, then jumps to) the real body.
 For every stub the bodies it reaches are disassembled to their first ret, and the calls,

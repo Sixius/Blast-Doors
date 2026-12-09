@@ -1,8 +1,13 @@
-// round.cpp - game and round flow (original 0x412c10-0x4132af, the end of the module that
-// starts with the objects at 0x40fed0; see objects.cpp and world.cpp).
+// round.cpp - game and round flow (original 0x412c60-0x4132df, the end of the module that
+// starts with the objects at 0x40ff20; see objects.cpp and world.cpp).
 //
 // NewGame resets the game; StartRound builds the next round's map and puts the tanks on it. The
 // first round also shuffles the tank colours and names the computer players.
+//
+// 2.04 split 2.03's StartRound in two: the per-round resets (dead count, Peace streak, radiation,
+// game speed, turn timer, view) moved to ResetRoundState, which runs when the store opens. The
+// first round goes through StartNewRound (both); after a battle the results screen runs
+// StartRound, and the resets follow when the player moves on to the store.
 
 #include <stdio.h>
 #include <string.h>
@@ -21,10 +26,9 @@ static int SlotOfPlayer(DWORD id)
     return -1;
 }
 
-// 0x412c10
+// 0x412c60
 void NewGame(void)
 {
-    Trace("+++Game Data+++");
     g_nLocalTank = 0;
     ClearObjects();
     ResetNames();
@@ -48,24 +52,36 @@ void NewGame(void)
     }
 }
 
-// 0x412cc0
+// 0x412d00  NEW in 2.04: the first round (from the entry screen): StartRound, then the resets
+void StartNewRound(void)
+{
+    StartRound();
+    ResetRoundState();
+}
+
+// 0x412d10  NEW in 2.04: the per-round resets 2.03 did inside StartRound
+void ResetRoundState(void)
+{
+    g_Round.dead = 0;
+    g_Round.streak = 0;
+    g_Round.radiation = 0;
+    g_bNewRound = true;
+    g_nPhase = 0;
+    g_nGameSpeed = 1;
+    g_dwTurnTime = 0xc000;
+    SetViewAngle(0);
+    SetTilt(45);
+}
+
+// 0x412d60  the next round's map and tanks (without the resets, see ResetRoundState)
 void StartRound(void)
 {
     if (g_bHost)
         g_Round.round++;
-    Trace("+++Round Data[%d]+++", g_Round.round);
+    Trace("+++Final Round=[%d]+++", g_Round.round);
     g_Turns.Reset();
-    g_Round.dead = 0;
-    g_Round.streak = 0;
-    g_Round.radiation = 0;
     ClearShots();
     ClearBlastLog();
-    g_bNewRound = true;
-    g_nGameSpeed = 1;
-    g_dwTurnTime = 0xc000;
-    g_nPhase = 0;
-    SetViewAngle(0);
-    SetTilt(45);
     if (!g_bNetGame)
         g_Round.startTime = timeGetTime();
     ClearObjects();
@@ -76,7 +92,7 @@ void StartRound(void)
     ReadyForRound();
 }
 
-// 0x412d80  the same resets for a player joining a round in progress (from the network)
+// 0x412dd0  the same resets for a player joining a round in progress (from the network)
 void JoinRound(void)
 {
     g_nGameSpeed = 1;
@@ -87,7 +103,7 @@ void JoinRound(void)
     ClearObjects();
 }
 
-// 0x412dc0  colours, names, money and stock for the whole game
+// 0x412e10  colours, names, money and stock for the whole game
 void FirstRound(void)
 {
     Trace("***Prep One=%d***", g_Round.type);
@@ -130,7 +146,7 @@ void FirstRound(void)
     }
 }
 
-// 0x412f90  each tank on a random cell inside the arena, away from the edge and the others
+// 0x412fe0  each tank on a random cell inside the arena, away from the edge and the others
 void PlaceTanks(void)
 {
     bd_srand(g_Round.startTime + g_Round.round);
@@ -151,7 +167,7 @@ void PlaceTanks(void)
     }
 }
 
-// 0x4130b0
+// 0x413100
 void ResetNames(void)
 {
     char s[20];
@@ -164,7 +180,7 @@ void ResetNames(void)
     g_nHumans = 0;
 }
 
-// 0x413110  scores cleared; the computer players shop and get ready
+// 0x413160  scores cleared; the computer players shop and get ready
 void ReadyForRound(void)
 {
     Trace("resetTankValues");
@@ -185,7 +201,7 @@ void ReadyForRound(void)
     }
 }
 
-// 0x4131b0  repaired, power to match its structure, barrel at 45 degrees, a weapon picked
+// 0x413200  repaired, power to match its structure, barrel at 45 degrees, a weapon picked
 void ReadyTank(Tank* t)
 {
     t->ApplyUpgradeFlags();
@@ -195,14 +211,12 @@ void ReadyTank(Tank* t)
     AiPickWeapon(t);
 }
 
-// 0x413220  EnumPlayers callback: a network player's name onto their tank
+// 0x413270  EnumPlayers callback: a network player's name onto their tank
 static BOOL FAR PASCAL NameNetPlayer(DPID id, DWORD type, LPCDPNAME name, DWORD, LPVOID)
 {
-    Trace("***TankName");
     if (type != DPPLAYERTYPE_PLAYER)
         return FALSE;
     int slot = SlotOfPlayer(id);
-    Trace("***name=%d<%s>", slot, name->lpszShortNameA);
     Tank* t = GetTank(slot);
     if (t != NULL) {
         strncpy(t->name, name->lpszShortNameA, sizeof t->name);

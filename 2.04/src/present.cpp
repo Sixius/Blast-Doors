@@ -1,14 +1,14 @@
 // present.cpp - trig tables, putting the back buffer on the screen, palette fades
-// (original 0x4132b0-0x41399f).
+// (original 0x4132e0-0x4139cf).
 
 #include "blast.h"
 #include <math.h>
 
-int g_nSin[361];        // 0x464410
-int g_nCos[361];        // 0x4638c0
-int g_nTan[361];        // 0x463e68
+int g_nSin[361];        // 0x464ac0
+int g_nCos[361];        // 0x463f70
+int g_nTan[361];        // 0x464518
 
-// 0x4132b0
+// 0x4132e0
 // 1024 * sin/cos/tan of each whole degree, rounded by adding a half and truncating.
 // QUIRK: degrees are converted with 0.0174532777..., which is 3.14159/180, not pi/180.
 void BuildTrigTables(void)
@@ -24,7 +24,7 @@ void BuildTrigTables(void)
     g_nTan[360] = g_nTan[0];
 }
 
-// 0x413370
+// 0x4133a0
 // Full screen: flip. Window: wait for the vertical blank and copy the back buffer with GDI.
 void PresentScreen(void)
 {
@@ -46,7 +46,7 @@ void PresentScreen(void)
     g_lpDDSBack->Unlock(ddsd.lpSurface);
 }
 
-// 0x413470
+// 0x4134a0
 // Copies one rectangle of the back buffer (sx, sy, w, h) to (x, y) on the screen.
 void PresentRect(int x, int y, int w, int h, int sx, int sy)
 {
@@ -77,7 +77,7 @@ void PresentRect(int x, int y, int w, int h, int sx, int sy)
     g_lpDDSBack->Unlock(ddsd.lpSurface);
 }
 
-// 0x413650
+// 0x413680
 // Presents the frame moved by up to 4 pixels each way at random (a shot's impact, through
 // g_bShakeScreen), after waiting for the vertical blank.
 void ShakeScreen(void)
@@ -110,7 +110,7 @@ void ShakeScreen(void)
     g_bShakeScreen = false;
 }
 
-// 0x413760
+// 0x413790
 // Presents the screen box (l, t)-(r, b) of the back buffer, clipped to the screen.
 void PresentBox(int l, int t, int r, int b)
 {
@@ -132,7 +132,7 @@ void PresentBox(int l, int t, int r, int b)
     PresentRect(rc.left, rc.top, w, h, l, t);
 }
 
-// 0x413820
+// 0x413850
 // Fades entries 1-254 of the hardware palette to black over ms milliseconds (full screen only).
 void FadeOut(int ms)
 {
@@ -158,7 +158,7 @@ void FadeOut(int ms)
     }
 }
 
-// 0x4138e0
+// 0x413910
 void FadeIn(int ms)
 {
     if (!g_bFullScreen)
