@@ -10,7 +10,7 @@ rem The sources are listed in the original exe's module order (static initialise
 rem link order, and the game depends on that); fan.cpp is new and goes last.
 setlocal
 cd /d "%~dp0"
-call "%~dp0..\vcenv.bat" || exit /b 1
+call "..\vcenv.bat" || exit /b 1
 set OUT=build
 if defined BD_OUT set OUT=%BD_OUT%
 if not exist %OUT% mkdir %OUT%
