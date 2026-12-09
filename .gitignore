@@ -19,7 +19,8 @@ Art/
 Music/
 Quips/
 Waves/
-# 2.1 doubles as a game folder: the game's own files and what the game writes
+# game files, in case someone plays from inside 2.1 (build.bat copies the exe to a separate
+# game folder instead, see 2.1/README.md)
 /2.1/Blast.exe
 /2.1/Blast.ini
 /2.1/Text/

@@ -1,3 +1,4 @@
 # cmd.exe needs CRLF in batch files (labels and goto break with LF)
 *.bat text eol=crlf
 *.sh  text eol=lf
+2.1/How[[:space:]]to[[:space:]]play.txt text eol=crlf
