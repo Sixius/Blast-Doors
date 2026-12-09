@@ -22,7 +22,7 @@ The first four are faithful reconstructions. They keep the original behaviour, b
 
 ## How it was done
 
-Each version was decompiled with Ghidra. Then every function was rewritten by hand as readable C++ and tested against the original exe until the two behaved the same. One function in the source matches one function in the exe, in the same order. Each carries its original address as a comment, `// 0x41bc20`, so you can always find the machine code it came from.
+Each version was decompiled with Ghidra. Then every function was rewritten as readable C++ and tested against the original exe until the two behaved the same. Most of that work was done with an AI model; see [AI disclosure](#ai-disclosure) below. One function in the source matches one function in the exe, in the same order. Each carries its original address as a comment, `// 0x41bc20`, so you can always find the machine code it came from.
 
 Versions 2.03 and 2.04 started as copies of the previous version's source. Their functions were matched against the older exe (see [`compare/`](compare/)), and only the changed ones were rewritten. That comparison also gave the first real list of what changed in each release, which the developers never published: see [PATCH-NOTES.md](PATCH-NOTES.md).
 
@@ -66,6 +66,18 @@ Network play needs DirectPlay, which Windows 10 and 11 still include as an optio
 - [PATCH-NOTES.md](PATCH-NOTES.md): what every release changed and broke, worked out from the code.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how changes are kept apart per version.
 - Each version folder has a README about its exe and its reconstruction, a CHANGELOG, and `notes/` with the findings by address.
+
+## AI disclosure
+
+This project was reverse engineered with the help of AI. Anthropic's Claude did most of the analysis and writing: reading the decompiled code and disassembly, naming functions and data, rewriting each function as C++, comparing versions, testing builds against the original exes, and drafting the documentation. A person directed the work, decided what the project should be and how faithful it should stay, playtested every version, and reviewed the results.
+
+What that means for you:
+
+- The source is a reconstruction, not the original code. It was checked against the original exes by testing and by comparing behaviour, but not every path could be tested. Network play in particular is untested. There will be mistakes.
+- Names of functions, variables and structures are educated guesses. Only the addresses come from the exe.
+- The patch notes and changelogs were worked out from the code, not from the developers. Where something was only read from the code and never seen in play, the docs try to say so.
+
+If you find something wrong, please open an issue, ideally with the address (`// 0x...`) of the function involved.
 
 ## Credits
 

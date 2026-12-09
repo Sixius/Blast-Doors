@@ -11,7 +11,7 @@ The source of Blast Doors 2.03 (June 1999, "Network v2.03"), rebuilt from the sh
 
 ## How this source was made
 
-It started as the 2.01 source. `../compare/funcmatch.py` paired each 2.03 function with its 2.01 counterpart (`../compare/match_201_203.tsv`). `../compare/addrmap.py` aligned the disassembly of the two exes into a map of 71,426 addresses (`../compare/addrmap_201_203.tsv`). `../compare/retag.py` then moved every address in the source to its 2.03 value. The changed and new functions were rewritten, and the addresses the map couldn't place (`notes/retag-unmapped.txt`) were fixed by hand.
+It started as the 2.01 source. `../compare/funcmatch.py` paired each 2.03 function with its 2.01 counterpart (`../compare/match_201_203.tsv`). `../compare/addrmap.py` aligned the disassembly of the two exes into a map of 71,426 addresses (`../compare/addrmap_201_203.tsv`). `../compare/retag.py` then moved every address in the source to its 2.03 value. The changed and new functions were rewritten, and the addresses the map couldn't place (`notes/retag-unmapped.txt`) were fixed afterwards.
 
 The findings are written up by area in `notes/`, with addresses:
 

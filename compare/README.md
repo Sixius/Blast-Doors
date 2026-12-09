@@ -9,4 +9,4 @@ These scripts carried a reconstruction from one version to the next (2.01 → 2.
 
 `files.txt` lists the data files that changed between versions, and `strings_*.txt` the strings that appeared or disappeared from the exe, which was a quick first hint of what each release changed.
 
-`changes-1.1b-2.01.md` is different: 2.01 was a full rewrite, so nothing could be carried over. It's a hand-written comparison of the two games, from their reconstructed source.
+`changes-1.1b-2.01.md` is different: 2.01 was a full rewrite, so nothing could be carried over. It's a written comparison of the two games, from their reconstructed source.

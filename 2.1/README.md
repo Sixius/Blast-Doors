@@ -1,6 +1,6 @@
 # Blast Doors 2.1
 
-An unofficial update of Blast Doors 2.04, the last version Fred's Friends released, in 1999. It's built from the reconstructed 2.04 source in [`../2.04`](../2.04), as part of a project to preserve the game.
+An unofficial update of Blast Doors 2.04, the last version Fred's Friends released, in 1999. It's built from the reconstructed 2.04 source in [`../2.04`](../2.04), as part of a project to preserve the game. Like the rest of the project, it was made with the help of AI; see the [AI disclosure](../README.md#ai-disclosure).
 
 Blast Doors was made by Elden Bishop and Fred Haslam (coding and design), Ted Galaday and Ami Witt (artwork) and Mike Clemmons (music). This patch isn't affiliated with them or with Fred's Friends. It only tries to keep their game playable.
 
