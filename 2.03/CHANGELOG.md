@@ -1,6 +1,6 @@
 # Blast Doors 2.03: changelog
 
-What changed from 2.01, and how the reconstruction differs from the original exe. [PATCH-NOTES.md](../PATCH-NOTES.md#203-june-1999) has the full list, and `notes/changes-*.md` the details by address. No 2.02 is known.
+What changed from 2.01, and how the reconstruction differs from the original exe. [PATCH-NOTES.md](../PATCH-NOTES.md#203-june-1999) has the full list, and `notes/changes-*.md` the details by address. There's no 2.02 in between: what I call 2.01 was released as 2.02. See [2.01 or 2.02?](../CHANGELOG.md#201-or-202).
 
 ## 2.03 (27 June 1999)
 
