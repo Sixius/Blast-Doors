@@ -79,7 +79,7 @@ How this was checked:
 12. **LoadTextFile checks its allocation again.** `LoadTextFile` (0x405fc0) returns NULL when
     malloc fails, as 2.01 did. 2.03 wrote through NULL. The file is still left open. The WIN11
     build closes it.
-13. **Shipped data:** `Art/HelpDlg.bmp` is still a 0-byte file in 2.04. So the Help dialog
+13. **Shipped data:** `Art/HelpDlg.bmp` still isn't shipped in 2.04 (my copy had a 0-byte file, added later). So the Help dialog
     still opens with no picture: only the text and an invisible close button (tested: identical
     to the original). `store.bmp` changed. `netplay.bmp`, `plates.bmp`, `entry.bmp`,
     `OkayDlg.bmp` and `final.bmp` did not.

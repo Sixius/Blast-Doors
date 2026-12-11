@@ -9,7 +9,7 @@ The 2.1 fan patch in [`../2.1`](../2.1) is built from this source.
 - `Blast.exe`, 442,880 bytes, MD5 `48167ae13c9abb1dbf4c204aa0a1fe27`. PE32, i386, GUI.
 - It's 2.03 changed and relinked. 920 functions are unchanged and 91 differ only in constants. 170 changed, 15 are new and 5 are gone.
 - The resources are byte for byte the same as 2.03's.
-- The only data file that changed since 2.03 is `Art/Store.bmp`. The surviving copy also had a `Saves/Default.sav` from 2008 and an empty `Art/HelpDlg.bmp`, which aren't part of the release; see [../original/README.md](../original/README.md).
+- The only data file that changed since 2.03 is `Art/Store.bmp`. `Art/HelpDlg.bmp` is still missing, as in 2.03. The release was an update, `BD2_fix7.exe`; see [../original/README.md](../original/README.md).
 
 ## How this source was made
 
