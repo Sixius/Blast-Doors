@@ -49,4 +49,7 @@ Blast Doors (c) 1997-1999 Fred's Friends, Inc.
 The art, music, sounds and texts are the original ones and belong
 to Fred's Friends, Inc. See NOTICE.txt and VENDOR.DOC.
 
+"A letter from Fred.txt" is a note Fred Haslam left on Fiends.com
+in 2015, about the future of their games.
+
 Fan update and source: https://github.com/Sixius/Blast-Doors
