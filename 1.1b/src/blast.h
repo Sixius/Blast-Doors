@@ -1,7 +1,7 @@
 // blast.h - shared declarations for the Blast Doors 1.1b reconstruction.
 //
 // Every function and global carries the address it occupies in the original Blast.exe
-// (SHA-256 31fa94b6...6ae683, MSVC 5.0, 1997-09-09). Names are ours; addresses are facts.
+// (SHA-256 31fa94b6...6ae683, MSVC 5.0, 1997-09-09). Names are mine; addresses are facts.
 // Changes made only so the game runs on Windows 11 are marked "WIN11:".
 
 #ifndef BLAST_H

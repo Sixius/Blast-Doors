@@ -1,16 +1,28 @@
 # Blast Doors 1.1b: changelog
 
-Fred's Friends published no change list for 1.1b. The notes below come from the `ReadMe.txt` and `Manual.rtf` that shipped with it. For later versions, see [../CHANGELOG.md](../CHANGELOG.md).
+Fred's Friends published no change list for the 1.x versions. The notes below come from the `ReadMe.txt` and `Manual.rtf` that shipped with them, and from comparing the three releases in [`../original`](../original/). 1.0 and 1.1a have no reconstructed source, so their programs were only compared as decompiled code. For later versions, see [../CHANGELOG.md](../CHANGELOG.md).
 
 ## 1.1b (9 September 1997)
 
-The oldest version that survives, distributed as shareware by Sticksoft Corporation for Windows 95 and DirectX 3.
+The last of the 1.x releases, distributed as shareware by Sticksoft Corporation for Windows 95 and DirectX 3.
 
-According to the ReadMe, it fixes "about a dozen" crashing, locking and halting bugs from 1.0, without naming them. One known problem remained: a player reported a crash on quit that the developers couldn't reproduce. Anyone who registered before 1 January 1998 was promised the network version, which became 2.01. The ReadMe also thanks five players, who were given a set of cheat codes.
+A small update of 1.1a. Of its 565 functions, C runtime included, 537 are the same, 5 differ only in constants, 20 changed and 3 are new; 2 from 1.1a are gone. Many of the changes just move text or buttons on the screen. The exe now contains the text "Release v1.1b". The other files that changed are the entry screen picture `entry2.bmp`, the song `TIGER3.MID` and the ReadMe. The printed registration form, `Register.txt`, is gone.
 
-## 1.0 (1997)
+The ReadMe promises the network version, which became 2.01, to anyone who registered before 1 January 1998.
 
-No copy of 1.0 is known. 1.1b ships the 1.0 manual (dated 16 June 1997) unchanged, so 1.0 probably had most of what 1.1b has:
+## 1.1a (1 July 1997)
+
+A fix release, two weeks after 1.0. The ReadMe says it "killed about a dozen nasty crashing, locking and halting bugs that were in 1.0", without naming them. One known problem remained: a player reported a crash on quit that the developers couldn't reproduce. The ReadMe thanks five players, who were given a set of cheat codes.
+
+What else changed:
+
+- The help is complete. 1.0 listed "The Help Functions are incomplete" as its one known problem. 1.1a explains the number of opponents, starting funds, rounds, AI Brains, AI Teamwork, the repair panels and the volume dialog.
+- Loading and saving now remember the game's own folder. Windows' file dialogs can change the current folder, and 1.0 didn't change it back.
+- It includes the palettes `blast.pal` and `CDBLAST.PAL`, which were missing from 1.0 although its `VENDOR.DOC` lists them. `sprites.bmp` and `SKELETON.BMP` changed too.
+
+## 1.0 (16 June 1997)
+
+The first release. Its manual is the one 1.1a and 1.1b also ship, and it describes most of the game:
 
 - One human against up to seven computer tanks, on a 3D landscape you can drag to rotate and tilt. The edges can be Void, Rock, Wrap or Bounce.
 - Campaigns of several rounds, where prestige carries over. Little Boy, Blues Bomb and Penetrator only unlock in campaigns.
