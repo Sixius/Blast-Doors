@@ -27,4 +27,7 @@ VENDOR.DOC and the same resources inside Blast.exe.
 
   - The original releases are passed on unmodified, under the terms of the VENDOR.DOC
     in each of them.
-  - Their use in Blast Doors 2.1: TO BE CONFIRMED with the owner before publishing.
+  - The saved web page in website/ and the developers' bug list in docs/bugs.doc aren't
+    covered by the Apache License or by VENDOR.DOC. They are copyright Fred's Friends, Inc.
+    and Fiends.com. Passing them on: TO BE CONFIRMED with the owner before publishing.
+  - The use of the game files in Blast Doors 2.1: TO BE CONFIRMED with the owner before publishing.

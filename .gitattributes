@@ -9,3 +9,9 @@
 /original/MANIFEST.tsv text eol=lf
 /*/src/res/* -text
 /*/src/res/*.manifest text
+
+# the saved web page and the developers' bug list: the same
+/website/pages/* -text
+/website/images/** -text
+/website/** linguist-documentation
+/docs/bugs.doc -text

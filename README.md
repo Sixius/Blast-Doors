@@ -21,6 +21,8 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 | [`2.04/`](2.04/) | Blast Doors 2.04, July 1999. The last official release. |
 | [`2.1/`](2.1/) | **The 2.1 fan patch**, built on 2.04. |
 | [`original/`](original/) | The original releases themselves, with their art, music, sounds and texts. This includes 1.0 and 1.1a from summer 1997, which have no reconstructed source. |
+| [`website/`](website/) | The game's old web page on Fiends.com, saved from the Wayback Machine. |
+| [`docs/bugs.doc`](docs/bugs.doc) | The developers' own list of bugs and ideas from 1997 and 1998, while they were making the network version. A Word file from [their site](https://web.archive.org/web/19991008142252/http://www.ffiends.com:80/blast/bugs.doc). |
 
 The first four folders are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
 
@@ -112,4 +114,4 @@ Also used: [Ghidra](https://ghidra-sre.org/) for decompiling, and the music play
 
 The code in this repository is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
 
-The licence doesn't cover Blast Doors itself. Its name, and the original files in `original/` and the `src/res` folders, belong to Fred's Friends, Inc. (FFIends.com). The original releases are passed on unmodified under the `VENDOR.DOC` that came with them. [NOTICE](NOTICE) has the details. If you hold rights to Blast Doors and want something changed or taken down, please open an issue.
+The licence doesn't cover Blast Doors itself. Its name, the original files in `original/` and the `src/res` folders, the old web page in `website/`, `docs/bugs.doc` and Fred's letter belong to Fred's Friends, Inc. (FFIends.com) and their authors. The original releases are passed on unmodified under the `VENDOR.DOC` that came with them. [NOTICE](NOTICE) has the details. If you hold rights to Blast Doors and want something changed or taken down, please open an issue.
