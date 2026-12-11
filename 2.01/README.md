@@ -1,6 +1,6 @@
 # Blast Doors 2.01
 
-The source of Blast Doors 2.01 (May 1999, "Network v2.01"), rebuilt from the shipped `Blast.exe`. Every module is written. A whole single-player game plays on Windows 11: entry, store, battle, computer turns, results. The network code is complete but untested, because that needs a second machine, and Blast Net no longer exists.
+The source of Blast Doors 2.01 (May 1999, "Network v2.01"), rebuilt from the shipped `Blast.exe`. The developer released this build as 2.02, but the program still says 2.01, and so do I: see [2.01 or 2.02?](../CHANGELOG.md#201-or-202). Every module is written. A whole single-player game plays on Windows 11: entry, store, battle, computer turns, results. The network code is complete but untested, because that needs a second machine, and Blast Net no longer exists.
 
 2.01 isn't 1.1b with additions. It's a new program in C++, with a widget library, classes for tanks and weapons, and DirectPlay. Only a few pieces carried over from 1.1b, such as the MIDI player and the sound code.
 

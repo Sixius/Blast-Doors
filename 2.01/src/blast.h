@@ -1,7 +1,7 @@
 // blast.h - shared declarations for the Blast Doors 2.01 reconstruction.
 //
 // Every function and global carries the address it occupies in the original Blast.exe
-// (MD5 e8b834ef...ff, "Network v2.01", May 1999, MSVC 5.0). Names are ours; addresses are facts.
+// (MD5 e8b834ef...ff, "Network v2.01", May 1999, MSVC 5.0). Names are mine; addresses are facts.
 // Changes made only so the game runs on Windows 11 are marked "WIN11:" and sit behind
 // #ifndef BD_ORIGINAL. Original oddities that are kept are marked "QUIRK:".
 

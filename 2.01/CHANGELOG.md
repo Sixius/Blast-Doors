@@ -4,7 +4,7 @@ What changed from 1.1b, and how the reconstruction differs from the original exe
 
 ## 2.01 (13 May 1999)
 
-A new program, written from scratch in C++ for DirectX 5. The `ReadMe.txt` is headed "p2.02", and 2.03 and 2.04 ship it unchanged.
+A new program, written from scratch in C++ for DirectX 5. This build shows "Network v2.01" but was released as 2.02: see [2.01 or 2.02?](../CHANGELOG.md#201-or-202). Its `ReadMe.txt` is headed "p2.02", and 2.03 and 2.04 ship it unchanged.
 
 New:
 
