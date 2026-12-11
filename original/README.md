@@ -1,6 +1,6 @@
 # The original game files
 
-Every release of Blast Doors we have, as Fred's Friends shipped it: the original `Blast.exe`, the art, music, sounds, quips and texts, and the manuals.
+Every release of Blast Doors I have, as Fred's Friends shipped it: the original `Blast.exe`, the art, music, sounds, quips and texts, and the manuals.
 
 | Folder | Release | Files |
 |---|---|---|
@@ -34,9 +34,9 @@ Both 1.1a and 1.1b were released as `blastse2.exe`, so the name alone doesn't te
 
 ## What's missing
 
-We'd love to have these. If you have one, please open an issue.
+I'd love to have these. If you have one, please open an issue.
 
-- The real 2.01 of October 1998 (`BD2_10-07-98.exe`), and fixes 1 to 5. Fix 4 (`BD2_fix4.exe`, 27 October 1998) updated the real 2.01, and fix 5 turned it into 2.02, the version we have as 2.01. We know of fixes 1 to 3 only from the numbering.
+- The real 2.01 of October 1998 (`BD2_10-07-98.exe`), and fixes 1 to 5. Fix 4 (`BD2_fix4.exe`, 27 October 1998) updated the real 2.01, and fix 5 turned it into 2.02, the version I have as 2.01. I know of fixes 1 to 3 only from the numbering.
 - The network test versions from December 1997 to July 1998: `NBD1216full.exe`, `NBD0212full.exe`, `NBD0223full.exe`, `NBD0527full.exe` and `nbd0701full.exe`. The first three also came as smaller upgrades, with names ending in `ugd.exe`.
 - `Art/HelpDlg.bmp`, the frame of the Help dialog. 2.03 and 2.04 ask for this picture, but the developers' packages don't contain it, so it was most likely left out by mistake.
 

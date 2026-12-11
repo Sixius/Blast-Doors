@@ -2,7 +2,7 @@
 
 Builds an address map between two Blast.exe versions from the function pairing that
 funcmatch.py wrote. For every paired function the two disassemblies are aligned (difflib on
-the instructions with addresses blanked), and from every aligned instruction pair we vote:
+the instructions with addresses blanked), and every aligned instruction pair votes on:
   - the instruction's own address (code addresses, labels inside functions),
   - each address-sized constant in the operands (globals, strings, call/jump targets).
 Each old address maps to the new address with the most votes. Written as

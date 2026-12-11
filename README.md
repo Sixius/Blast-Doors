@@ -2,7 +2,7 @@
 
 Blast Doors is an artillery game for Windows 95 by Fred's Friends, Inc., released between 1997 and 1999. You buy weapons in a warehouse and then lob them at up to seven other tanks on a 3D landscape. The source code was never published. The last version came out in July 1999, and the developer's site and the Blast Net lobby server have been gone for a long time.
 
-This is a game preservation project. Old Windows games quietly stop working as the system changes under them. Without source code, there's nobody left to fix them. So this repository rebuilds the source of Blast Doors from the shipped executables, so the game can be studied, kept running and passed on. It also keeps every original release we could find, from 1.0 to 2.04. And it contains an unofficial update, 2.1, which makes 2.04 pleasant to play on a current PC.
+This is a game preservation project. Old Windows games quietly stop working as the system changes under them. Without source code, there's nobody left to fix them. So this repository rebuilds the source of Blast Doors from the shipped executables, so the game can be studied, kept running and passed on. It also keeps every original release I could find, from 1.0 to 2.04. And it contains an unofficial update, 2.1, which makes 2.04 pleasant to play on a current PC.
 
 It's an unofficial fan effort, not affiliated with Fred's Friends, and made for love of the game rather than profit. Blast Doors was made by Elden Bishop and Fred Haslam (coding and design), Ted Galaday and Ami Witt (artwork) and Mike Clemmons (music), and published by Fred's Friends, Inc. See [Credits](#credits).
 
@@ -74,6 +74,12 @@ In 2015 Fred Haslam, one of the game's two programmers, wrote on Fiends.com that
 > Provide all game source code under the apache 2.0 license ( free with attribution )
 
 The letter is about all of the Fred's Friends games and doesn't name Blast Doors. It's a wish rather than a licence, but it's the spirit this project is made in, and the reason its own code uses the same licence. Read the [whole letter](docs/letter-from-fred.txt), or see it on the [archived page](https://web.archive.org/web/20191028041951/http://www.fiends.com/).
+
+## The old website
+
+Blast Doors had its own page on Fiends.com, the later home of Fred's Friends. The site is gone, so I saved the page from the Wayback Machine, with its screenshots, the registration page and the page for the network version's testers. They're in [`website/`](website/), and its [README](website/README.md) says where every file came from.
+
+To see the page as it was, download the repository and open `website/index.html`, or look at the [archived copy](https://web.archive.org/web/20130928132607/http://www.fiends.com/Index/Blast.jsp) from 2013.
 
 ## More
 

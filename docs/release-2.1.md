@@ -23,6 +23,10 @@ Apart from bug fixes, balance, weapons and the computer players are unchanged fr
 
 The zip includes a letter that Fred Haslam, one of the game's two programmers, left on Fiends.com in 2015. He hoped to see the source of all their games released for free, and volunteers looking after them. You can also [read it here](https://github.com/Sixius/Blast-Doors/blob/main/docs/letter-from-fred.txt).
 
+## The old website
+
+The game's page on Fiends.com is gone, but I saved it from the Wayback Machine, screenshots included. It's in the [website folder](https://github.com/Sixius/Blast-Doors/tree/main/website) of the repository.
+
 ## The original releases
 
 The `-original` zips are Blast Doors 1.0, 1.1a, 1.1b, 2.01, 2.03 and 2.04 as released in 1997–1999, unmodified, each with its `VENDOR.DOC`. The one called 2.01 was released as 2.02, but the program itself says 2.01. They were made for Windows 95 and don't run well on a modern PC. `SHA256SUMS.txt` has the checksums of all the downloads.

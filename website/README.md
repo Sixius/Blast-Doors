@@ -18,7 +18,7 @@ The page links to four installers. They aren't in this repository, because every
 | File | The page says | Contains |
 |---|---|---|
 | `blastse2.exe` | 1.1b, last update 7/1/97 | 1.1b. The exe is dated 9 September 1997. |
-| `BD2_5-13-99.exe` | 2.02 Full | The version we call 2.01, because the program shows "Network v2.01". [Why](../CHANGELOG.md#201-or-202) |
+| `BD2_5-13-99.exe` | 2.02 Full | The version I call 2.01, because the program shows "Network v2.01". [Why](../CHANGELOG.md#201-or-202) |
 | `BD2_fix6.exe` | Upgrade to 2.03 | Four changed files. |
 | `BD2_fix7.exe` | Upgrade to 2.04 | Five changed files, stored under `Blast/`. |
 
