@@ -2,7 +2,7 @@
 
 [CHANGES.md](CHANGES.md) describes every difference from 2.04 in detail. This file is the short version, in the order the work was done.
 
-## 2.1 (not released yet)
+## 2.1 (11 December 2026)
 
 First build:
 
