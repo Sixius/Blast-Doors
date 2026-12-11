@@ -2,7 +2,7 @@
 
 Blast Doors is an artillery game for Windows 95 by Fred's Friends, Inc., released between 1997 and 1999. You buy weapons in a warehouse and then lob them at up to seven other tanks on a 3D landscape. The source code was never published. The last version came out in July 1999, and the developer's site and the Blast Net lobby server have been gone for a long time.
 
-This is a game preservation project. Old Windows games quietly stop working as the system changes under them. Without source code, there's nobody left to fix them. So this repository rebuilds the source of every version of Blast Doors that survives, from the shipped executables, so the game can be studied, kept running and passed on. It also contains an unofficial update, 2.1, which makes 2.04 pleasant to play on a current PC.
+This is a game preservation project. Old Windows games quietly stop working as the system changes under them. Without source code, there's nobody left to fix them. So this repository rebuilds the source of Blast Doors from the shipped executables, so the game can be studied, kept running and passed on. It also keeps every original release we could find, from 1.0 to 2.04. And it contains an unofficial update, 2.1, which makes 2.04 pleasant to play on a current PC.
 
 It's an unofficial fan effort, not affiliated with Fred's Friends, and made for love of the game rather than profit. Blast Doors was made by Elden Bishop and Fred Haslam (coding and design), Ted Galaday and Ami Witt (artwork) and Mike Clemmons (music), and published by Fred's Friends, Inc. See [Credits](#credits).
 
@@ -15,12 +15,12 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 
 | Folder | What it is |
 |---|---|
-| [`1.1b/`](1.1b/) | Blast Doors 1.1b, September 1997. The original shareware game, DirectX 3. |
+| [`1.1b/`](1.1b/) | Blast Doors 1.1b, September 1997. The last version of the original shareware game, DirectX 3. |
 | [`2.01/`](2.01/) | Blast Doors 2.01, May 1999. A rewrite in C++ with network play, DirectX 5. Released as 2.02, although the program says 2.01: [why](CHANGELOG.md#201-or-202). |
 | [`2.03/`](2.03/) | Blast Doors 2.03, June 1999. |
 | [`2.04/`](2.04/) | Blast Doors 2.04, July 1999. The last official release. |
 | [`2.1/`](2.1/) | **The 2.1 fan patch**, built on 2.04. |
-| [`original/`](original/) | The original releases themselves, with their art, music, sounds and texts. |
+| [`original/`](original/) | The original releases themselves, with their art, music, sounds and texts. This includes 1.0 and 1.1a from summer 1997, which have no reconstructed source. |
 
 The first four folders are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
 
@@ -28,13 +28,13 @@ The first four folders are faithful reconstructions. They keep the original beha
 
 Download **`BlastDoors-2.1.zip`** from the [Releases page](https://github.com/Sixius/Blast-Doors/releases), unzip it and double-click `Blast.exe`. It's the whole game, and there's nothing to install. The [2.1 README](2.1/README.md#installing) has the details.
 
-The original 1.1b, 2.01, 2.03 and 2.04 are on the same page, exactly as they were released. They're there for the record: they were made for Windows 95 and don't run well on a modern PC.
+The original 1.0, 1.1a, 1.1b, 2.01, 2.03 and 2.04 are on the same page, exactly as they were released. They're there for the record: they were made for Windows 95 and don't run well on a modern PC.
 
 ## How it was done
 
 Each version was decompiled with Ghidra. Then every function was rewritten as readable C++ and tested against the original exe until the two behaved the same. Most of that work was done with an AI model; see [AI disclosure](#ai-disclosure) below. One function in the source matches one function in the exe, in the same order. Each carries its original address as a comment, `// 0x41bc20`, so you can always find the machine code it came from.
 
-Versions 2.03 and 2.04 started as copies of the previous version's source. Their functions were matched against the older exe (see [`compare/`](compare/)), and only the changed ones were rewritten. That comparison also gave the first real list of what changed in each release, which the developers never published: see [PATCH-NOTES.md](PATCH-NOTES.md).
+Versions 2.03 and 2.04 started as copies of the previous version's source. Their functions were matched against the older exe (see [`compare/`](compare/)), and only the changed ones were rewritten. That comparison also gave the first real list of what changed in each release, because the developers only ever published a few lines: see [PATCH-NOTES.md](PATCH-NOTES.md).
 
 A few markers in the source:
 
@@ -102,7 +102,7 @@ If you find something wrong, please open an issue, ideally with the address (`//
 | Artwork | Ted Galaday, Ami Witt |
 | Music | Mike Clemmons |
 
-Version 1.1b was distributed as shareware by Sticksoft Corporation. Its ReadMe thanks the players AramYs, Bobby, Dave Knapik, Matt Phillips and Lawrence Wegner.
+The 1.x versions were distributed as shareware by Sticksoft Corporation. The ReadMe of 1.1a and 1.1b thanks the players AramYs, Bobby, Dave Knapik, Matt Phillips and Lawrence Wegner.
 
 Every function in this repository exists because they wrote it first. The reconstruction only puts their design back into readable form. All the gameplay, the weapons, the jokes in the news ticker and the taunts are theirs.
 

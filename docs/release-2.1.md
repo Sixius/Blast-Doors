@@ -25,6 +25,6 @@ The zip includes a letter that Fred Haslam, one of the game's two programmers, l
 
 ## The original releases
 
-The `-original` zips are Blast Doors 1.1b, 2.01, 2.03 and 2.04 as released in 1997–1999, unmodified, each with its `VENDOR.DOC`. They were made for Windows 95 and don't run well on a modern PC. `SHA256SUMS.txt` has the checksums of all the downloads.
+The `-original` zips are Blast Doors 1.0, 1.1a, 1.1b, 2.01, 2.03 and 2.04 as released in 1997–1999, unmodified, each with its `VENDOR.DOC`. The one called 2.01 was released as 2.02, but the program itself says 2.01. They were made for Windows 95 and don't run well on a modern PC. `SHA256SUMS.txt` has the checksums of all the downloads.
 
-Blast Doors © 1997–1999 Fred's Friends, Inc. (FFIends.com). Made by Elden Bishop, Fred Haslam, Ted Galaday, Ami Witt and Mike Clemmons. Version 1.1b was distributed by StickSoft. This update isn't affiliated with them.
+Blast Doors © 1997–1999 Fred's Friends, Inc. (FFIends.com). Made by Elden Bishop, Fred Haslam, Ted Galaday, Ami Witt and Mike Clemmons. The 1.x versions were distributed by StickSoft. This update isn't affiliated with them.

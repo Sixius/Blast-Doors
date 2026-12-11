@@ -1,6 +1,6 @@
 # Blast Doors: patch notes, 1.1b → 2.01 → 2.03 → 2.04
 
-Fred's Friends never published patch notes, so these were worked out from the code. Each release's `Blast.exe` was rebuilt as source and compared, function by function, with the one before it. The details, with addresses, are in `compare/changes-1.1b-2.01.md`, `2.03/notes/changes-*.md` and `2.04/notes/changes-*.md`.
+Fred's Friends never published full patch notes, so these were worked out from the code. Each release's `Blast.exe` was rebuilt as source and compared, function by function, with the one before it. The details, with addresses, are in `compare/changes-1.1b-2.01.md`, `2.03/notes/changes-*.md` and `2.04/notes/changes-*.md`.
 
 Most of this was read from the code. Items marked **(tested)** were also checked by playing: the reconstruction, and for 2.04 the original exe as well. The network features couldn't be tried, because the Blast Net server is gone.
 
@@ -12,6 +12,8 @@ Most of this was read from the code. Items marked **(tested)** were also checked
 | 2.04 | Jul 1999 | Bank, Quit confirmations, AI targeting of decoys and crates, bug fixes |
 
 The build called 2.01 here shows that number on screen but was released as 2.02: see [2.01 or 2.02?](CHANGELOG.md#201-or-202).
+
+The earlier steps, 1.0 → 1.1a → 1.1b, were small. They're in the [1.1b changelog](1.1b/CHANGELOG.md).
 
 ---
 
@@ -103,7 +105,7 @@ A ground-up rewrite. Almost every system was reimplemented, so treat this as a s
 
 ### Regressions and new bugs in 2.03
 - **Crash at the end of every single-player or hot-seat round.** The new Blast Net score report runs even with no server and calls through a NULL pointer. Fixed in 2.04.
-- **Help has no picture.** `Art/HelpDlg.bmp` is missing from the surviving copies of 2.03 and 2.04, so the dialog never gets its frame or a visible close button. **(tested)**
+- **Help has no picture.** `Art/HelpDlg.bmp` isn't in the developers' 2.03 and 2.04 packages, so the dialog never gets its frame or a visible close button. **(tested)**
 - **Graphics resource leaks:**
   - Text boxes leak a GDI region every time they are drawn. Screens that redraw every frame, such as Help, the network info and the store designer, can exhaust Windows 9x's GDI resources within minutes.
   - Scroll lists leak a brush.

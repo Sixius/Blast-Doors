@@ -2,14 +2,15 @@ Blast Doors source reconstruction and the Blast Doors 2.1 fan patch
 Copyright 2026 the Blast Doors reconstruction contributors
 
 This is an unofficial game preservation project. It reconstructs the source of
-Blast Doors (versions 1.1b, 2.01, 2.03 and 2.04), created in 1997-1999 by
-Fred's Friends, Inc. (www.ffiends.com):
+Blast Doors (versions 1.1b, 2.01, 2.03 and 2.04), and keeps the original releases
+(those four, 1.0 and 1.1a). The game was created in 1997-1999 by Fred's Friends, Inc.
+(www.ffiends.com):
 
   Coding & Design   Elden Bishop, Fred Haslam
   Artwork           Ted Galaday, Ami Witt
   Music             Mike Clemmons
 
-Blast Doors 1.1b was distributed by Sticksoft Corporation.
+Blast Doors 1.0, 1.1a and 1.1b were distributed by Sticksoft Corporation.
 
 The game's design and the original programs are their work. This source was rebuilt
 from the shipped executables. The project is not affiliated with or endorsed by
