@@ -20,12 +20,15 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 | [`2.03/`](2.03/) | Blast Doors 2.03, June 1999. |
 | [`2.04/`](2.04/) | Blast Doors 2.04, July 1999. The last official release. |
 | [`2.1/`](2.1/) | **The 2.1 fan patch**, built on 2.04. |
+| [`original/`](original/) | The original releases themselves, with their art, music, sounds and texts. |
 
-The first four are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
+The first four folders are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
 
 ## Just want to play?
 
-Download **`BlastDoors-2.1.zip`** from the [Releases page](https://github.com/Sixius/Blast-Doors/releases). It holds the new `Blast.exe` and a `How to play.txt`. Put `Blast.exe` in your Blast Doors 2.04 folder and double-click it. You need your own copy of Blast Doors 2.04, because the game's pictures, sounds and music aren't included. The [2.1 README](2.1/README.md#installing) has the details.
+Download **`BlastDoors-2.1.zip`** from the [Releases page](https://github.com/Sixius/Blast-Doors/releases), unzip it and double-click `Blast.exe`. It's the whole game, and there's nothing to install. The [2.1 README](2.1/README.md#installing) has the details.
+
+The original 1.1b, 2.01, 2.03 and 2.04 are on the same page, exactly as they were released. They're there for the record: they were made for Windows 95 and don't run well on a modern PC.
 
 ## How it was done
 
@@ -52,18 +55,13 @@ build.bat            rem build\Blast.exe, windowed, with the WIN11 fixes
 build.bat original   rem build\original\Blast.exe, full-screen, as the original
 ```
 
-The resources inside the exe (cursors, the palette, colour tables) are part of the original game, so they aren't in this repository. Before your first build, extract them from your own copy of that version's `Blast.exe` (for 2.1, use 2.04's):
+Each build also makes a `play` folder next to the exe (`build\play`), with the game data from [`original/`](original/) and the new `Blast.exe`. Run the game from there. Your saves and settings in it survive the next build.
 
-```
-python -I tools\extract_rsrc.py <path>\Blast.exe build\rsrc\res
-copy build\rsrc\res\* src\res\
-```
+If you only want to check that the code compiles, `set BD_COMPILE_ONLY=1` skips the resources and the link.
 
-Keep the repository's `src\blast.rc`, because the extractor writes its own copy next to the resources. If you only want to check that the code compiles, `set BD_COMPILE_ONLY=1` skips the resources and the link. The CI build does that.
+`python tools\make_release.py` packs the downloads on the Releases page into `dist\`. Build 2.1 first.
 
-## Playing
-
-There's no game data here either. To play, put the built `Blast.exe` in a folder with the data files of the same version (`Art`, `Music`, `Quips`, `Text`, `Waves` and `Blast.ini`) from your own copy of the game. The [2.1 README](2.1/README.md) explains it step by step.
+## Network play
 
 Network play needs DirectPlay, which Windows 10 and 11 still include as an optional feature. Direct TCP/IP games work. Blast Net doesn't, because its server no longer exists.
 
@@ -106,4 +104,4 @@ Also used: [Ghidra](https://ghidra-sre.org/) for decompiling, and the music play
 
 The code in this repository is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
 
-Blast Doors itself (its name, art, music, sounds and text) belongs to its copyright holders, and the licence doesn't cover it. This repository contains none of the original game files. If you hold rights to Blast Doors and want something changed or taken down, please open an issue.
+The licence doesn't cover Blast Doors itself. Its name, and the original files in `original/` and the `src/res` folders, belong to Fred's Friends, Inc. (FFIends.com). The original releases are passed on unmodified under the `VENDOR.DOC` that came with them. [NOTICE](NOTICE) has the details. If you hold rights to Blast Doors and want something changed or taken down, please open an issue.

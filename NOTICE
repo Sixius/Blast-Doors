@@ -18,6 +18,12 @@ Fred's Friends, Inc.
 The name "Blast Doors" belongs to its owner. The Apache License does not grant any right
 to use it (see section 6 of the License).
 
-This repository contains no game data. The game's art, music, sounds, texts and the
-resources inside the original executables are not covered by this License and remain
-the property of their copyright holders.
+The original game files are not covered by the Apache License. They are copyright
+1997-1999 Fred's Friends, Inc. In the source repository these are everything in original/
+and the cursors, fonts, palettes and tables in the src/res folders. In the Blast Doors 2.1
+download they are the Art, Music, Quips, Text and Waves folders, Manual.htm, ReadMe.txt,
+VENDOR.DOC and the same resources inside Blast.exe.
+
+  - The original releases are passed on unmodified, under the terms of the VENDOR.DOC
+    in each of them.
+  - Their use in Blast Doors 2.1: TO BE CONFIRMED with the owner before publishing.

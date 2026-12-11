@@ -55,7 +55,7 @@ A ground-up rewrite. Almost every system was reimplemented, so treat this as a s
 
 ### Regressions (worked in 1.1b, broken or gone in 2.01)
 - **Help doesn't work.** The Help button and F1 call an empty function, and the 14-page help viewer and its files were dropped. The ReadMe admits it.
-- **Settings are never saved.** The shipped `Blast.ini` is empty, and the game only writes it when its `Home=` key matches the computer name. When it does write, it writes `Home==` and `BlastNet==`.
+- **Settings are never saved.** 2.01 comes without a `Blast.ini`, and the game only writes one when its `Home=` key matches the computer name. When it does write, it writes `Home==` and `BlastNet==`.
 - **The store no longer remembers your order.** 1.1b kept it in `blast.cfg`.
 - **Quit on the entry screen doesn't ask for confirmation.** 1.1b asked "Really Quit?".
 - **Unlimited-round games:** the results screen loses its round and cash line, and Quit there doesn't ask.
@@ -101,7 +101,7 @@ A ground-up rewrite. Almost every system was reimplemented, so treat this as a s
 
 ### Regressions and new bugs in 2.03
 - **Crash at the end of every single-player or hot-seat round.** The new Blast Net score report runs even with no server and calls through a NULL pointer. Fixed in 2.04.
-- **Help has no picture.** `Art/HelpDlg.bmp` isn't shipped. 2.04 ships a 0-byte file, so the dialog never gets its frame or a visible close button. **(tested)**
+- **Help has no picture.** `Art/HelpDlg.bmp` is missing from the surviving copies of 2.03 and 2.04, so the dialog never gets its frame or a visible close button. **(tested)**
 - **Graphics resource leaks:**
   - Text boxes leak a GDI region every time they are drawn. Screens that redraw every frame, such as Help, the network info and the store designer, can exhaust Windows 9x's GDI resources within minutes.
   - Scroll lists leak a brush.
@@ -148,7 +148,7 @@ A ground-up rewrite. Almost every system was reimplemented, so treat this as a s
 
 ### Regressions and bugs in 2.04
 - **Loading a saved game crashes on modern Windows.** Saves store memory pointers that are only valid in the session that wrote them. On Windows 11, the original 2.04 crashes loading its own save after a restart. **(tested)**
-- **The shipped `Saves/Default.sav` crashes the game.** It was written by 2.01, which uses a different tank size. **(tested)**
+- **Saves from 2.01 crash the game.** 2.01 uses a different tank size. **(tested)**
 - **Saves from 2.03 are incompatible:** the tank grew by 4 bytes for the bank.
 - **The rankings heading reads past its table.** It starts at an entry that doesn't exist, which is a likely crash on NT systems before the server's first answer. Not tested, because it needs Blast Net.
 - Rankings no longer redraw when a list arrives.
@@ -181,5 +181,5 @@ A ground-up rewrite. Almost every system was reimplemented, so treat this as a s
 | Rankings off by one | 2.03 | — | broken | fixed | — |
 | Chat format-string bug | 2.03 | — | broken | broken | fixed |
 | Rankings heading past its table | 2.04 | — | — | broken | fixed |
-| Shipped Default.sav crashes | 2.04 | — | — | broken | fixed (refused with a message) |
+| Saves from 2.01 crash | 2.04 | — | — | broken | fixed (refused with a message) |
 | Loaded games skip a round | 2.01 | broken | broken | broken | fixed |
