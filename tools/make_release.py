@@ -79,6 +79,7 @@ def pack_fan(files, exe):
     with zipfile.ZipFile(out, "w") as z:
         add(z, top + "Blast.exe", exe.read_bytes(), now)
         add(z, top + "How to play.txt", crlf(ROOT / FAN / "How to play.txt"), now)
+        add(z, top + "A letter from Fred.txt", crlf(ROOT / "docs" / "letter-from-fred.txt"), now)
         add(z, top + "LICENSE.txt", crlf(ROOT / "LICENSE"), now)
         add(z, top + "NOTICE.txt", crlf(ROOT / "NOTICE"), now)
         for path, (_, _, date) in files.items():

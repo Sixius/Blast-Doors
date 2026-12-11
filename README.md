@@ -65,6 +65,14 @@ If you only want to check that the code compiles, `set BD_COMPILE_ONLY=1` skips 
 
 Network play needs DirectPlay, which Windows 10 and 11 still include as an optional feature. Direct TCP/IP games work. Blast Net doesn't, because its server no longer exists.
 
+## A letter from Fred
+
+In 2015 Fred Haslam, one of the game's two programmers, wrote on Fiends.com that he could no longer maintain the site. Among the things he wanted to do instead:
+
+> Provide all game source code under the apache 2.0 license ( free with attribution )
+
+The letter is about all of the Fred's Friends games and doesn't name Blast Doors. It's a wish rather than a licence, but it's the spirit this project is made in, and the reason its own code uses the same licence. Read the [whole letter](docs/letter-from-fred.txt), or see it on the [archived page](https://web.archive.org/web/20191028041951/http://www.fiends.com/).
+
 ## More
 
 - [CHANGELOG.md](CHANGELOG.md): the release history.

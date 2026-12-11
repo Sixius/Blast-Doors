@@ -2,6 +2,7 @@
 *.bat text eol=crlf
 *.sh  text eol=lf
 2.1/How[[:space:]]to[[:space:]]play.txt text eol=crlf
+/docs/letter-from-fred.txt text eol=crlf
 
 # the original game: never touch a byte
 /original/*/** -text

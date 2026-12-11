@@ -1,0 +1,57 @@
+A LETTER FROM FRED
+==================
+
+Fred Haslam wrote Blast Doors together with Elden Bishop. In 2015 he
+left this letter on Fiends.com, the later home of Fred's Friends. It's
+about all of their games and doesn't mention Blast Doors by name. It's
+here because it says what he hoped would happen to them.
+
+It isn't a licence, and it doesn't mean that Fred has endorsed this
+project. NOTICE says which terms apply to what.
+
+The letter is complete except for an email address. Source:
+https://web.archive.org/web/20191028041951/http://www.fiends.com/
+
+------------------------------------------------------------------
+
+From:       Frederick William Haslam
+To:         Friends and Acquaintances of Fiends.com
+Dated:      July 5th, 2015
+Subject:    The life of Fiends.com
+
+Hi There,
+
+Sorry, but I am old now; and I have a job and a family.  I can't maintain the web-site anymore.
+
+If you have a Paypal subscription, please go cancel it.
+
+Instead of me maintaining Fiends.com, here is what I would like to do:
+
+    * Provide all game source code under the apache 2.0 license ( free with attribution )
+    ** License: http://www.apache.org/licenses/LICENSE-2.0
+
+    * Open this web-site to volunteers who can provide content and maintain links.
+
+    * Provide a small amount of free hosting to support running games.
+
+    * Provide some support for people who want to run Fiends related games.
+
+    * Maintain archives of old game information ( users, characters, worlds, etc ) just in case someone wants it.
+
+
+If you would like to volunteer, then use following email address and say how you can help:
+
+    * [address removed, see the archived page]
+
+    * maintain web-site = add links, messages, other content
+
+    * run a game on fiends hosting or self hosting
+
+    * add features or artwork to games
+
+
+I won't be able to do any of this fast, but it will get done.  I already have some people who are helping me get this rolling.
+
+Thank you for joining us over the years, and thank you now for your patience now.
+
+-Fred-
