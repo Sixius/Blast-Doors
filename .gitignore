@@ -1,5 +1,6 @@
 # build output
 build/
+/dist/
 *.obj
 *.res
 *.pdb
@@ -10,37 +11,23 @@ __pycache__/
 
 # raw Ghidra decompiler dumps of the original executables (regenerate with tools/)
 */decomp/
-
-# game data never belongs here (copyrighted): run the built exe from your own game folder
-*.wav
-*.mid
-*.sav
-Art/
-Music/
-Quips/
-Waves/
-# game files, in case someone plays from inside 2.1 (build.bat copies the exe to a separate
-# game folder instead, see 2.1/README.md)
-/2.1/Blast.exe
-/2.1/Blast.ini
-/2.1/Text/
-/2.1/Manual.htm
-/2.1/ReadMe.txt
-/2.1/VENDOR.DOC
-/2.1/Saves/
-/2.1/Screenshots/
-
-# resources extracted from the original executables (cursors, palette, tables): the original
-# game's data, so not included; build.bat explains how to extract them from your own Blast.exe
-*/src/res/*
-!*/src/res/*.manifest
-
-# raw decompiler output of the original executables (dumps and pseudocode diffs)
 compare/h2.01/
 */notes/dump-*.txt
 */notes/diffs/
+
+# what the games write when someone plays from original/ or 2.1/
+/original/**/Blast.ini
+/original/**/blast.cfg
+/original/**/Saves/
+/original/**/*.sav
+Thumbs.db
+/2.1/Blast.exe
+/2.1/Blast.ini
+/2.1/Saves/
+/2.1/Screenshots/
 
 # working notes from the reconstruction sessions (kept locally, not published)
 /NOTES-FOR-NEXT-VERSIONS.md
 */notes/AGENT-BRIEF.md
 /2.1/PLAN.md
+/PUBLISHING.md

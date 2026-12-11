@@ -1,0 +1,297 @@
+"Blast Doors"
+Copyright 1997 Fred's Friends, Inc.
+http://www.FFIends.com
+EMAIL: Fred@FFIends.com
+
+BY COPYING, USING OR DISTRIBUTING THIS SHAREWARE PROGRAM, YOU
+INDICATE YOUR AGREEMENT TO THE TERMS OF THIS VENDOR.DOC.
+
+=====================
+KEY POINTS
+=====================
+
+[*] Everyone can -- and is encouraged! -- to copy, upload and
+    generally pass around this Program without charging for it.
+
+[*] If you want to distribute it in a retail location (such as
+    on a rack), or as part of a hardware or software bundle, or
+    on CD-ROM you must get PRIOR signed written permission from
+    Fred's Friends, Inc.  We reserve the right to withhold 
+    permission.
+
+[*] If you want to distribute it as provided in this Vendor.doc
+    by catalog, advertisement, BBS, on-line service, or direct
+    mail, no written permission is needed.  We recommend that 
+    distribution be made from a copy from FFIends.com to prevent 
+    the sale of older versions.
+
+[*] All advertising of the Program must include "FFIends.com" in the
+    description.
+
+[*] The Program is marked "Shareware".  No right is given by this 
+	Vendor.Doc to copy, use or distribute any other version, 
+	including any version that is registered, or not marked 
+	shareware.
+
+======================
+LICENSE
+======================
+
+[1] DEFINITIONS:  "Program" means Blast Doors and its related files, 
+including this one.  The "Trademarks" consists of "FFIends.com", and 
+"Blast Doors".  Withing this document "FFIends.com" will be considered
+to be synonymous with "Fred's Friends, Inc". 
+
+[2] OWNERSHIP: Except to the extent expressly licensed,
+FFIends.com owns and reserves the exclusive right to distribute
+the Program, and to use the Trademarks in connection
+with it.  Its content, layout and format are the property of
+FFIends.com to the extent permitted by law.
+
+[3] GRANT AND CONDITIONS:  FFIends.com grants a non-exclusive license
+to distribute the Program on IBM compatible media under the
+Trademarks subject to the following conditions:
+
+ [A] CONDITIONS FOR ALL DISTRIBUTION
+
+  [1] All of the Program's files, including this one, as
+      released by us must be included without modification.
+      The following files must always be included to
+      constitute a legal version for shareware distribution:
+
+ Directory of \blast
+05/13/99  07:27p        <DIR>          Art
+05/13/99  07:27p        <DIR>          Quips
+05/13/99  07:27p        <DIR>          Waves
+05/13/99  07:27p        <DIR>          Text
+05/13/99  04:42p               432,640 Blast.exe
+05/13/99  07:27p        <DIR>          Music
+05/13/99  07:25p                33,202 Manual.htm
+05/13/99  07:43p                13,807 VENDOR.DOC
+05/13/99  07:31p                 1,538 ReadMe.txt
+              11 File(s)        481,187 bytes
+
+ Directory of \blast\Art
+10/21/98  01:31p               308,278 toolbar.bmp
+07/23/98  10:22a               237,620 damage.bmp
+08/11/98  03:58p               252,596 back1.bmp
+02/03/97  01:21p               252,598 back2.bmp
+08/11/98  03:58p               252,540 back3.bmp
+08/11/98  03:58p               252,540 back4.bmp
+04/14/97  05:22p                66,616 bigbomb.bmp
+06/05/98  08:06p                 2,890 blast.pal
+07/30/98  07:07p               308,278 board.bmp
+06/29/98  10:10p               308,278 bunker.bmp
+12/13/97  01:56p                 4,678 peace.bmp
+05/29/97  02:31p               308,276 entry.bmp
+08/11/98  03:58p                53,876 final.bmp
+01/20/98  04:38p                25,078 gmain.bmp
+11/16/97  12:31a               389,878 garage.bmp
+08/24/98  04:15p                90,678 Store.bmp
+07/26/98  01:12p               308,276 logo.bmp
+09/15/98  12:21a               632,878 plates.bmp
+07/30/98  07:00p                49,414 shop.bmp
+10/06/98  02:42a               127,078 sprites.bmp
+08/11/98  03:58p               308,276 title.bmp
+06/11/97  02:29p               308,278 waste.bmp
+05/19/98  12:27p                14,464 skull.bmp
+09/26/98  10:20a                91,078 LoadDlg.bmp
+05/24/98  10:30a               131,638 OptsDlg.bmp
+05/19/98  09:36p                55,174 OkayDlg.bmp
+06/05/98  08:07p                33,078 AddrDlg.bmp
+07/30/98  06:48p                 2,932 blast2.pal
+              30 File(s)      5,177,262 bytes
+
+ Directory of \blast\Quips
+07/23/98  12:02p                35,016 Apocalypse NOW!.wav
+07/23/98  12:07p                15,272 C'Mere, I'll Give Ya a Noogy..wav
+07/23/98  12:03p                11,816 Don't Forget to Write..wav
+07/23/98  12:06p                15,400 Feel Lucky Punk~.wav
+07/23/98  12:06p                22,184 Go Ahead, Make My Day..wav
+07/23/98  12:06p                30,120 Happy Birthday to You!.wav
+07/23/98  12:10p                17,064 I WILL Break You..wav
+07/23/98  12:07p                11,432 Sacre Bleu!.wav
+07/23/98  12:07p                20,008 So'Uh, What's the Red Button Do~.wav
+07/23/98  12:08p                14,760 YEEEEHAWW!.wav
+07/23/98  12:08p                19,752 Your Shoelaces are United..wav
+07/23/98  12:08p                20,136 Your Shoelaces are Untied..wav
+07/23/98  12:08p                12,840 Zoot Alours!.wav
+07/23/98  12:07p                15,016 Mr. Reagan. STOP!.wav
+              16 File(s)        260,816 bytes
+
+ Directory of \blast\Waves
+11/28/97  11:14a                 4,588 AAG33.WAV
+11/28/97  01:37p                 1,924 BOING.WAV
+02/03/97  01:21p                 1,264 click.wav
+02/03/97  01:21p                 3,756 fire1.wav
+02/03/97  01:21p                 2,700 fire10.wav
+02/03/97  01:21p                62,540 fire11.wav
+02/03/97  01:21p                21,932 fire12.wav
+02/03/97  01:21p                10,732 fire13.wav
+02/03/97  01:21p                 2,228 fire14.wav
+02/03/97  01:21p                 3,318 fire15.wav
+02/03/97  01:21p                 7,976 fire16.wav
+02/03/97  01:21p                 3,756 fire17.wav
+02/03/97  01:21p                11,692 fire2.wav
+02/03/97  01:21p                26,412 fire3.wav
+02/03/97  01:21p                23,084 fire4.wav
+02/03/97  01:21p                32,812 fire5.wav
+02/03/97  01:21p                21,932 fire6.wav
+02/03/97  01:21p                38,188 fire7.wav
+02/03/97  01:21p                53,356 fire8.wav
+02/03/97  01:21p                15,676 fire9.wav
+02/03/97  01:21p                 5,992 laser20.wav
+02/03/97  01:21p                16,844 laser50.wav
+08/28/96  03:06p                10,668 NAPALM.WAV
+11/28/97  11:14a                71,084 SCREAM.WAV
+02/03/97  01:21p                11,560 strike1.wav
+02/03/97  01:21p                12,616 strike10.wav
+02/03/97  01:21p                36,392 strike11.wav
+02/03/97  01:21p                14,530 strike12.wav
+02/03/97  01:21p                55,980 strike13.wav
+02/03/97  01:21p                27,176 strike14.wav
+02/03/97  01:21p                25,640 strike15.wav
+02/03/97  01:21p                 8,812 strike16.wav
+02/03/97  01:21p                22,060 strike17.wav
+02/03/97  01:21p                11,240 strike2.wav
+02/03/97  01:21p                36,392 strike3.wav
+02/03/97  01:21p                17,996 strike4.wav
+02/03/97  01:21p                21,912 strike5.wav
+02/03/97  01:21p                28,968 strike6.wav
+02/03/97  01:21p                44,712 strike7.wav
+02/03/97  01:21p               121,324 strike8.wav
+02/03/97  01:21p                11,240 strike9.wav
+02/03/97  01:21p                22,056 tech1.wav
+02/03/97  01:21p                15,236 tech10.wav
+02/03/97  01:21p                20,374 tech11.wav
+02/03/97  01:21p                25,512 tech2.wav
+02/03/97  01:21p                19,496 tech3.wav
+02/03/97  01:21p                15,528 tech4.wav
+02/03/97  01:21p                10,024 tech5.wav
+02/03/97  01:21p                31,808 tech6.wav
+02/03/97  01:21p                11,070 tech9.wav
+              52 File(s)      1,134,108 bytes
+
+ Directory of \blast\Text
+10/10/96  04:02p                   875 advert.txt
+10/14/96  04:02p                   686 death.txt
+01/02/97  02:47a                 1,795 news.txt
+01/07/97  06:19p                 2,119 quip.txt
+               6 File(s)          5,475 bytes
+
+ Directory of \blast\Music
+08/09/95  04:32p                 9,232 NUKE1.MID
+06/16/96  11:29a                12,533 NUKE2.MID
+08/09/95  12:13p                24,598 NUKE3.MID
+07/13/96  02:38p                28,172 NUKE4.MID
+08/09/95  11:59a                30,514 NUKE5.MID
+08/09/95  06:14p                16,273 TIGER1.MID
+03/12/96  05:11p                19,998 TIGER2.MID
+09/04/97  11:44a                26,233 TIGER3.MID
+08/09/95  05:54p                25,462 TIGER4.MID
+05/26/96  01:18p                50,223 TIGER5.MID
+07/28/96  01:38p                31,921 Tiger6.mid
+04/23/98  05:50a                20,940 Blast6.mid
+04/23/98  05:50a                22,927 Blast1.mid
+05/28/98  05:30p                27,648 Blast2.mid
+06/18/98  02:18p                45,171 Blast3.mid
+06/18/98  02:18p                35,291 Blast4.mid
+07/19/98  04:57a                16,694 Blast5.mid
+              19 File(s)        443,830 bytes
+
+     Total Files Listed:
+             134 File(s)      7,502,678 bytes
+ 
+  [2] No copyright or trademark information may be removed.
+
+  [3] You must not [a] distribute any version of the Program
+      with unauthorized changes, such as additional or different
+      sounds, music or text files; or [b] characterize such versions 
+      as an "add-on" or "extension" of any FFIends.com product; or 
+      [c] distribute any unauthorized third party utility designed 
+      to alter any FFIends.com game, game level, game episode or saved game.
+
+ [B] ADDITIONAL CONDITIONS IF YOU CHARGE:  If your distribution
+involves a disk or other physical medium, you must also:
+
+  [1] Clearly market the Program as shareware, which requires
+      (among other things) using "try before you buy" or similar
+      words on packaging for the Programs.
+
+  [2] Include "FFIends.com" on the front cover of the package.
+
+  [3] Include your company name, address and phone number on the
+      packaging and in any added documentation.  This can be
+      imprinted on the package or may be in the form of a label
+      affixed to the box, carton or folder. 
+
+  [4] Any description of the Program included in a re-sellers
+      catalog, sales brochure, on special packaging or handouts,
+      must include "A FFIends.com Game", "Released by FFIends.com" or
+      "Published by FFIends.com" if the word count of the description
+      is more than 14 words in length.
+
+  [5] Distribute copies only after the programs on newly created
+      master diskettes have been thoroughly tested.  Always use
+      high quality media and duplication technology.
+
+  [6] Try to sell only the most current version of the Program.
+
+  [7] Although FFIends.com discourages the practice, you may add an
+      installation routine if it does not interfere with the
+      proper operation or installation of the Program.
+
+ [C] ADDITIONAL CONDITIONS FOR BUNDLES, CD-ROMS, AND RACKS: If
+you wish to distribute in a retail location (such as on a rack),
+or as part of a hardware or software bundle, or on CD-ROM, you
+must get PRIOR signed written permission from FFIends.com, which is
+in FFIends.com's discretion and may be subject to royalty or other
+conditions.
+
+[4] TERM:  Unless terminated for cause, your grants under this
+VENDOR.DOC terminate 30 days after you receive written notice,
+or such longer period as the notice may provide.  Following such
+termination, you may distribute the Program only until the
+earlier of 60 days after the termination date in the notice, or
+distribution of the copies you have in stock.  Sections [2],
+[5], and [6] survive termination.
+
+[5] LIMITED WARRANTY AND LIMITATION OF REMEDIES: If FFIends.com
+provides a physically defective copy of the Program, FFIends.com will
+replace it upon submission of the defective one.  Aside from
+this, the Program IS PROVIDED "AS-IS", AND NO WARRANTIES OF ANY
+KIND (INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS
+FOR A PARTICULAR PURPOSE), EXPRESS OR IMPLIED, ARE MADE AS TO IT
+OR ANY MEDIUM IT MAY BE ON.  OUR ENTIRE LIABILITY AND YOUR
+EXCLUSIVE REMEDY IS SUCH REPLACEMENT, AND UNDER NO CIRCUMSTANCES
+WILL WE PROVIDE ANY OTHER REMEDY FOR DIRECT, INDIRECT, SPECIAL,
+CONSEQUENTIAL, PUNITIVE, INCIDENTAL OR OTHER DAMAGES ARISING
+FROM IT, INCLUDING SUCH FROM NEGLIGENCE, STRICT LIABILITY, OR
+BREACH OF WARRANTY OR CONTRACT, EVEN AFTER NOTICE OF THE
+POSSIBILITY OF SUCH DAMAGES.
+
+[6] MISCELLANY
+
+ [A] Since we would be irreparably damaged if Section [3], [4]
+or [6][D] were not specifically enforced, we will be entitled
+without bond, other security or proof of damages, to appropriate
+equitable remedies with respect to breaches of such sections, in
+addition to such other remedies as we may have.
+
+ [B] You will hold us, our partners, contractors, employees and
+agents harmless from damage, loss and expense arising directly
+or indirectly from your acts and omissions in copying and
+distributing the Program, including from any installation
+routine that you may add.
+
+ [C] With respect to every matter arising under this, you
+consent to the exclusive jurisdiction and venue of the state and
+federal courts sitting in Portland, Oregon, and to service by
+certified mail, return receipt requested, or as otherwise
+permitted by law.
+
+ [D] You will not modify, reverse compile, disassemble, or
+reverse engineer the Program, or use or disclose any
+confidential information that it contains.
+
+[V.06.11.97]
