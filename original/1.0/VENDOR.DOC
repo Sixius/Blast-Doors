@@ -1,0 +1,290 @@
+"Blast Doors"
+Copyright 1997 Fred's Friends, Inc.
+Licensed for Distribution by StickSoft Corporation.
+3959 SE Hawthorne Blvd., Ste 264, Portland, OR 97214
+TEL: 503-774-9243 ("StickSoft")
+
+BY COPYING, USING OR DISTRIBUTING THIS SHAREWARE PROGRAM, YOU
+INDICATE YOUR AGREEMENT TO THE TERMS OF THIS VENDOR.DOC.
+
+=====================
+KEY POINTS
+=====================
+
+[*] Everyone can -- and is encouraged! -- to copy, upload and
+    generally pass around this Program without charging for it.
+
+[*] If you want to distribute it in a retail location (such as
+    on a rack), or as part of a hardware or software bundle, or
+    on CD-ROM you must get PRIOR signed written permission from
+    StickSoft.  StickSoft reserves its right to withhold permission.
+
+[*] If you want to distribute it as provided in this Vendor.doc
+    by catalog, advertisement, BBS, on-line service, or direct
+    mail, no written permission is needed.  StickSoft highly
+    recommends, however, that distribution be made from a copy
+    from StickSoft to prevent the sale of older versions.
+
+[*] All advertising of the Program must include "StickSoft" in the
+    description.
+
+[*] The Program is marked "Shareware".  No right is given by this 
+	Vendor.Doc to copy, use or distribute any other version, 
+	including any version that is registered, or not marked 
+	shareware.
+
+======================
+LICENSE
+======================
+
+[1] DEFINITIONS:  "Program" means Blast Doors and its related files, 
+including this one.  The "Trademarks" consists of "StickSoft", and 
+"Blast Doors".
+
+[2] OWNERSHIP: Except to the extent expressly licensed,
+StickSoft owns and reserves the exclusive right to distribute
+the Program, and to use the Trademarks in connection
+with it.  Its content, layout and format are the property of
+StickSoft to the extent permitted by law.
+
+[3] GRANT AND CONDITIONS:  StickSoft grants a non-exclusive license
+to distribute the Program on IBM compatible media under the
+Trademarks subject to the following conditions:
+
+ [A] CONDITIONS FOR ALL DISTRIBUTION
+
+  [1] All of the Program's files, including this one, as
+      released by us must be included without modification.
+      The following files must always be included to
+      constitute a legal version for shareware distribution:
+
+   BDbitmap\back1.bmp						   252,598	02/03/97  12:21p
+   BDbitmap\back2.bmp						   252,598	02/03/97  12:21p
+   BDbitmap\back3.bmp						   252,598	02/03/97  12:21p
+   BDbitmap\back4.bmp						   252,598	02/03/97  12:21p
+   BDbitmap\bigbomb.bmp						    66,616	04/14/97  04:22p
+   BDbitmap\blast.pal						     2,884	04/20/97  03:27p
+   BDbitmap\board.bmp						   308,278	02/03/97  12:21p
+   BDbitmap\bunker.bmp						   308,278	05/06/97  03:35p
+   BDbitmap\CDBLAST.PAL						     1,558	04/20/97  04:16p
+   BDbitmap\damage.bmp						   127,078	02/03/97  12:21p
+   BDbitmap\entry1.bmp						   308,278	05/12/97  12:48p
+   BDbitmap\entry2.bmp						   308,278	05/12/97  12:54p
+   BDbitmap\FIN_BTNS.BMP					    92,278	04/21/97  12:22p
+   BDbitmap\fulltool.bmp					   308,278	04/20/97  08:45p
+   BDbitmap\help0.bmp						    77,878	02/03/97  12:21p
+   BDbitmap\help1.bmp						    77,878	02/03/97  12:21p
+   BDbitmap\help10.bmp						    26,038	02/03/97  12:21p
+   BDbitmap\help11.bmp						    26,358	02/03/97  12:21p
+   BDbitmap\help12.bmp						    26,358	02/03/97  12:21p
+   BDbitmap\help13.bmp						    26,358	02/03/97  12:21p
+   BDbitmap\help14.bmp						    26,358	02/03/97  12:21p
+   BDbitmap\help2.bmp						    77,878	02/03/97  12:21p
+   BDbitmap\help3.bmp						    58,678	02/03/97  12:21p
+   BDbitmap\help4.bmp						    68,278	02/03/97  12:21p
+   BDbitmap\help5.bmp						     4,918	02/03/97  12:21p
+   BDbitmap\help6.bmp						    36,598	02/03/97  12:21p
+   BDbitmap\help7.bmp						    48,438	02/03/97  12:21p
+   BDbitmap\help8.bmp						    49,718	02/03/97  12:21p
+   BDbitmap\help9.bmp						    26,358	02/03/97  12:21p
+   BDbitmap\logo.bmp						   308,276	04/16/97  03:51p
+   BDbitmap\options_depressed.BMP			    77,876	04/14/97  12:04a
+   BDbitmap\options_pressed.BMP				    77,876	04/14/97  02:26a
+   BDbitmap\SKELETON.BMP					    41,078	05/12/97  03:18p
+   BDbitmap\sprites.bmp						   127,078	05/12/97  01:26p
+   BDbitmap\store.bmp						   308,278	04/15/97  01:22p
+   BDbitmap\stuff.bmp						    77,878	04/20/97  09:03p
+   BDbitmap\title.bmp						   308,278	05/06/97  04:40p
+   BDbitmap\toolbar_animation.BMP			   237,620	04/13/97  10:58a
+   BDbitmap\toolbar_buttons.bmp				    17,460	04/17/97  08:33p
+   BDbitmap\waste.bmp						   308,278	02/03/97  12:21p
+
+   BDmusic\NUKE1.MID						     9,232	08/09/95  03:32p
+   BDmusic\NUKE2.MID						    12,533	06/16/96  10:29a
+   BDmusic\NUKE3.MID						    24,598	08/09/95  11:13a
+   BDmusic\NUKE4.MID						    28,172	07/13/96  01:38p
+   BDmusic\NUKE5.MID						    30,514	08/09/95  10:59a
+   BDmusic\TIGER1.MID						    16,273	08/09/95  05:14p
+   BDmusic\TIGER2.MID						    19,998	03/12/96  04:11p
+   BDmusic\TIGER2_1.MID						    31,921	07/28/96  12:38p
+   BDmusic\TIGER3.MID						    26,840	08/09/95  11:42p
+   BDmusic\TIGER4.MID						    25,462	08/09/95  04:54p
+   BDmusic\TIGER5.MID						    50,223	05/26/96  12:18p
+
+   BDquips\Apocalypse NOW!.wav				    35,204	01/07/97  08:06a
+   BDquips\C'Mere, I'll Give Ya a Noogy..wav    15,272	01/07/97  07:57a
+   BDquips\Don't Forget to Write..wav		    11,816	01/07/97  08:11a
+   BDquips\Feel Lucky Punk~.wav				    15,400	01/07/97  07:48a
+   BDquips\Go Ahead, Make My Day..wav		    22,184	01/07/97  07:46a
+   BDquips\Happy Birthday to You!.wav		    30,120	01/07/97  08:01a
+   BDquips\I WILL Break You..wav			    17,064	01/07/97  08:03a
+   BDquips\Mr. Reagan. NO!.wav				    15,016	01/07/97  08:13a
+   BDquips\Sacre Bleu!.wav					    11,432	01/07/97  08:17a
+   BDquips\So'Uh, What's the Red Button Do~.wav 20,008	01/07/97  08:10a
+   BDquips\YEEEEHAWW!.wav					    14,760	01/07/97  07:51a
+   BDquips\Your Shoelaces are United..wav	    19,752	01/07/97  08:17a
+   BDquips\Your Shoelaces are Untied..wav	    20,136	01/07/97  08:07a
+   BDquips\Zoot Alours!.wav					    12,840	01/07/97  08:14a
+
+   BDtext\advert.txt						       875	10/10/96  03:02p
+   BDtext\death.txt							       686	10/14/96  03:02p
+   BDtext\gzhelp.txt						    22,008	12/17/96  10:36a
+   BDtext\news.txt							     1,795	01/02/97  01:47a
+   BDtext\quip.txt							     2,119	01/07/97  05:19p
+
+   BDwaves\click.wav						     1,264	02/03/97  12:21p
+   BDwaves\fire1.wav						     3,756	02/03/97  12:21p
+   BDwaves\fire10.wav						     2,700	02/03/97  12:21p
+   BDwaves\fire11.wav						    62,540	02/03/97  12:21p
+   BDwaves\fire12.wav						    21,932	02/03/97  12:21p
+   BDwaves\fire13.wav						    10,732	02/03/97  12:21p
+   BDwaves\fire14.wav						     2,228	02/03/97  12:21p
+   BDwaves\fire15.wav						     3,318	02/03/97  12:21p
+   BDwaves\fire16.wav						     7,976	02/03/97  12:21p
+   BDwaves\fire17.wav						     3,756	02/03/97  12:21p
+   BDwaves\fire2.wav						    11,692	02/03/97  12:21p
+   BDwaves\fire3.wav						    26,412	02/03/97  12:21p
+   BDwaves\fire4.wav						    23,084	02/03/97  12:21p
+   BDwaves\fire5.wav						    32,812	02/03/97  12:21p
+   BDwaves\fire6.wav						    21,932	02/03/97  12:21p
+   BDwaves\fire7.wav						    38,188	02/03/97  12:21p
+   BDwaves\fire8.wav						    53,356	02/03/97  12:21p
+   BDwaves\fire9.wav						    15,676	02/03/97  12:21p
+   BDwaves\laser20.wav						     5,992	02/03/97  12:21p
+   BDwaves\laser50.wav						    16,844	02/03/97  12:21p
+   BDwaves\NAPALM.WAV						    10,668	08/28/96  02:06p
+   BDwaves\strike1.wav						    11,560	02/03/97  12:21p
+   BDwaves\strike10.wav						    12,616	02/03/97  12:21p
+   BDwaves\strike11.wav						    36,392	02/03/97  12:21p
+   BDwaves\strike12.wav						    14,530	02/03/97  12:21p
+   BDwaves\strike13.wav						    55,980	02/03/97  12:21p
+   BDwaves\strike14.wav						    27,176	02/03/97  12:21p
+   BDwaves\strike15.wav						    25,640	02/03/97  12:21p
+   BDwaves\strike16.wav						     8,812	02/03/97  12:21p
+   BDwaves\strike17.wav						    22,060	02/03/97  12:21p
+   BDwaves\strike2.wav						    11,240	02/03/97  12:21p
+   BDwaves\strike3.wav						    36,392	02/03/97  12:21p
+   BDwaves\strike4.wav						    17,996	02/03/97  12:21p
+   BDwaves\strike5.wav						    21,912	02/03/97  12:21p
+   BDwaves\strike6.wav						    28,968	02/03/97  12:21p
+   BDwaves\strike7.wav						    44,712	02/03/97  12:21p
+   BDwaves\strike8.wav						   121,324	02/03/97  12:21p
+   BDwaves\strike9.wav						    11,240	02/03/97  12:21p
+   BDwaves\tech1.wav						    22,056	02/03/97  12:21p
+   BDwaves\tech10.wav						    15,236	02/03/97  12:21p
+   BDwaves\tech11.wav						    20,374	02/03/97  12:21p
+   BDwaves\tech2.wav						    25,512	02/03/97  12:21p
+   BDwaves\tech3.wav						    19,496	02/03/97  12:21p
+   BDwaves\tech4.wav						    15,528	02/03/97  12:21p
+   BDwaves\tech5.wav						    10,024	02/03/97  12:21p
+   BDwaves\tech6.wav						    31,808	02/03/97  12:21p
+   BDwaves\tech9.wav						    11,070	02/03/97  12:21p
+
+   blast.cfg								        36  06/01/97  10:22a
+   Blast.exe								   273,920	05/14/97  11:06a
+   readme.doc								       758	05/14/97  12:35p
+   VENDOR.bak								     7,909	06/07/97  11:02p
+   VENDOR.DOC								     7,887	06/07/97  11:05p
+   ORDER.FRM								     2,740	05/30/97  12:12p
+
+      The final file in this list (order.frm) is periodically 
+      updated, and newer versions may be substituted for the 
+      versions listed here.
+
+  [2] No copyright or trademark information may be removed.
+
+  [3] You must not [a] distribute any version of the Program
+      with unauthorized changes, such as additional or different
+      sounds, music or text files; or [b] characterize such versions 
+      as an "add-on" or "extension" of any StickSoft product; or 
+      [c] distribute any unauthorized third party utility designed 
+      to alter any StickSoft game, game level, game episode or saved game.
+
+ [B] ADDITIONAL CONDITIONS IF YOU CHARGE:  If your distribution
+involves a disk or other physical medium, you must also:
+
+  [1] Clearly market the Program as shareware, which requires
+      (among other things) using "try before you buy" or similar
+      words on packaging for the Programs.
+
+  [2] Include "StickSoft" on the front cover of the package.
+
+  [3] Include the your name, address and phone number on the
+      packaging and in any added documentation.  This can be
+      imprinted on the package or may be in the form of a label
+      affixed to the box, carton or folder. 
+
+  [4] Any description of the Program included in a re-sellers
+      catalog, sales brochure, on special packaging or handouts,
+      must include "A StickSoft Game", "Released by StickSoft" or
+      "Published by StickSoft" if the word count of the description
+      is more than 14 words in length.
+
+  [5] Distribute copies only after the programs on newly created
+      master diskettes have been thoroughly tested.  Always use
+      high quality media and duplication technology.
+
+  [6] Try to sell only the most current version of the Program.
+
+  [7] Although StickSoft discourages the practice, you may add an
+      installation routine if it does not interfere with the
+      proper operation or installation of the Program.
+
+  [8] Program updates, recommended descriptions and "screen
+      shots" will be provided upon request, and are available at
+	  http://www.sticksoft.com/dealers.html.
+
+ [C] ADDITIONAL CONDITIONS FOR BUNDLES, CD-ROMS, AND RACKS: If
+you wish to distribute in a retail location (such as on a rack),
+or as part of a hardware or software bundle, or on CD-ROM, you
+must get PRIOR signed written permission from StickSoft, which is
+in StickSoft's discretion and may be subject to royalty or other
+conditions.
+
+[4] TERM:  Unless terminated for cause, your grants under this
+VENDOR.DOC terminate 30 days after you receive written notice,
+or such longer period as the notice may provide.  Following such
+termination, you may distribute the Program only until the
+earlier of 60 days after the termination date in the notice, or
+distribution of the copies you have in stock.  Sections [2],
+[5], and [6] survive termination.
+
+[5] LIMITED WARRANTY AND LIMITATION OF REMEDIES: If StickSoft
+provides a physically defective copy of the Program, StickSoft will
+replace it upon submission of the defective one.  Aside from
+this, the Program IS PROVIDED "AS-IS", AND NO WARRANTIES OF ANY
+KIND (INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS
+FOR A PARTICULAR PURPOSE), EXPRESS OR IMPLIED, ARE MADE AS TO IT
+OR ANY MEDIUM IT MAY BE ON.  OUR ENTIRE LIABILITY AND YOUR
+EXCLUSIVE REMEDY IS SUCH REPLACEMENT, AND UNDER NO CIRCUMSTANCES
+WILL WE PROVIDE ANY OTHER REMEDY FOR DIRECT, INDIRECT, SPECIAL,
+CONSEQUENTIAL, PUNITIVE, INCIDENTAL OR OTHER DAMAGES ARISING
+FROM IT, INCLUDING SUCH FROM NEGLIGENCE, STRICT LIABILITY, OR
+BREACH OF WARRANTY OR CONTRACT, EVEN AFTER NOTICE OF THE
+POSSIBILITY OF SUCH DAMAGES.
+
+[6] MISCELLANY
+
+ [A] Since we would be irreparably damaged if Section [3], [4]
+or [6][D] were not specifically enforced, we will be entitled
+without bond, other security or proof of damages, to appropriate
+equitable remedies with respect to breaches of such sections, in
+addition to such other remedies as we may have.
+
+ [B] You will hold us, our partners, contractors, employees and
+agents harmless from damage, loss and expense arising directly
+or indirectly from your acts and omissions in copying and
+distributing the Program, including from any installation
+routine that you may add.
+
+ [C] With respect to every matter arising under this, you
+consent to the exclusive jurisdiction and venue of the state and
+federal courts sitting in Portland, Oregon, and to service by
+certified mail, return receipt requested, or as otherwise
+permitted by law.
+
+ [D] You will not modify, reverse compile, disassemble, or
+reverse engineer the Program, or use or disclose any
+confidential information that it contains.
+
+[V.06.11.97]

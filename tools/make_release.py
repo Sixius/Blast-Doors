@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original"
 DIST = ROOT / "dist"
 OPEN_QUESTION = "TO BE CONFIRMED"
-VERSIONS = ["1.1b", "2.01", "2.03", "2.04"]
+VERSIONS = ["1.0", "1.1a", "1.1b", "2.01", "2.03", "2.04"]
 FAN = "2.1"
 FAN_DATA = "2.04"       # 2.1 plays with 2.04's art, music, sounds and texts
 
