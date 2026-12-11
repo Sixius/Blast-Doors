@@ -26,6 +26,12 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 
 The first four folders are faithful reconstructions. They keep the original behaviour, bugs included, and change only what has to change for the game to run on Windows 10 and 11. All new work goes into 2.1.
 
+## Nearly lost
+
+Parts of Blast Doors are close to being lost media. The only copies of 2.02 and 2.03 I could find online are in the Wayback Machine, and 1.0 turned up on just two old shareware CDs. Some versions seem to be gone: the real 2.01 from October 1998, five small updates, and the network test versions from 1997 and 1998.
+
+If you have an old CD, hard drive or download folder with any of these, please open an issue. The full list is [here](original/README.md#whats-missing).
+
 ## Just want to play?
 
 Download **`BlastDoors-2.1.zip`** from the [Releases page](https://github.com/Sixius/Blast-Doors/releases), unzip it and double-click `Blast.exe`. It's the whole game, and there's nothing to install. The [2.1 README](2.1/README.md#installing) has the details.
