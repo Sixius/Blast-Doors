@@ -68,7 +68,7 @@ Every change is marked `FAN:` in the source. Where a fix restores something an e
 ## Fixed features
 
 - **Title doors: the rumble lasts until they shut.** 1.1b looped the rumble (`tech10.wav`, 1.4 s) while the doors closed in about a second. 2.01-2.04 played it once, but their doors take 40 steps of a 50 ms timer, 2 s or more (Windows 10 and 11 fire the timer late), so the sound stopped well before the doors closed. 2.1 loops it as 1.1b did. The doors also close by the clock, in 2.04's intended 2 s, drawn every refresh to the pixel instead of in 8-pixel jumps.
-- **Help dialog frame.** 2.03 shipped no `Art/HelpDlg.bmp` and 2.04 a 0-byte one, so the Help dialog had no frame, no close button and no scroll bar picture. 2.1 draws them when the file is missing or empty.
+- **Help dialog frame.** No copy of `Art/HelpDlg.bmp` has survived with 2.03 or 2.04, so the Help dialog had no frame, no close button and no scroll bar picture. 2.1 draws them when the file is missing or empty.
 - **Weapon Designer names and descriptions can be typed again.** 2.03 turned the fields into read-only labels.
 - **Hot-seat names:** the names typed on the slots page now reach the tanks. 2.03 gave the fields their own buffers and never copied them back.
 - **Music in battle moves on to the next song** (`MusicContinues=1`). 2.01–2.04 played one song and stopped. A new song only started on a 1-in-32 chance when you clicked in battle. In 2.1 a match starts a song if none is playing, and the next song follows when it ends. Outside a match (title, menus, store, results) a song that ends is left to end, as in 2.04.
@@ -98,7 +98,7 @@ These fixes change results, so `OriginalRules=1` turns them off for network game
 
 - **New save format** (`BD21SAVE`, version 1). It holds each tank's aim and stock and the eight weapon designs. 2.04 wrote the tanks byte for byte, memory pointers included, and not what the pointers pointed to. Its saves lost the bought stock and designs, and crashed when loaded in a new session.
 - **2.04 saves still load.** A message says that their stock and designs were never saved in them.
-- **Saves from other versions** are refused with a message instead of crashing. This includes the `Default.sav` shipped with 2.04, which comes from an older version.
+- **Saves from other versions** are refused with a message instead of crashing. 2.04 crashes on a save from 2.01.
 
 ## Stability
 

@@ -6,24 +6,16 @@ This update makes it run well on Windows 10 and 11. It is a fan
 project to keep the game alive, not an official release.
 
 
-WHAT YOU NEED
--------------
-Your own copy of Blast Doors 2.04. This download contains only
-the new Blast.exe, not the game's pictures, sounds and music.
-
-
-HOW TO INSTALL
---------------
-1. Find your Blast Doors 2.04 folder. Copy the whole folder
-   somewhere easy, for example to your Desktop or Documents.
+HOW TO START
+------------
+1. Unzip the whole "Blast Doors 2.1" folder somewhere easy, for
+   example to your Desktop or Documents.
    (Not into "Program Files", the game needs to save there.)
 
-2. In that folder, rename the old Blast.exe to "Blast 2.04.exe"
-   if you want to keep it.
+2. Double-click Blast.exe to play.
 
-3. Copy the new Blast.exe from this download into the folder.
-
-4. Double-click Blast.exe to play.
+There is nothing to install, and you don't need the older
+version. Manual.htm is the original manual.
 
 
 "WINDOWS PROTECTED YOUR PC"
@@ -53,5 +45,8 @@ Blast Doors (c) 1997-1999 Fred's Friends, Inc.
   Coding & Design   Elden Bishop, Fred Haslam
   Artwork           Ted Galaday, Ami Witt
   Music             Mike Clemmons
+
+The art, music, sounds and texts are the original ones and belong
+to Fred's Friends, Inc. See NOTICE.txt and VENDOR.DOC.
 
 Fan update and source: https://github.com/Sixius/Blast-Doors

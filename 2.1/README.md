@@ -20,14 +20,13 @@ There's more if you want it: the mouse wheel works on lists and the aim dials, y
 
 ## Installing
 
-You need your own copy of Blast Doors 2.04. The download contains only the new `Blast.exe`, not the game's pictures, sounds and music.
+1. Download `BlastDoors-2.1.zip` from the [Releases page](https://github.com/Sixius/Blast-Doors/releases).
+2. Unzip it somewhere you can easily find it, such as your Desktop or Documents. Avoid `C:\Program Files`, because the game saves into its own folder.
+3. Open the `Blast Doors 2.1` folder and double-click `Blast.exe`.
 
-1. Download `BlastDoors-2.1.zip` from the [Releases page](https://github.com/Sixius/Blast-Doors/releases) and unzip it.
-2. Copy your Blast Doors 2.04 folder somewhere you can easily find it, such as your Desktop or Documents. Avoid `C:\Program Files`, because the game saves into its own folder.
-3. In that folder, rename the old `Blast.exe` to `Blast 2.04.exe` if you want to keep it.
-4. Copy the new `Blast.exe` into the folder, and double-click it.
+That's the whole game, with 2.04's art, music and sounds. A `How to play.txt` in the folder has the main keys, and `Manual.htm` is the original manual.
 
-The zip also has a `How to play.txt` with the same steps and the main keys.
+If you already have Blast Doors 2.04 and want to keep its saves, copy its `Saves` folder into the new one.
 
 Everything the game writes stays in its folder: `Blast.ini`, `Saves` and `Screenshots`. To back up or move a game, copy the folder. The game finds its files even when started from a shortcut, and the folder can have any name.
 
@@ -98,20 +97,20 @@ Network play needs DirectPlay. On Windows 10 and 11 it's under *Turn Windows fea
 
 2.1 has its own save format, which keeps every tank's stock and aim and your eight weapon designs. 2.04 can't load these saves.
 
-2.04 saves still load in 2.1, with a note that they never contained the stock or the designs. The `Default.sav` that came with 2.04 is from an older version and crashed 2.04. 2.1 just says it can't load it.
+2.04 saves still load in 2.1, with a note that they never contained the stock or the designs. Saves from 2.01 crashed 2.04. 2.1 just says it can't load them.
 
 ## Building
 
-You need the Visual Studio Build Tools (C++ for x86) and a Windows SDK, and the resources from your 2.04 `Blast.exe` in `src\res` (see the [main README](../README.md#building)). Then, from this folder:
+You need the Visual Studio Build Tools (C++ for x86) and a Windows SDK. Then, from this folder:
 
 ```
 build.bat
 ```
 
-That builds `build\Blast.exe` and packs the player download, `build\BlastDoors-2.1.zip`. If you keep a game folder for testing, it copies the exe there too. That's the folder named in `BD_GAME`, or else a folder called `Blast Doors 2.1` next to the repository. With `BD_OUT` set, it only builds the exe, into that folder.
+That builds `build\Blast.exe` and makes `build\play`, a folder with the game data from [`../original/2.04`](../original/2.04) that you can play in. If you keep a game folder of your own, it copies the exe there too. That's the folder named in `BD_GAME`, or else a folder called `Blast Doors 2.1` next to the repository. With `BD_OUT` set, it only builds the exe, into that folder. `python ..\tools\make_release.py` packs the player download.
 
 The source is the 2.04 reconstruction plus the patch. Changes are marked `FAN:`. Most of the new code (window, scaling, options, screenshots, wheel, keys) is in `src/fan.cpp`. The reconstruction's `WIN11:` fixes are always on here. For the untouched 2.04, and for the original full-screen build, use [`../2.04`](../2.04).
 
 ## Licence
 
-The fan patch's source is released under the [Apache License 2.0](../LICENSE); see [NOTICE](../NOTICE). Blast Doors and its art, music, sounds and text belong to their copyright holders, and the licence doesn't cover them. None of the original game files are included.
+The fan patch's source is released under the [Apache License 2.0](../LICENSE); see [NOTICE](../NOTICE). Blast Doors and its art, music, sounds and text belong to Fred's Friends, Inc., and the licence doesn't cover them.

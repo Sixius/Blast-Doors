@@ -11,7 +11,7 @@ First build:
 - Restored: the store remembers your first order (as in 1.1b), the music carries on, the entry and results screens ask before quitting, deleting a save asks first, the Help dialog has its frame, Weapon Designer names can be typed, and hot-seat names are kept.
 - Rule fixes, which `OriginalRules=1` turns off for games with 2.04 players: Warehouse Baffles works, three critical hits do what they say, and the radiation limit defaults to 600 again.
 - Weapon Designer fixes: the swapped help texts, the down arrows that set a value to 0, and the check that stops a design from carrying itself.
-- A new save format that keeps stock and designs. 2.04 saves still load. Saves from other versions, including the shipped `Default.sav`, are refused with a message instead of crashing. Loaded games no longer skip a round.
+- A new save format that keeps stock and designs. 2.04 saves still load. Saves from other versions are refused with a message instead of crashing. Loaded games no longer skip a round.
 - No more division by zero on an empty `quip.txt` or an item with zero fame. All the reconstruction's `WIN11:` fixes are on.
 - The game finds its files when started from somewhere else, and says clearly when they're missing. It has a manifest and a version resource.
 
