@@ -6,7 +6,7 @@ Every version folder also has its own CHANGELOG, which says how the reconstructi
 
 | Version | Released | |
 |---|---|---|
-| [2.1](2.1/CHANGELOG.md) | not yet | Fan patch on 2.04: a scalable window, smooth frame pacing, low CPU use, lost features restored, old bugs fixed, saves that work. |
+| [2.1](2.1/CHANGELOG.md) | 11 Dec 2026 | Fan patch on 2.04: a scalable window, smooth frame pacing, low CPU use, lost features restored, old bugs fixed, saves that work. |
 | [2.04](2.04/CHANGELOG.md) | 22 Jul 1999 | The last official release. Adds the bank and Quit confirmations. Computer players go for crates and fall for decoys. Fixes the 2.03 crash at the end of each round. |
 | [2.03](2.03/CHANGELOG.md) | 27 Jun 1999 | The Online Demolition League on Blast Net, a working Help dialog, settings that are saved, a new set of UI controls. |
 | [2.02, called 2.01 here](2.01/CHANGELOG.md) | 13 May 1999 | The program shows "Network v2.01", but it was released as 2.02. See below. Rewritten in C++. Network play and hot seat, 51 weapons and 36 devices, the bunker, prestige trading, critical hits, radiation, gravity. |
