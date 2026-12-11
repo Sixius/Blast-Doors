@@ -16,7 +16,7 @@ It's an unofficial fan effort, not affiliated with Fred's Friends, and made for 
 | Folder | What it is |
 |---|---|
 | [`1.1b/`](1.1b/) | Blast Doors 1.1b, September 1997. The original shareware game, DirectX 3. |
-| [`2.01/`](2.01/) | Blast Doors 2.01, May 1999. A rewrite in C++ with network play, DirectX 5. |
+| [`2.01/`](2.01/) | Blast Doors 2.01, May 1999. A rewrite in C++ with network play, DirectX 5. Released as 2.02, although the program says 2.01: [why](CHANGELOG.md#201-or-202). |
 | [`2.03/`](2.03/) | Blast Doors 2.03, June 1999. |
 | [`2.04/`](2.04/) | Blast Doors 2.04, July 1999. The last official release. |
 | [`2.1/`](2.1/) | **The 2.1 fan patch**, built on 2.04. |

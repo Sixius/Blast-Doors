@@ -5,7 +5,7 @@ The four surviving releases of Blast Doors, as Fred's Friends shipped them: the 
 | Folder | Release | Files |
 |---|---|---|
 | `1.1b/` | September 1997 | `BDbitmap`, `BDmusic`, `BDquips`, `BDtext`, `BDwaves` |
-| `2.01/` | May 1999 | `Art`, `Music`, `Quips`, `Text`, `Waves` |
+| `2.01/` | May 1999, [released as 2.02](../CHANGELOG.md#201-or-202) | `Art`, `Music`, `Quips`, `Text`, `Waves` |
 | `2.03/` | June 1999 | the same folders |
 | `2.04/` | July 1999 | the same folders. The 2.1 fan patch uses this data too. |
 

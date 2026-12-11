@@ -11,6 +11,8 @@ Most of this was read from the code. Items marked **(tested)** were also checked
 | 2.03 | Jun 1999 | Online Demolition League, a Help dialog, settings that save, and a rebuilt UI toolkit |
 | 2.04 | Jul 1999 | Bank, Quit confirmations, AI targeting of decoys and crates, bug fixes |
 
+The build called 2.01 here shows that number on screen but was released as 2.02: see [2.01 or 2.02?](CHANGELOG.md#201-or-202).
+
 ---
 
 ## 2.01: Blast Doors (May 1999)
