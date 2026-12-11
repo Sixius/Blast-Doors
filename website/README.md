@@ -1,6 +1,6 @@
 # The Blast Doors web page
 
-The Blast Doors page from Fiends.com, the later home of Fred's Friends, Inc., saved from the Wayback Machine on 11 December 2026. To see it, download this folder and open `index.html`. GitHub only shows its HTML code.
+The Blast Doors page from Fiends.com, the later home of Fred's Friends, Inc., saved from the Wayback Machine on 11 December 2026. To see it, download this folder and open `index.html`. GitHub only shows its HTML code, but there's a [picture of the whole page](../docs/website-full.png).
 
 | Path | Contents |
 |---|---|
@@ -24,4 +24,4 @@ The page links to four installers. They aren't in this repository, because every
 
 ## Terms
 
-The page and its images are copyright Fred's Friends, Inc. and Fiends.com, and aren't covered by the repository's Apache License. See [NOTICE](../NOTICE).
+The page, its images and the two pictures of it in `docs/` are copyright Fred's Friends, Inc. and Fiends.com, and aren't covered by the repository's Apache License. See [NOTICE](../NOTICE).

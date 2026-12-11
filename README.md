@@ -79,6 +79,12 @@ The letter is about all of the Fred's Friends games and doesn't name Blast Doors
 
 Blast Doors had its own page on Fiends.com, the later home of Fred's Friends. The site is gone, so I saved the page from the Wayback Machine, with its screenshots, the registration page and the page for the network version's testers. They're in [`website/`](website/), and its [README](website/README.md) says where every file came from.
 
+<p align="center">
+  <a href="docs/website-full.png"><img src="docs/website.png" width="600" alt="The top of the old Blast Doors web page, with the title picture, a note from Fred and the story of the game"></a>
+</p>
+
+<p align="center"><em>The top of the page as it was in 2013. Click it to see the whole page.</em></p>
+
 To see the page as it was, download the repository and open `website/index.html`, or look at the [archived copy](https://web.archive.org/web/20130928132607/http://www.fiends.com/Index/Blast.jsp) from 2013.
 
 ## More
