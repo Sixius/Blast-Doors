@@ -36,8 +36,8 @@ Both 1.1a and 1.1b were released as `blastse2.exe`, so the name alone doesn't te
 
 We'd love to have these. If you have one, please open an issue.
 
-- The real 2.01 of October 1998 (`BD2_10-07-98.exe`), and the updates `BD2_fix1.exe` to `BD2_fix5.exe`.
-- The network test versions from February to July 1998, such as `NBD0223full.exe` and `nbd0701full.exe`.
+- The real 2.01 of October 1998 (`BD2_10-07-98.exe`), and fixes 1 to 5. Fix 4 (`BD2_fix4.exe`, 27 October 1998) updated the real 2.01, and fix 5 turned it into 2.02, the version we have as 2.01. We know of fixes 1 to 3 only from the numbering.
+- The network test versions from December 1997 to July 1998: `NBD1216full.exe`, `NBD0212full.exe`, `NBD0223full.exe`, `NBD0527full.exe` and `nbd0701full.exe`. The first three also came as smaller upgrades, with names ending in `ugd.exe`.
 - `Art/HelpDlg.bmp`, the frame of the Help dialog. 2.03 and 2.04 ask for this picture, but the developers' packages don't contain it, so it was most likely left out by mistake.
 
 ## Terms
