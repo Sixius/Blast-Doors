@@ -9,7 +9,7 @@ The 2.1 fan patch in [`../2.1`](../2.1) is built from this source.
 - `Blast.exe`, 442,880 bytes, MD5 `48167ae13c9abb1dbf4c204aa0a1fe27`. PE32, i386, GUI.
 - It's 2.03 changed and relinked. 920 functions are unchanged and 91 differ only in constants. 170 changed, 15 are new and 5 are gone.
 - The resources are byte for byte the same as 2.03's.
-- New in the data folder: `Saves/Default.sav`, a changed `Art/store.bmp`, and a nested `Blast/` folder with a second copy of the exe. `Art/HelpDlg.bmp` is there now, but it's empty (0 bytes).
+- The only data file that changed since 2.03 is `Art/Store.bmp`. The surviving copy also had a `Saves/Default.sav` from 2008 and an empty `Art/HelpDlg.bmp`, which aren't part of the release; see [../original/README.md](../original/README.md).
 
 ## How this source was made
 
@@ -42,7 +42,7 @@ As in 2.01 and 2.03, `build.bat` links the modules in the original order, becaus
 All of the 2.03 `WIN11:` changes carry over (see [../2.03/README.md](../2.03/README.md)). New in 2.04:
 
 - Loading a save keeps this session's pointers for aim, loadout and the rest, not just the vtable. The original wrote raw heap pointers into its saves, so on Windows 11 a save crashes the game when it's loaded after a restart.
-- A save whose size doesn't match its tank count is refused. That covers the shipped `Default.sav`, which 2.01 wrote with a smaller tank record and which crashes the original.
+- A save whose size doesn't match its tank count is refused. That covers saves from 2.01, which have a smaller tank record and crash the original.
 - The rankings heading checks for a NULL entry.
 - The end-of-round score report keeps its NULL check, in case the server goes away mid-game.
 

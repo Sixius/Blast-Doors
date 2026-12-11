@@ -33,7 +33,7 @@ Fixed:
 Known problems:
 
 - Saved games contain memory pointers. On Windows 11, a save crashes the game when it's loaded after a restart.
-- The shipped `Saves/Default.sav` was written by 2.01 and crashes the game. Saves from 2.03 don't load either, because the tank record grew for the bank.
+- Saves from 2.01 crash the game. Saves from 2.03 don't load either, because the tank record grew for the bank.
 - The rankings heading reads past the end of its table.
 - Still there from 2.01: F1 does nothing, the store forgets your order, the music stops after a song, Warehouse Baffles does nothing, and the Weapon Designer bugs. Still there from 2.03: the GDI leaks, designer names, hot-seat names, the missing Help frame, and the chat format string.
 
@@ -42,7 +42,7 @@ Known problems:
 Built from the 2.03 reconstruction. It was compared side by side with the original in a window, including the bank, the Quit prompts and the save crashes. All of 2.03's `WIN11:` changes carry over. New ones:
 
 - Loading a save keeps this session's pointers, so a save no longer crashes after a restart.
-- A save whose size doesn't fit its tank count is refused, so the shipped `Default.sav` doesn't crash.
+- A save whose size doesn't fit its tank count is refused, so a save from 2.01 doesn't crash.
 - The rankings heading checks for NULL.
 - The end-of-round score report keeps its NULL check, in case the server goes away mid-game.
 
